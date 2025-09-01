@@ -12,6 +12,7 @@ def division(num1:float, num2:float) -> float:
 		raise ValueError("No se puede dividir entre cero")
 	return num1 / num2
 
+
 def multiplicar(num1, num2):
     return num1 * num2
 
@@ -57,4 +58,5 @@ def main():
 
 if __name__ == "__main__":
     main()
+
 
