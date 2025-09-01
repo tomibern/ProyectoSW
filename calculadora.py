@@ -15,6 +15,7 @@ def division(num1:float, num2:float) -> float:
         raise ValueError("No se puede dividir entre cero")
     return num1 / num2
 
+
 def mostrar_menu():
     print('''Seleccione una operación:
         1 - Suma
