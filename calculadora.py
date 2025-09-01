@@ -14,6 +14,7 @@ def division(num1:float, num2:float) -> float:
 	return num1 / num2
 
 
+
 def multiplicar(num1, num2):
     return num1 * num2
 
