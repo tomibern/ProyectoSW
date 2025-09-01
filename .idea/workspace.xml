@@ -4,7 +4,17 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
+<<<<<<< HEAD
     <list default="true" id="2b73eac2-00a5-471e-b47c-ad18b18eb0d7" name="Changes" comment="" />
+=======
+    <list default="true" id="2b73eac2-00a5-471e-b47c-ad18b18eb0d7" name="Changes" comment="">
+      <change afterPath="$PROJECT_DIR$/.idea/inspectionProfiles/profiles_settings.xml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/.idea/misc.xml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/.idea/vcs.xml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/calculadora.py" beforeDir="false" afterPath="$PROJECT_DIR$/calculadora.py" afterDir="false" />
+    </list>
+>>>>>>> 8f927d3 (funcionalidad suma)
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
     <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
@@ -26,7 +36,11 @@
     "ModuleVcsDetector.initialDetectionPerformed": "true",
     "RunOnceActivity.ShowReadmeOnStart": "true",
     "RunOnceActivity.git.unshallow": "true",
+<<<<<<< HEAD
     "git-widget-placeholder": "nueva-development",
+=======
+    "git-widget-placeholder": "Rebasing nueva-development",
+>>>>>>> 8f927d3 (funcionalidad suma)
     "last_opened_file_path": "/Users/julilunazzi/code",
     "node.js.detected.package.eslint": "true",
     "node.js.detected.package.tslint": "true",
@@ -57,7 +71,11 @@
       <workItem from="1757029195181" duration="363000" />
       <workItem from="1757029665833" duration="496000" />
       <workItem from="1757030825248" duration="1564000" />
+<<<<<<< HEAD
       <workItem from="1757032406269" duration="881000" />
+=======
+      <workItem from="1757032406269" duration="514000" />
+>>>>>>> 8f927d3 (funcionalidad suma)
     </task>
     <servers />
   </component>
