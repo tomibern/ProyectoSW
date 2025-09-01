@@ -5,6 +5,7 @@
   </component>
   <component name="ChangeListManager">
 <<<<<<< HEAD
+<<<<<<< HEAD
     <list default="true" id="2b73eac2-00a5-471e-b47c-ad18b18eb0d7" name="Changes" comment="" />
 =======
     <list default="true" id="2b73eac2-00a5-471e-b47c-ad18b18eb0d7" name="Changes" comment="">
@@ -15,6 +16,9 @@
       <change beforePath="$PROJECT_DIR$/calculadora.py" beforeDir="false" afterPath="$PROJECT_DIR$/calculadora.py" afterDir="false" />
     </list>
 >>>>>>> 8f927d3 (funcionalidad suma)
+=======
+    <list default="true" id="2b73eac2-00a5-471e-b47c-ad18b18eb0d7" name="Changes" comment="" />
+>>>>>>> a4ec9d5 (Funcion multiplicar)
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
     <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
@@ -37,10 +41,14 @@
     "RunOnceActivity.ShowReadmeOnStart": "true",
     "RunOnceActivity.git.unshallow": "true",
 <<<<<<< HEAD
+<<<<<<< HEAD
     "git-widget-placeholder": "nueva-development",
 =======
     "git-widget-placeholder": "Rebasing nueva-development",
 >>>>>>> 8f927d3 (funcionalidad suma)
+=======
+    "git-widget-placeholder": "nueva-development",
+>>>>>>> a4ec9d5 (Funcion multiplicar)
     "last_opened_file_path": "/Users/julilunazzi/code",
     "node.js.detected.package.eslint": "true",
     "node.js.detected.package.tslint": "true",
@@ -72,10 +80,14 @@
       <workItem from="1757029665833" duration="496000" />
       <workItem from="1757030825248" duration="1564000" />
 <<<<<<< HEAD
+<<<<<<< HEAD
       <workItem from="1757032406269" duration="881000" />
 =======
       <workItem from="1757032406269" duration="514000" />
 >>>>>>> 8f927d3 (funcionalidad suma)
+=======
+      <workItem from="1757032406269" duration="881000" />
+>>>>>>> a4ec9d5 (Funcion multiplicar)
     </task>
     <servers />
   </component>
