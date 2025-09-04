@@ -21,7 +21,6 @@ def mostrar_menu():
         3 - Multiplicación
         4 - División
         0 - Salir
-        
     ''')
 
 def main():
