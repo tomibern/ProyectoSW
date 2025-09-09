@@ -1,18 +1,17 @@
-[project]
+[tool.poetry]
 name = "web"
 version = "0.1.0"
 description = ""
-authors = [
-    {name = "joaquinfontana",email = "fontana200514@gmail.com"}
-]
+authors = ["joaquinfontana <fontana200514@gmail.com>"]
 readme = "README.md"
-requires-python = ">=3.13"
-dependencies = [
-]
+packages = [{ include = "web", from = "src" }]
 
-[tool.poetry]
-packages = [{include = "web", from = "src"}]
+[tool.poetry.dependencies]
+python = ">=3.13"
+flask = "^3.1.2"
 
+[tool.poetry.group.test.dependencies]
+pytest = "^8.4.2"
 
 [build-system]
 requires = ["poetry-core>=2.0.0,<3.0.0"]
