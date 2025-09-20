@@ -9,6 +9,39 @@ def create_app(env='development', static_folder="../../static"):
     def home():
         return render_template('home.html')
     
+
+    
+    #/// Endpoints del panel lateral /////
+    @app.route('/sitios')
+    def gestion_sitios():
+        return 
+
+    @app.route('/validar_propuestas')
+    def validar_propuestas():
+        return render_template('')
+
+    @app.route('/moderacion_reseñas')
+    def moderacion_resenas():
+        return render_template('')
+
+    @app.route('/gestion_usuarios')
+    def gestion_usuarios():
+        return render_template('')
+
+
+
+    #////Endpoints del menú de usuario/////
+    @app.route('/perfil')
+    def perfil():
+        return render_template('')
+    
+    @app.route('/logout')
+    def logout():
+        #Para cierre de sesion
+        return render_template('')
+    
+
+    #///// manejo de errores /////
     app.register_error_handler(404, error.not_found)
     app.register_error_handler(401, error.unauthorized)
     app.register_error_handler(500, error.internal_error)
