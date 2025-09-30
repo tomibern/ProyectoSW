@@ -1,28 +1,40 @@
+from os import environ
+
 class Config:
 
     TESTING = False
-    FLASK_SECRET_KEY = 'your_secret_key'
+    FLASK_SECRET_KEY = 'secret-key'
     FLASK_SESSION_TYPE = 'filesystem'
 
 
 
-class productionConfig(Config):      
-       pass
+class ProductionConfig(Config):      
+       SQLALCHEMY_ENGINES = {
+           "default": environ.get("DATABASE_URL")
+       }
 
 
 
-class developmentConfig(Config):
-      pass
+class DevelopmentConfig(Config):
+      DB_USERS = "postgres"
+      DB_PASSWORD = "postgres"
+      DB_HOST = "localhost"
+      DB_PORT = "5432"
+      DB_NAME =  "grupo42"
+      DB_SCHEME = "postgresql+psycopg2"
+      SQLALCHEMY_ENGINES = {
+           "default": f"{DB_SCHEME}://{DB_USERS}:{DB_PASSWORD}@{DB_HOST}:{DB_PORT}/{DB_NAME}"
+      }
 
 
 
-class testingConfig(Config):
+class TestingConfig(Config):
     TESTING = True
 
 
 
 config = {
-    'production': productionConfig,
-    'development': developmentConfig,   
-    'testing': testingConfig
+    'production': ProductionConfig,
+    'development': DevelopmentConfig,   
+    'testing': TestingConfig
 }
