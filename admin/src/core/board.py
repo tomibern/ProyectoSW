@@ -3,7 +3,7 @@ from .user.user import User
 
 
 def list_users():
-    users = db.session.query(user).all()
+    users = db.session.query(User).all()
     return users
 
 def create_user(**kwargs):
