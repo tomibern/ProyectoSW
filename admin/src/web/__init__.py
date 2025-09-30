@@ -2,6 +2,7 @@ from flask import Flask, render_template
 from .handlers import error
 from .config import config
 from ..core import database
+from .controllers import bp as user_bp
 
 
 
@@ -57,5 +58,11 @@ def create_app(env='development', static_folder="../../static"):
     app.register_error_handler(404, error.not_found)
     app.register_error_handler(401, error.unauthorized)
     app.register_error_handler(500, error.internal_error)
+
+    #Register commands
+    @app.cli.command("reset-db")
+    def reset_db():
+        database.reset_db()
     
+
     return app

@@ -1,4 +1,4 @@
-from .database import db
+from src.core.database import db
 from .user.user import User
 
 

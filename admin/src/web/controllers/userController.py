@@ -1,5 +1,5 @@
 from flask import Blueprint, render_template
-from src.models import User
+from src.core.user.user import User
 
 bp=Blueprint('user', __name__, url_prefix='/user')
 

@@ -11,8 +11,10 @@ def init_app(app):
 
 
 def reset_db():
-    db.drop_all()
-    db.create_all()
+    print("Resetting database...")
+    Base.metadata.drop_all(bind=db.engine)
+    Base.metadata.create_all(bind=db.engine)
+    print("Database reset complete.")
 
 
 class Base(DeclarativeBase):
