@@ -3,47 +3,75 @@
 {% block title %}Lista de Usuarios{% endblock %}
 
 {% block content %}
-<h1>Lista de Usuarios</h1>
+<div class="table-container">
+    <div class="table-header">
+        <h1>Lista de Usuarios</h1>
+        <a href="{{ url_for('user.user_register') }}" class="btn">Registrar Nuevo Usuario</a>
+    </div>
 
-<a href="{{ url_for('user.user_register') }}" class="btn">Registrar Nuevo Usuario</a>
-
-{% if users %}
-    <table>
-        <thead>
-            <tr>
-                <th>ID</th>
-                <th>Nombre</th>
-                <th>Apellido</th>
-                <th>Email</th>
-                <th>Rol</th>
-                <th>Activo</th>
-                <th>Fecha Creación</th>
-            </tr>
-        </thead>
-        <tbody>
-            {% for user in users %}
-            <tr>
-                <td>{{ user.id }}</td>
-                <td>{{ user.name }}</td>
-                <td>{{ user.lastname }}</td>
-                <td>{{ user.email }}</td>
-                <td>{{ user.role.name.value if user.role else 'Sin rol' }}</td>
-                <td>{{ '✓' if user.active else '✗' }}</td>
-                <td>{{ user.fecha_creacion.strftime('%d/%m/%Y %H:%M') if user.fecha_creacion else 'N/A' }}</td>
-            </tr>
-            {% endfor %}
-        </tbody>
-    </table>
-{% else %}
-    <p>No hay usuarios registrados.</p>
-{% endif %}
-
-{% with messages = get_flashed_messages(with_categories=true) %}
-    {% if messages %}
-        {% for category, message in messages %}
-            <div class="alert alert-{{ category }}">{{ message }}</div>
-        {% endfor %}
+    {% if users %}
+        <div class="table-content">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Nombre</th>
+                        <th>Apellido</th>
+                        <th>Email</th>
+                        <th>Rol</th>
+                        <th>Estado</th>
+                        <th>Fecha Creación</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for user in users %}
+                    <tr>
+                        <td><strong>{{ user.id }}</strong></td>
+                        <td>{{ user.name }}</td>
+                        <td>{{ user.lastname }}</td>
+                        <td>{{ user.email }}</td>
+                        <td>
+                            {% if user.role %}
+                                {% set role_name = user.role.name.value %}
+                                {% if role_name == 'admin' %}
+                                    <span class="badge badge-admin">{{ role_name|title }}</span>
+                                {% elif role_name == 'editor' %}
+                                    <span class="badge badge-editor">{{ role_name|title }}</span>
+                                {% else %}
+                                    <span class="badge badge-user">{{ role_name|title }}</span>
+                                {% endif %}
+                            {% else %}
+                                <span class="badge">Sin rol</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if user.active %}
+                                <span class="status-active">✓ Activo</span>
+                            {% else %}
+                                <span class="status-inactive">✗ Inactivo</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ user.fecha_creacion.strftime('%d/%m/%Y %H:%M') if user.fecha_creacion else 'N/A' }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="no-users-message">
+            <p>No hay usuarios registrados en el sistema.</p>
+            <a href="{{ url_for('user.user_register') }}" class="btn btn-primary">Registrar Primer Usuario</a>
+        </div>
     {% endif %}
-{% endwith %}
 
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <div style="padding: 1rem;">
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }}">{{ message }}</div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
+</div>
 {% endblock %}
