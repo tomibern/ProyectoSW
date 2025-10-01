@@ -52,7 +52,7 @@ def create_app(env='development', static_folder="../../static"):
     
 
     #////Register blueprints/////
-    
+    app.register_blueprint(user_bp)
 
     #///// manejo de errores /////
     app.register_error_handler(404, error.not_found)

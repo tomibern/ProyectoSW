@@ -17,7 +17,7 @@ class User(Base):
     __tablename__ = "users"
 
     id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
-    name: Mapped[str] = mapped_column(unique=True, nullable=False)
+    name: Mapped[str] = mapped_column(nullable=False)
     lastname: Mapped[str] = mapped_column(nullable=False)
     email: Mapped[str] = mapped_column(unique=True, nullable=False)
     password_hash: Mapped[str] = mapped_column(nullable=False)
@@ -43,6 +43,11 @@ class User(Base):
         """
         return verify_password(password, self.password_hash)
 
+    def save(self) -> Self:
+        db.session.add(self)
+        db.session.commit()
+        return self
+
     @classmethod
     def from_registration(cls,user_data:UserRegistration,role:RoleEnum) -> Self:
         role_id = Role.find_by_name(role.value).id
@@ -62,15 +67,15 @@ class User(Base):
     
     @classmethod
     def find_by_active(cls,active:bool) -> list[Self]:
-        return cls.get_sesion().filter_by(active=active).all()
+        return db.session.query(cls).filter_by(active=active).all()
 
     @classmethod
     def find_by_email(cls,email:str) -> Optional[Self]:
-        return cls.get_sesion().filter_by(email=email).first()
+        return db.session.query(cls).filter_by(email=email).first()
 
     @classmethod
     def find_by_role_name(cls,role:RoleEnum) -> list[Self]:
-        return cls.get_sesion().join(Role).filter(Role.name == role.value).all()
+        return db.session.query(cls).join(Role).filter(Role.name == role.value).all()
 
     @classmethod
     def exists_by_email(cls,email:str) -> bool:
@@ -86,7 +91,7 @@ class User(Base):
         
     @classmethod
     def get_all(cls) -> list[Self]:
-        return cls.get_sesion.all()
+        return db.session.query(cls).all()
 
     @classmethod
     def delete_by_email(cls,email:str) -> bool:
@@ -96,7 +101,3 @@ class User(Base):
             db.session.commit()
             return True
         return False
-
-    @classmethod
-    def get_query(cls):
-        return db.session.query(cls)
