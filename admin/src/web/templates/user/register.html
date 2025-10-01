@@ -3,6 +3,8 @@
 {% block title %}Registro de usuario{% endblock %}
 
 {% block content %}
+<h1>Registro de Usuario</h1>
+
 <form method="POST" action="{{ url_for('user.user_add') }}">
     <label>Email:</label>
     <input type="email" name="email" required><br>
@@ -14,7 +16,19 @@
     <input type="password" name="password" required minlength="8"><br>
     <button type="submit">Registrar</button>
 </form>
+
+<a href="{{ url_for('user.user') }}">Ver Lista de Usuarios</a>
+
 {% if error %}
     <p style="color:red;">{{ error }}</p>
 {% endif %}
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+        {% for category, message in messages %}
+            <div class="alert alert-{{ category }}">{{ message }}</div>
+        {% endfor %}
+    {% endif %}
+{% endwith %}
+
 {% endblock %}

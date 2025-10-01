@@ -4,7 +4,7 @@ from os import environ
 class Config:
 
     TESTING = False
-    FLASK_SECRET_KEY = 'secret-key'
+    SECRET_KEY = 'clave_super_secreta'
     FLASK_SESSION_TYPE = 'filesystem'
 
 
