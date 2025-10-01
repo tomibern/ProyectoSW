@@ -1,14 +1,16 @@
 from sqlalchemy.orm import Mapped, mapped_column, relationship
-from sqlalchemy import ForeignKey
+from sqlalchemy import ForeignKey, DateTime
 from ..database import Base, db
 from .role import Role
 from typing import Self, Optional
 from .role import RoleEnum
+from datetime import datetime
+from ..utils import hash_password, verify_password
 
 class UserRegistration():
     email: str
-    nombre: str
-    apellido: str
+    name: str
+    lastaname: str
     password: str
 
 class User(Base):
@@ -21,13 +23,25 @@ class User(Base):
     password_hash: Mapped[str] = mapped_column(nullable=False)
     active: Mapped[bool] = mapped_column(default=True, nullable=False)
     system_admin: Mapped[bool] = mapped_column(default=False, nullable=False)
-
+    fecha_creacion: Mapped[datetime] = mapped_column(DateTime, default=datetime.now(), nullable=False)
     role_id: Mapped[int] = mapped_column(ForeignKey("roles.id"), nullable=False)
     role: Mapped["Role"] = relationship("Role")  # relación unidireccional
 
     def __repr__(self):
         role_name = self.role.name.value if self.role else None
         return f"<User(id={self.id}, name='{self.name}', email='{self.email}', role={role_name})>"
+
+    def check_password(self, password: str) -> bool:
+        """
+        Verifica si la contraseña proporcionada coincide con el hash almacenado.
+        
+        Args:
+            password (str): La contraseña en texto plano a verificar
+            
+        Returns:
+            bool: True si la contraseña es correcta, False en caso contrario
+        """
+        return verify_password(password, self.password_hash)
 
     @classmethod
     def from_registration(cls,user_data:UserRegistration,role:RoleEnum) -> Self:
@@ -36,10 +50,9 @@ class User(Base):
 
         user = cls(
             email=user_data.email,
-            nombre=user_data.nombre,
-            apellido=user_data.apellido,
-            #Hashear la password#
-            password=user_data.password,
+            name=user_data.name,
+            lastname=user_data.lastaname,
+            password_hash=hash_password(user_data.password),  # Ahora hashea la contraseña
             role_id=role_id,
             active=True,
             system_admin=False
@@ -49,15 +62,15 @@ class User(Base):
     
     @classmethod
     def find_by_active(cls,active:bool) -> list[Self]:
-        return cls.query.filter_by(active=active).all()
+        return cls.get_sesion().filter_by(active=active).all()
 
     @classmethod
     def find_by_email(cls,email:str) -> Optional[Self]:
-        return cls.query.filter_by(email=email).first()
+        return cls.get_sesion().filter_by(email=email).first()
 
     @classmethod
     def find_by_role_name(cls,role:RoleEnum) -> list[Self]:
-        return cls.query.join(Role).filter(Role.name == role.value).all()
+        return cls.get_sesion().join(Role).filter(Role.name == role.value).all()
 
     @classmethod
     def exists_by_email(cls,email:str) -> bool:
@@ -73,7 +86,7 @@ class User(Base):
         
     @classmethod
     def get_all(cls) -> list[Self]:
-        return cls.query.all()
+        return cls.get_sesion.all()
 
     @classmethod
     def delete_by_email(cls,email:str) -> bool:
@@ -84,4 +97,6 @@ class User(Base):
             return True
         return False
 
-
+    @classmethod
+    def get_query(cls):
+        return db.session.query(cls)
