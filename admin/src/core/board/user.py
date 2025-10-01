@@ -94,6 +94,58 @@ class User(Base):
         return db.session.query(cls).all()
 
     @classmethod
+    def find_by_id(cls, user_id: int) -> Optional[Self]:
+        """
+        Busca un usuario por su ID.
+        
+        Args:
+            user_id (int): El ID del usuario a buscar
+            
+        Returns:
+            Optional[User]: El usuario encontrado o None si no existe
+        """
+        return db.session.query(cls).filter_by(id=user_id).first()
+
+    def update(self, **kwargs) -> Self:
+        """
+        Actualiza los campos del usuario.
+        
+        Args:
+            **kwargs: Campos a actualizar
+            
+        Returns:
+            Self: La instancia del usuario actualizado
+        """
+        for key, value in kwargs.items():
+            if hasattr(self, key):
+                # Si es contraseña, hashearla
+                if key == 'password' and value:
+                    setattr(self, 'password_hash', hash_password(value))
+                elif key != 'password':  # No actualizar campo 'password' directamente
+                    setattr(self, key, value)
+        
+        db.session.commit()
+        return self
+
+    @classmethod
+    def delete_by_id(cls, user_id: int) -> bool:
+        """
+        Elimina un usuario por su ID.
+        
+        Args:
+            user_id (int): El ID del usuario a eliminar
+            
+        Returns:
+            bool: True si se eliminó correctamente, False si no existe
+        """
+        user = cls.find_by_id(user_id)
+        if user:
+            db.session.delete(user)
+            db.session.commit()
+            return True
+        return False
+
+    @classmethod
     def delete_by_email(cls,email:str) -> bool:
         user = cls.find_by_email(email)
         if user:

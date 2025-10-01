@@ -21,6 +21,7 @@
                         <th>Rol</th>
                         <th>Estado</th>
                         <th>Fecha Creación</th>
+                        <th>Acciones</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -52,11 +53,55 @@
                             {% endif %}
                         </td>
                         <td>{{ user.fecha_creacion.strftime('%d/%m/%Y %H:%M') if user.fecha_creacion else 'N/A' }}</td>
+                        <td>
+                            <div class="action-buttons">
+                                <a href="{{ url_for('user.user_edit', user_id=user.id) }}" 
+                                   class="btn btn-edit btn-small" 
+                                   title="Editar usuario">
+                                    Editar
+                                </a>
+                                <a href="#delete-modal-{{ user.id }}" 
+                                   class="btn btn-delete btn-small" 
+                                   title="Eliminar usuario">
+                                    Eliminar
+                                </a>
+                            </div>
+                        </td>
                     </tr>
                     {% endfor %}
                 </tbody>
             </table>
         </div>
+        
+        <!-- Modales de confirmación para eliminar -->
+        {% for user in users %}
+        <div id="delete-modal-{{ user.id }}" class="modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <span class="modal-icon">⚠️</span>
+                    <h3 class="modal-title">Confirmar Eliminación</h3>
+                </div>
+                <div class="modal-body">
+                    <p>¿Estás seguro de que deseas eliminar al usuario?</p>
+                    <div class="user-info">
+                        <strong>{{ user.name }} {{ user.lastname }}</strong><br>
+                        <em>{{ user.email }}</em>
+                    </div>
+                    <p><strong>Esta acción no se puede deshacer.</strong></p>
+                </div>
+                <div class="modal-footer">
+                    <a href="#" class="btn btn-cancel">Cancelar</a>
+                    <form method="POST" 
+                          action="{{ url_for('user.user_delete', user_id=user.id) }}" 
+                          style="display: inline;">
+                        <button type="submit" class="btn btn-confirm">
+                            Eliminar Usuario
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
     {% else %}
         <div class="no-users-message">
             <p>No hay usuarios registrados en el sistema.</p>
