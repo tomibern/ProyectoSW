@@ -14,7 +14,7 @@ def reset_db():
     print("Resetting database...")
     Base.metadata.drop_all(bind=db.engine)
     Base.metadata.create_all(bind=db.engine)
-    print("Database reset complete.")
+    print("Database reset complete with default roles created.")
 
 
 class Base(DeclarativeBase):

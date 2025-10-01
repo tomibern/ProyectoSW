@@ -1,7 +1,7 @@
 from enum import Enum
 from sqlalchemy import Enum as SQLEnum
 from sqlalchemy.orm import Mapped, mapped_column
-from ...database import Base
+from ..database import Base
 
 class RoleEnum(str, Enum):
     ADMIN = "admin"
@@ -10,8 +10,8 @@ class RoleEnum(str, Enum):
 
 class Role(Base):
     __tablename__ = "roles"
-
     id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
+    
     name: Mapped[RoleEnum] = mapped_column(
         SQLEnum(RoleEnum, name="role_enum"),
         unique=True,
