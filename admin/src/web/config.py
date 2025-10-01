@@ -17,7 +17,7 @@ class ProductionConfig(Config):
 
 class DevelopmentConfig(Config):
       DB_USERS = "postgres"
-      DB_PASSWORD = "postgres"
+      DB_PASSWORD = "VbFMwZl43cYEFUA8AU3E"
       DB_HOST = "localhost"
       DB_PORT = "5432"
       DB_NAME =  "grupo42"
