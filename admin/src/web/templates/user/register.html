@@ -1,0 +1,20 @@
+{% extends "layout.html" %}
+
+{% block title %}Registro de usuario{% endblock %}
+
+{% block content %}
+<form method="POST" action="{{ url_for('user.user_add') }}">
+    <label>Email:</label>
+    <input type="email" name="email" required><br>
+    <label>Nombre:</label>
+    <input type="text" name="nombre" required minlength="3"><br>
+    <label>Apellido:</label>
+    <input type="text" name="apellido" required minlength="3"><br>
+    <label>Password:</label>
+    <input type="password" name="password" required minlength="8"><br>
+    <button type="submit">Registrar</button>
+</form>
+{% if error %}
+    <p style="color:red;">{{ error }}</p>
+{% endif %}
+{% endblock %}

@@ -2,7 +2,7 @@ from flask import Flask, render_template
 from .handlers import error
 from .config import config
 from ..core import database
-from .controllers import bp as user_bp
+from .controllers.userController import bp as user_bp
 
 
 
