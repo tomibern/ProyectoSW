@@ -2,9 +2,8 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 from sqlalchemy import ForeignKey
 from ...database import Base, db
 from .role import Role
-from types import Self
+from typing import Self, Optional
 from .role import RoleEnum
-from typing import Optional
 
 class UserRegistration():
     email: str

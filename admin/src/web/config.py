@@ -18,7 +18,7 @@ class ProductionConfig(Config):
 
 class DevelopmentConfig(Config):
       DB_USERS = "postgres"
-      DB_PASSWORD = os.getenv("db_password")
+      DB_PASSWORD = environ.get("DB_PASSWORD")
       DB_HOST = "localhost"
       DB_PORT = "5432"
       DB_NAME =  "grupo42"
