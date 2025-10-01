@@ -1,0 +1,49 @@
+{% extends "layout.html" %}
+
+{% block title %}Lista de Usuarios{% endblock %}
+
+{% block content %}
+<h1>Lista de Usuarios</h1>
+
+<a href="{{ url_for('user.user_register') }}" class="btn">Registrar Nuevo Usuario</a>
+
+{% if users %}
+    <table>
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Nombre</th>
+                <th>Apellido</th>
+                <th>Email</th>
+                <th>Rol</th>
+                <th>Activo</th>
+                <th>Fecha Creación</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for user in users %}
+            <tr>
+                <td>{{ user.id }}</td>
+                <td>{{ user.name }}</td>
+                <td>{{ user.lastname }}</td>
+                <td>{{ user.email }}</td>
+                <td>{{ user.role.name.value if user.role else 'Sin rol' }}</td>
+                <td>{{ '✓' if user.active else '✗' }}</td>
+                <td>{{ user.fecha_creacion.strftime('%d/%m/%Y %H:%M') if user.fecha_creacion else 'N/A' }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+{% else %}
+    <p>No hay usuarios registrados.</p>
+{% endif %}
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+        {% for category, message in messages %}
+            <div class="alert alert-{{ category }}">{{ message }}</div>
+        {% endfor %}
+    {% endif %}
+{% endwith %}
+
+{% endblock %}
