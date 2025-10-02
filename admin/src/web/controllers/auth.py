@@ -1,10 +1,4 @@
-"""
-Controller de autenticación
-Maneja el login y logout de usuarios siguiendo el patrón MVC
-"""
-
 from flask import Blueprint, render_template, request, redirect, url_for, flash, session
-from werkzeug.security import check_password_hash
 from ...core.board.user import User
 
 # Crear el blueprint para autenticación
