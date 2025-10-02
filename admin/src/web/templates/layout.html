@@ -16,7 +16,7 @@
             <button class="dropbtn">Cuenta ▾</button>
             <div class="dropdown-content">
                 <a href="#">Ver perfil</a>
-                <a href="#">Cerrar sesión</a>
+                <a href="{{ url_for('auth.logout') }}">Cerrar sesión</a>
             </div>
         </div>
     </header>

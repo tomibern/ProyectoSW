@@ -2,7 +2,8 @@ from flask import Flask, render_template
 from .handlers import error
 from .config import config
 from ..core import database
-from .controllers.userController import bp as user_bp
+from .controllers.user import bp as user_bp
+from .controllers.auth import bp as auth_bp
 
 
 
@@ -53,6 +54,7 @@ def create_app(env='development', static_folder="../../static"):
 
     #////Register blueprints/////
     app.register_blueprint(user_bp)
+    app.register_blueprint(auth_bp)
 
     #///// manejo de errores /////
     app.register_error_handler(404, error.not_found)
