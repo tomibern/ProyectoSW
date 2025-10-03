@@ -15,8 +15,12 @@
         <div class="dropdown">  
             <button class="dropbtn">Cuenta ▾</button>
             <div class="dropdown-content">
-                <a href="#">Ver perfil</a>
-                <a href="{{ url_for('auth.logout') }}">Cerrar sesión</a>
+                {% if session.user_id %}
+                    <a href="{{ url_for('user.perfil') }}">Ver perfil</a>
+                    <a href="{{ url_for('auth.logout') }}">Cerrar sesión</a>
+                {% else %}
+                    <a href="{{ url_for('auth.login') }}">Iniciar sesión</a>
+                {% endif %}
             </div>
         </div>
     </header>
