@@ -6,6 +6,11 @@ class Config:
     TESTING = False
     SECRET_KEY = 'clave_super_secreta'
     FLASK_SESSION_TYPE = 'filesystem'
+    SQLALCHEMY_ENGINE_OPTIONS = {
+        'pool_pre_ping': True,
+        'pool_recycle': 60,
+        'pool_size': 10
+    }
 
 
 
