@@ -34,12 +34,6 @@ class User(Base):
     def check_password(self, password: str) -> bool:
         """
         Verifica si la contraseña proporcionada coincide con el hash almacenado.
-        
-        Args:
-            password (str): La contraseña en texto plano a verificar
-            
-        Returns:
-            bool: True si la contraseña es correcta, False en caso contrario
         """
         return verify_password(password, self.password_hash)
 
@@ -95,26 +89,11 @@ class User(Base):
 
     @classmethod
     def find_by_id(cls, user_id: int) -> Optional[Self]:
-        """
-        Busca un usuario por su ID.
-        
-        Args:
-            user_id (int): El ID del usuario a buscar
-            
-        Returns:
-            Optional[User]: El usuario encontrado o None si no existe
-        """
         return db.session.query(cls).filter_by(id=user_id).first()
 
     def update(self, **kwargs) -> Self:
         """
         Actualiza los campos del usuario.
-        
-        Args:
-            **kwargs: Campos a actualizar
-            
-        Returns:
-            Self: La instancia del usuario actualizado
         """
         for key, value in kwargs.items():
             if hasattr(self, key):
@@ -129,15 +108,6 @@ class User(Base):
 
     @classmethod
     def delete_by_id(cls, user_id: int) -> bool:
-        """
-        Elimina un usuario por su ID.
-        
-        Args:
-            user_id (int): El ID del usuario a eliminar
-            
-        Returns:
-            bool: True si se eliminó correctamente, False si no existe
-        """
         user = cls.find_by_id(user_id)
         if user:
             db.session.delete(user)

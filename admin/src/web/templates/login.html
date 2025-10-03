@@ -6,7 +6,7 @@
 <div class="form-container">
     <h1>Iniciar Sesión</h1>
 
-    <form method="POST" action="{{ url_for('auth.login') }}">
+    <form method="POST" action="{{ url_for('auth.authenticate') }}">
         <div class="form-group">
             <label for="email">Email:</label>
             <input type="email" 
@@ -25,13 +25,6 @@
                    name="password" 
                    required 
                    placeholder="Tu contraseña">
-        </div>
-        
-        <div class="form-group checkbox-group">
-            <label class="checkbox-label">
-                <input type="checkbox" name="remember_me" {% if request.form.remember_me %}checked{% endif %}>
-                Recordarme
-            </label>
         </div>
         
         <div class="form-actions">
