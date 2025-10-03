@@ -2,6 +2,7 @@ from src.core.database import db
 from .user import User
 from .user import UserRegistration
 from .role import RoleEnum, Role
+from .permissions import Permission, PermissionEnum
 
 def list_users():
     users = db.session.query(User).all()
