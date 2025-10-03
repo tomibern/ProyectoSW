@@ -1,5 +1,4 @@
 from flask import Blueprint, render_template, request, redirect, url_for, flash
-from ...core.board.user import User
 from src.core.auth import check_user, get_user_by_email, create_session,clear_session
 
 bp = Blueprint("auth", __name__, url_prefix="/auth")
@@ -35,7 +34,9 @@ def authenticate():
     
 @bp.route("/logout")
 def logout():
-    clear_session()
-    flash("Has cerrado sesión correctamente.", "success")
-    return redirect(url_for(LOGIN_ROUTE))
+    if(clear_session()):
+        flash("Has cerrado sesión correctamente.", "success")
+        return redirect(url_for(LOGIN_ROUTE))
+    else:
+        flash("No había ninguna sesión activa.", "info")
 

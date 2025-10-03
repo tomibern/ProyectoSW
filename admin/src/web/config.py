@@ -5,7 +5,6 @@ class Config:
 
     TESTING = False
     SECRET_KEY = 'clave_super_secreta'
-    FLASK_SESSION_TYPE = 'filesystem'
     SESSION_TYPE = 'filesystem'
     SQLALCHEMY_ENGINE_OPTIONS = {
          "pool_size": 10,

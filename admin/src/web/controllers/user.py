@@ -143,3 +143,7 @@ def user_delete(user_id):
         flash(f'Error al eliminar usuario: {str(e)}', 'error')
     
     return redirect(url_for(USER_LIST_ROUTE))
+
+@bp.route('/perfil')
+def perfil():
+    return render_template('')
