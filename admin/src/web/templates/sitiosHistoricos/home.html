@@ -1,0 +1,38 @@
+{% extends "layout.html" %}
+
+{% block title %}Lista de Sitios Históricos{% endblock %}
+
+{% block content %}
+<h1>Sitios Históricos</h1>
+
+<div class="acciones">
+    <a href="{{ url_for('sitios-historicos.registrar_sitio') }}" class="btn">Registrar nuevo sitio</a>
+</div>
+
+<!-- {% if sitios %}
+    <table class="tabla-sitios">
+        <thead>
+            <tr>
+                <th>Nombre</th>
+                <th>Descripción</th>
+                <th>Ubicación</th>
+                <th>Acciones</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for sitio in sitios %}
+            <tr>
+                <td>{{ sitio.nombre }}</td>
+                <td>{{ sitio.descripcion }}</td>
+                <td>{{ sitio.ubicacion }}</td>
+                <td>
+                    <a href="{{ url_for('sitios-historicos.editar_sitio', id=sitio.id) }}" class="btn-editar">Editar</a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+{% else %}
+    <p>No hay sitios registrados.</p>
+{% endif %} -->
+{% endblock %}
