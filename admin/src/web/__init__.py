@@ -3,6 +3,7 @@ from .handlers import error
 from .config import config
 from ..core import database
 from .controllers.userController import bp as user_bp
+from .controllers.sitiosHistoricosController import bp as sitios_bp
 
 
 
@@ -53,6 +54,7 @@ def create_app(env='development', static_folder="../../static"):
 
     #////Register blueprints/////
     app.register_blueprint(user_bp)
+    app.register_blueprint(sitios_bp)
 
     #///// manejo de errores /////
     app.register_error_handler(404, error.not_found)
@@ -70,5 +72,8 @@ def create_app(env='development', static_folder="../../static"):
         create_default_roles()
         print("Default roles created successfully!")
     
+    # @app.route("/busqueda_sitios_historicos")
+    #  def busqueda_sitios_historicos():
+    #     return render_template('')
 
     return app
