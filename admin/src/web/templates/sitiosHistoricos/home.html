@@ -3,14 +3,16 @@
 {% block title %}Lista de Sitios Históricos{% endblock %}
 
 {% block content %}
-<h1>Sitios Históricos</h1>
+<h1 style="text-align: center;">Sitios Históricos</h1>
 
-<div class="acciones">
+<div class="acciones"  style="text-align: left;">
     <a href="{{ url_for('sitios-historicos.registrar_sitio') }}" class="btn">Registrar nuevo sitio</a>
+    <a href="{{ url_for('sitios-historicos.registrar_sitio')}}" class="btn">Exportar a Excel</a>
+
 </div>
 
-<!-- {% if sitios %}
-    <table class="tabla-sitios">
+{% if sitios %}
+<table class="tabla-sitios">
         <thead>
             <tr>
                 <th>Nombre</th>
@@ -22,9 +24,9 @@
         <tbody>
             {% for sitio in sitios %}
             <tr>
-                <td>{{ sitio.nombre }}</td>
-                <td>{{ sitio.descripcion }}</td>
-                <td>{{ sitio.ubicacion }}</td>
+                <td>{{ sitio.name }}</td>
+                <td>{{ sitio.descripcionBreve }}</td>
+                <td>{{ sitio.ubicacionGeo }}</td>
                 <td>
                     <a href="{{ url_for('sitios-historicos.editar_sitio', id=sitio.id) }}" class="btn-editar">Editar</a>
                 </td>
@@ -33,6 +35,6 @@
         </tbody>
     </table>
 {% else %}
-    <p>No hay sitios registrados.</p>
-{% endif %} -->
+    <p>No hay sitios históricos registrados en el sistema.</p>
+{% endif %}
 {% endblock %}

@@ -23,9 +23,9 @@ def create_app(env='development', static_folder="../../static"):
 
     
     #/// Endpoints del panel lateral /////
-    @app.route('/sitios')
-    def gestion_sitios():
-        return 
+    # @app.route('/sitios')
+    # def gestion_sitios():
+    #     return render_template('sitiosHistoricos/home.html')
 
     @app.route('/validar_propuestas')
     def validar_propuestas():
@@ -71,9 +71,5 @@ def create_app(env='development', static_folder="../../static"):
         from ..core.board import create_default_roles
         create_default_roles()
         print("Default roles created successfully!")
-    
-    # @app.route("/busqueda_sitios_historicos")
-    #  def busqueda_sitios_historicos():
-    #     return render_template('')
 
     return app
