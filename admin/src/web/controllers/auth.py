@@ -21,8 +21,12 @@ def authenticate():
             return render_template("login.html")
         
         user = get_user_by_email(email)
+        
         if (user is None) or (not check_user(user, password)):
             flash("Email o contraseña incorrectos.", "error")
+            return render_template("login.html")
+        if(not user.is_active):
+            flash("La cuenta esta desactivada.", "error")
             return render_template("login.html")
         else:
             create_session(user)
