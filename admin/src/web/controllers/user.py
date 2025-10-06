@@ -1,0 +1,237 @@
+from flask import Blueprint, render_template, request, redirect, url_for, flash
+from src.core.board import User
+from src.core.board.user import UserRegistration
+from src.core.board.role import RoleEnum
+
+bp = Blueprint('user', __name__, url_prefix='/user')
+
+# Constantes para evitar duplicación
+CREATE_USER_TEMPLATE = 'user/create.html'
+REGISTER_TEMPLATE = 'user/register.html'
+EDIT_TEMPLATE = 'user/edit.html'
+USER_LIST_ROUTE = 'user.user'
+USER_NOT_FOUND_MSG = 'Usuario no encontrado'
+REQUIRED_FIELDS_MSG = 'Todos los campos son obligatorios'
+
+@bp.route('/list')
+def user():
+    """Lista todos los usuarios del sistema."""
+    try:
+        users = User.get_all()
+        return render_template('user/list.html', users=users)
+    except Exception as e:
+        flash(f'Error al cargar usuarios: {str(e)}', 'error')
+        return render_template('user/list.html', users=[])
+
+@bp.route('/create', methods=['GET'])
+def user_create():
+    """
+    Muestra el formulario de creación de usuario (solo para admins).
+    """
+    # Obtener todos los roles disponibles para el select
+    roles = _get_roles_for_template()
+    return render_template(CREATE_USER_TEMPLATE, roles=roles)
+
+@bp.route('/add', methods=['POST'])
+def user_add():
+    """
+    Procesa el formulario de creación de usuario (solo para admins).
+    """
+    try:
+        # Obtener datos del formulario
+        data = _get_form_data(include_role=True)
+        
+        # Validar que todos los campos estén presentes
+        validation_error = _validate_basic_fields(data, ['email', 'nombre', 'apellido', 'password', 'role'])
+        if validation_error:
+            return _handle_user_creation_error(CREATE_USER_TEMPLATE, ValueError(validation_error), roles=_get_roles_for_template())
+        
+        # Validar que el rol sea válido
+        try:
+            role_enum = RoleEnum(data['role'])
+        except ValueError:
+            return _handle_user_creation_error(CREATE_USER_TEMPLATE, ValueError("Rol seleccionado no válido"), roles=_get_roles_for_template())
+        
+        # Crear objeto UserRegistration
+        user_data = _create_user_registration(data['email'], data['nombre'], data['apellido'], data['password'])
+        
+        # Crear usuario con rol seleccionado
+        User.from_registration(user_data, role_enum)
+        
+        # Redireccionar con mensaje de éxito
+        flash('Usuario creado exitosamente', 'success')
+        return redirect(url_for(USER_LIST_ROUTE))
+        
+    except ValueError as e:
+        # Manejar errores de validación (como email ya existente)
+        return _handle_user_creation_error(CREATE_USER_TEMPLATE, e, roles=_get_roles_for_template())
+    except Exception as e:
+        # Manejar otros errores
+        return _handle_user_creation_error(CREATE_USER_TEMPLATE, e, roles=_get_roles_for_template())
+
+@bp.route('/register', methods=['GET'])
+def user_register():
+    """
+    Muestra el formulario de registro público.
+    """
+    return render_template(REGISTER_TEMPLATE)
+
+@bp.route('/register', methods=['POST'])
+def user_register_post():
+    """
+    Procesa el formulario de registro público.
+    """
+    try:
+        # Obtener datos del formulario
+        data = _get_form_data(include_confirm_password=True)
+        
+        # Validar que todos los campos estén presentes
+        validation_error = _validate_basic_fields(data, ['email', 'nombre', 'apellido', 'password', 'confirm_password'])
+        if validation_error:
+            return render_template(REGISTER_TEMPLATE, error=validation_error)
+        
+        # Validar que las contraseñas coincidan
+        if data['password'] != data['confirm_password']:
+            return render_template(REGISTER_TEMPLATE, error="Las contraseñas no coinciden")
+        
+        # Crear objeto UserRegistration
+        user_data = _create_user_registration(data['email'], data['nombre'], data['apellido'], data['password'])
+        
+        # Crear usuario con rol público por defecto
+        User.from_registration(user_data, RoleEnum.PUBLIC_USER)
+        
+        # Redireccionar con mensaje de éxito
+        flash('Registro exitoso. Ya puedes iniciar sesión', 'success')
+        return redirect(url_for('auth.login'))
+        
+    except ValueError as e:
+        # Manejar errores de validación (como email ya existente)
+        return render_template(REGISTER_TEMPLATE, error=str(e))
+    except Exception as e:
+        # Manejar otros errores
+        return render_template(REGISTER_TEMPLATE, error=f"Error al registrar usuario: {str(e)}")
+
+@bp.route('/edit/<int:user_id>', methods=['GET'])
+def user_edit(user_id):
+    """
+    Muestra el formulario de edición de usuario.
+    """
+    try:
+        user = User.find_by_id(user_id)
+        if not user:
+            flash(USER_NOT_FOUND_MSG, 'error')
+            return redirect(url_for(USER_LIST_ROUTE))
+        
+        return render_template(EDIT_TEMPLATE, user=user)
+    except Exception as e:
+        flash(f'Error al cargar usuario: {str(e)}', 'error')
+        return redirect(url_for(USER_LIST_ROUTE))
+
+@bp.route('/update/<int:user_id>', methods=['POST'])
+def user_update(user_id):
+    """
+    Actualiza los datos de un usuario.
+    """
+    try:
+        user = User.find_by_id(user_id)
+        if not user:
+            flash(USER_NOT_FOUND_MSG, 'error')
+            return redirect(url_for(USER_LIST_ROUTE))
+        
+        # Obtener datos del formulario
+        email = request.form.get('email')
+        nombre = request.form.get('nombre')
+        apellido = request.form.get('apellido')
+        password = request.form.get('password')
+        active = request.form.get('active') == 'on'
+        
+        # Validar email único (solo si cambió)
+        if email != user.email and User.exists_by_email(email):
+            flash('El email ya está en uso por otro usuario', 'error')
+            return render_template(EDIT_TEMPLATE, user=user)
+        
+        # Preparar datos para actualizar
+        update_data = {
+            'email': email,
+            'name': nombre,
+            'lastname': apellido,
+            'active': active
+        }
+        
+        # Solo actualizar contraseña si se proporcionó una nueva
+        if password and password.strip():
+            update_data['password'] = password
+        
+        # Actualizar usuario
+        user.update(**update_data)
+        
+        flash('Usuario actualizado exitosamente', 'success')
+        return redirect(url_for(USER_LIST_ROUTE))
+        
+    except ValueError as e:
+        flash(str(e), 'error')
+        return render_template(EDIT_TEMPLATE, user=user)
+    except Exception as e:
+        flash(f'Error al actualizar usuario: {str(e)}', 'error')
+        return render_template(EDIT_TEMPLATE, user=user)
+
+@bp.route('/delete/<int:user_id>', methods=['POST'])
+def user_delete(user_id):
+    """
+    Elimina un usuario por su ID.
+    """
+    try:
+        if User.delete_by_id(user_id):
+            flash('Usuario eliminado exitosamente', 'success')
+        else:
+            flash(USER_NOT_FOUND_MSG, 'error')
+    except Exception as e:
+        flash(f'Error al eliminar usuario: {str(e)}', 'error')
+    
+    return redirect(url_for(USER_LIST_ROUTE))
+
+@bp.route('/perfil')
+def perfil():
+    return render_template('')
+
+# Funciones auxiliares
+
+def _get_form_data(include_role=False, include_confirm_password=False):
+    data = {
+        'email': request.form.get('email'),
+        'nombre': request.form.get('nombre'),
+        'apellido': request.form.get('apellido'),
+        'password': request.form.get('password')
+    }
+    
+    if include_role:
+        data['role'] = request.form.get('role')
+    
+    if include_confirm_password:
+        data['confirm_password'] = request.form.get('confirm_password')
+    
+    return data
+
+def _validate_basic_fields(data, required_fields):
+    if not all(data.get(field) for field in required_fields):
+        return REQUIRED_FIELDS_MSG
+    return None
+
+def _create_user_registration(email, nombre, apellido, password):
+    user_data = UserRegistration()
+    user_data.email = email
+    user_data.name = nombre
+    user_data.lastaname = apellido
+    user_data.password = password
+    return user_data
+
+def _get_roles_for_template():
+    return [(role.value, role.name.replace('_', ' ').title()) for role in RoleEnum]
+
+def _handle_user_creation_error(template, error, **template_kwargs):
+    if isinstance(error, ValueError):
+        error_msg = str(error)
+    else:
+        error_msg = f"Error al procesar la solicitud: {str(error)}"
+    
+    return render_template(template, error=error_msg, **template_kwargs)

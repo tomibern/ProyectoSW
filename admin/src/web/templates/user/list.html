@@ -1,0 +1,122 @@
+{% extends "layout.html" %}
+
+{% block title %}Lista de Usuarios{% endblock %}
+
+{% block content %}
+<div class="table-container">
+    <div class="table-header">
+        <h1>Lista de Usuarios</h1>
+        <a href="{{ url_for('user.user_create') }}" class="btn">Registrar Nuevo Usuario</a>
+    </div>
+
+    {% if users %}
+        <div class="table-content">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Nombre</th>
+                        <th>Apellido</th>
+                        <th>Email</th>
+                        <th>Rol</th>
+                        <th>Estado</th>
+                        <th>Fecha Creación</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for user in users %}
+                    <tr>
+                        <td><strong>{{ user.id }}</strong></td>
+                        <td>{{ user.name }}</td>
+                        <td>{{ user.lastname }}</td>
+                        <td>{{ user.email }}</td>
+                        <td>
+                            {% if user.role %}
+                                {% set role_name = user.role.name.value %}
+                                {% if role_name == 'admin' %}
+                                    <span class="badge badge-admin">{{ role_name|title }}</span>
+                                {% elif role_name == 'editor' %}
+                                    <span class="badge badge-editor">{{ role_name|title }}</span>
+                                {% else %}
+                                    <span class="badge badge-user">{{ role_name|title }}</span>
+                                {% endif %}
+                            {% else %}
+                                <span class="badge">Sin rol</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if user.active %}
+                                <span class="status-active">✓ Activo</span>
+                            {% else %}
+                                <span class="status-inactive">✗ Inactivo</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ user.fecha_creacion.strftime('%d/%m/%Y %H:%M') if user.fecha_creacion else 'N/A' }}</td>
+                        <td>
+                            <div class="action-buttons">
+                                <a href="{{ url_for('user.user_edit', user_id=user.id) }}" 
+                                   class="btn btn-edit btn-small" 
+                                   title="Editar usuario">
+                                    Editar
+                                </a>
+                                <a href="#delete-modal-{{ user.id }}" 
+                                   class="btn btn-delete btn-small" 
+                                   title="Eliminar usuario">
+                                    Eliminar
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        
+        <!-- Modales de confirmación para eliminar -->
+        {% for user in users %}
+        <div id="delete-modal-{{ user.id }}" class="modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <span class="modal-icon">⚠️</span>
+                    <h3 class="modal-title">Confirmar Eliminación</h3>
+                </div>
+                <div class="modal-body">
+                    <p>¿Estás seguro de que deseas eliminar al usuario?</p>
+                    <div class="user-info">
+                        <strong>{{ user.name }} {{ user.lastname }}</strong><br>
+                        <em>{{ user.email }}</em>
+                    </div>
+                    <p><strong>Esta acción no se puede deshacer.</strong></p>
+                </div>
+                <div class="modal-footer">
+                    <a href="#" class="btn btn-cancel">Cancelar</a>
+                    <form method="POST" 
+                          action="{{ url_for('user.user_delete', user_id=user.id) }}" 
+                          style="display: inline;">
+                        <button type="submit" class="btn btn-confirm">
+                            Eliminar Usuario
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    {% else %}
+        <div class="no-users-message">
+            <p>No hay usuarios registrados en el sistema.</p>
+            <a href="{{ url_for('user.user_register') }}" class="btn btn-primary">Registrar Primer Usuario</a>
+        </div>
+    {% endif %}
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <div style="padding: 1rem;">
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }}">{{ message }}</div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
+</div>
+{% endblock %}

@@ -7,12 +7,22 @@ readme = "README.md"
 packages = [{ include = "web", from = "src" }]
 
 [tool.poetry.dependencies]
-python = ">=3.12.3"
+python = ">=3.12.3,<4.0.0"
 flask = "^3.1.2"
 python-dotenv = "^1.1.1"
+psycopg2-binary = "^2.9.10"
+flask-sqlalchemy-lite = "^0.1.0"
+sqlalchemy = "^2.0.43"
+flask-sqlalchemy = "^3.1.1"
 
 [tool.poetry.group.test.dependencies]
 pytest = "^8.4.2"
+
+
+[tool.poetry.group.dev.dependencies]
+black = "^25.9.0"
+flask-shell-ipython = "^0.5.3"
+pylance = "^0.37.0"
 
 [build-system]
 requires = ["poetry-core>=2.0.0,<3.0.0"]

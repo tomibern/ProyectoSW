@@ -1,16 +1,73 @@
-from flask import Flask
-from flask import render_template
-from web.handlers import error
+from flask import Flask, render_template
+from .handlers import error
+from .handlers import auth
+from .config import config
+from ..core import database
+from .controllers.user import bp as user_bp
+from .controllers.auth import bp as auth_bp
+from src.core.session import init_session
 
 def create_app(env='development', static_folder="../../static"):
     app = Flask(__name__, static_folder=static_folder)
+    app.config.from_object(config[env])
+
+    #///// Initialize database /////
+    database.init_app(app)
+
+    init_session(app)
 
     @app.route('/')
     def home():
         return render_template('home.html')
     
+    
+    #/// Endpoints del panel lateral /////
+    @app.route('/sitios')
+    def gestion_sitios():
+        return 
+
+    @app.route('/validar_propuestas')
+    def validar_propuestas():
+        return render_template('')
+
+    @app.route('/moderacion_reseñas')
+    def moderacion_resenas():
+        return render_template('')
+
+    @app.route('/gestion_usuarios')
+    def gestion_usuarios():
+        return render_template('')
+
+
+
+    #////Endpoints del menú de usuario/////
+    @app.route('/logout')
+    def logout():
+        #Para cierre de sesion
+        return render_template('')
+    
+
+    #////Register blueprints/////
+    app.register_blueprint(user_bp)
+    app.register_blueprint(auth_bp)
+
+    #///// manejo de errores /////
     app.register_error_handler(404, error.not_found)
     app.register_error_handler(401, error.unauthorized)
     app.register_error_handler(500, error.internal_error)
+
+    #Registrar funciones globales#
+    app.jinja_env.globals["is_authenticated"]=auth.is_authenticated
+    #Register commands
+    @app.cli.command("reset-db")
+    def reset_db():
+        database.reset_db()
     
+    @app.cli.command("create-roles")
+    def create_roles():
+        from ..core.board import create_default_roles
+        create_default_roles()
+        print("Default roles created successfully!")
+    
+
     return app
