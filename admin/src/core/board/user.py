@@ -155,6 +155,6 @@ class User(Base):
         return False
     
     
-
+    """"    Indica si el usuario es administrador del sistema."""
     def is_system_admin(self) -> bool:
         return self.system_admin

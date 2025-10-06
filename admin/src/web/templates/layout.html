@@ -12,13 +12,17 @@
         <div class="logo">
             <span class="logo-icon">loguito</span>
         </div>
+        {% if is_authenticated(session) %}
         <div class="dropdown">  
             <button class="dropbtn">Cuenta ▾</button>
             <div class="dropdown-content">
-                <a href="#">Ver perfil</a>
-                <a href="#">Cerrar sesión</a>
+                    <a href="{{ url_for('user.perfil') }}">Ver perfil</a>
+                    <a href="{{ url_for('auth.logout') }}">Cerrar sesión</a>
             </div>
         </div>
+        {% else %}
+        <a href="{{ url_for('auth.login') }}" class="login-btn">Iniciar sesión</a>
+        {% endif %}
     </header>
 
     <div class="layout">

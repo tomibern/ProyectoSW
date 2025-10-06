@@ -145,6 +145,7 @@ def user_delete(user_id):
     return redirect(url_for(USER_LIST_ROUTE))
 
 
+
 @bp.route('/is_admin/<int:user_id>')
 def user_is_admin(user_id):
         """
@@ -156,3 +157,9 @@ def user_is_admin(user_id):
             return redirect(url_for(USER_LIST_ROUTE))
         es_admin = user.is_system_admin()
         return render_template('user/is_admin.html', user=user, es_admin=es_admin)
+
+
+@bp.route('/perfil')
+def perfil():
+    return render_template('')
+
