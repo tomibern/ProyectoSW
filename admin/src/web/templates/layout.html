@@ -27,6 +27,7 @@
 
     <div class="layout">
         <nav class="sidebar">
+            {%if is_authenticated(session)%}
             <ul>
                 {% if request.endpoint != 'home' %}
                     <li><a href="{{ url_for('home') }}">Inicio</a></li>
@@ -39,8 +40,8 @@
                     <li><a href="{{ url_for('admin.dashboard') }}">Panel Admin</a></li>
                 {% endif %}
             </ul>
+            {%endif%}
         </nav>
-
         <main class="content">
             {% block content %}{% endblock %}
         </main>
