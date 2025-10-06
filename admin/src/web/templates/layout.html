@@ -27,14 +27,15 @@
 
     <div class="layout">
         <nav class="sidebar">
+            {%if is_authenticated(session)%}
             <ul>
                 <li><a href="#" {% if request.endpoint and 'sitios' in request.endpoint %}class="active"{% endif %}>Gestión de sitios históricos</a></li>
                 <li><a href="#" {% if request.endpoint and 'propuestas' in request.endpoint %}class="active"{% endif %}>Validación de propuestas</a></li>
                 <li><a href="#" {% if request.endpoint and 'reseñas' in request.endpoint %}class="active"{% endif %}>Moderación de reseñas</a></li>
                 <li><a href="{{ url_for('user.user') }}" {% if request.endpoint and request.endpoint.startswith('user.') %}class="active"{% endif %}>Gestión de usuarios</a></li>
             </ul>
+            {%endif%}
         </nav>
-
         <main class="content">
             {% block content %}{% endblock %}
         </main>
