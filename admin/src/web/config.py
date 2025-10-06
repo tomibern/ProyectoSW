@@ -13,9 +13,9 @@ class Config:
     }
 
 
-class ProductionConfig(Config):      
+class ProductionConfig(Config):
        SQLALCHEMY_ENGINES = {
-           "default": environ.get("DATABASE_URL")
+           "default": "postgresql://grupo42:VbFMwZl43cYEFUA8AU3E@127.0.0.1:5432/grupo42"
        }
 
 
