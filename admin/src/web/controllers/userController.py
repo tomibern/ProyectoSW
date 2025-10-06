@@ -143,3 +143,16 @@ def user_delete(user_id):
         flash(f'Error al eliminar usuario: {str(e)}', 'error')
     
     return redirect(url_for(USER_LIST_ROUTE))
+
+
+@bp.route('/is_admin/<int:user_id>')
+def user_is_admin(user_id):
+        """
+        Consulta si el usuario es administrador del sistema.
+        """
+        user = User.find_by_id(user_id)
+        if not user:
+            flash('Usuario no encontrado', 'error')
+            return redirect(url_for(USER_LIST_ROUTE))
+        es_admin = user.is_system_admin()
+        return render_template('user/is_admin.html', user=user, es_admin=es_admin)

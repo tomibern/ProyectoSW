@@ -153,3 +153,8 @@ class User(Base):
             db.session.commit()
             return True
         return False
+    
+    
+
+    def is_system_admin(self) -> bool:
+        return self.system_admin
