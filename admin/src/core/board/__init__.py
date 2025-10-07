@@ -12,7 +12,7 @@ def create_user(user_data:UserRegistration, role:RoleEnum):
 
 def create_default_roles():
     for role_name in RoleEnum:
-        if not db.session.query(Role).filter_by(name=role_name).first():
-            role = Role(name=role_name)
+        if not db.session.query(Role).filter_by(name=role_name.value).first():
+            role = Role(name=role_name.value)
             db.session.add(role)
     db.session.commit()

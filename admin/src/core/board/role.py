@@ -1,5 +1,5 @@
 from enum import Enum
-from sqlalchemy import Enum as SQLEnum
+from sqlalchemy import String
 from sqlalchemy.orm import Mapped, mapped_column
 from src.core.database import Base, db
 from typing import Optional
@@ -13,24 +13,30 @@ class Role(Base):
     __tablename__ = "roles"
     id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
     
-    name: Mapped[RoleEnum] = mapped_column(
-        SQLEnum(RoleEnum, name="role_enum"),
+    name: Mapped[str] = mapped_column(
+        String(50),
         unique=True,
         nullable=False
     )
 
     def __repr__(self):
-        return f"<Role(id={self.id}, name='{self.name.value}')>"
+        return f"<Role(id={self.id}, name='{self.name}')>"
 
     @classmethod
-    def find_by_name(cls, name: str) -> Optional['Role']:
+    def find_by_name(cls, name) -> Optional['Role']:
         """
         Busca un rol por su nombre.
         
         Args:
-            name (str): El nombre del rol a buscar
+            name: El nombre del rol a buscar (puede ser str o RoleEnum)
             
         Returns:
             Optional[Role]: El rol encontrado o None si no existe
         """
-        return db.session.query(cls).filter_by(name=name).first()
+        # Si es un enum, usar su value
+        if isinstance(name, RoleEnum):
+            search_name = name.value
+        else:
+            search_name = name
+        
+        return db.session.query(cls).filter_by(name=search_name).first()
