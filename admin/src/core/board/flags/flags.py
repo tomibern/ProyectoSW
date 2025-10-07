@@ -29,7 +29,10 @@ class Flag(Base):
     id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)              
     name: Mapped[str] = mapped_column(String(100), unique=True, nullable=False) 
     value: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)  
-    message: Mapped[str] = mapped_column(String(255), nullable=True)     
+    message: Mapped[str] = mapped_column(String(255), nullable=True)
+    last_modified: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
+    modified_by_id: Mapped[int] = mapped_column(ForeignKey("users.id"), nullable=True)
+    modified_by: Mapped["User"] = relationship("User")     
 
 
     @classmethod
