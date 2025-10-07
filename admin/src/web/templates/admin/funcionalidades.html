@@ -1,0 +1,49 @@
+{% extends "layout.html" %}
+
+{% block title %}Feature Flags{% endblock %}
+
+{% block content %}
+<h1>Panel de Feature Flags</h1>
+
+<table>
+    <thead>
+        <tr>
+            <th>Flag</th>
+            <th>Descripción</th>
+            <th>Estado</th>
+            <th>Última modificación</th>
+            <th>Acciones</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for flag in feature_flags %}
+        <tr>
+            <td>{{ flag.name }}</td>
+            <td>{{ flag.description }}</td>
+            <td>
+                {% if flag.enabled %}
+                    <span style="color:green;">ON</span>
+                {% else %}
+                    <span style="color:red;">OFF</span>
+                {% endif %}
+            </td>
+            <td>
+                {{ flag.last_modified.strftime('%Y-%m-%d %H:%M') }}
+                {% if flag.modified_by %}
+                    por {{ flag.modified_by.name }}
+                {% endif %}
+            </td>
+            <td>
+                <form method="POST" action="{{ url_for('admin.toggle_flag', flag_name=flag.name) }}">
+                    {% if flag.enabled %}
+                        <button type="submit">Desactivar</button>
+                    {% else %}
+                        <button type="submit">Activar</button>
+                    {% endif %}
+                </form>
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

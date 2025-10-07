@@ -5,6 +5,7 @@ from .config import config
 from ..core import database
 from .controllers.user import bp as user_bp
 from .controllers.auth import bp as auth_bp
+from src.web.controllers.adminController import bp as admin_bp
 from src.core.session import init_session
 
 def create_app(env='development', static_folder="../../static"):
@@ -50,6 +51,7 @@ def create_app(env='development', static_folder="../../static"):
     #////Register blueprints/////
     app.register_blueprint(user_bp)
     app.register_blueprint(auth_bp)
+    app.register_blueprint(admin_bp)
 
     #///// manejo de errores /////
     app.register_error_handler(404, error.not_found)

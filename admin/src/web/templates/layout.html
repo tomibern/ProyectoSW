@@ -36,7 +36,7 @@
                 <li><a href="#" {% if request.endpoint and 'propuestas' in request.endpoint %}class="active"{% endif %}>Validación de propuestas</a></li>
                 <li><a href="#" {% if request.endpoint and 'reseñas' in request.endpoint %}class="active"{% endif %}>Moderación de reseñas</a></li>
                 <li><a href="{{ url_for('user.user') }}" {% if request.endpoint and request.endpoint.startswith('user.') %}class="active"{% endif %}>Gestión de usuarios</a></li>
-                {% if current_user and current_user.is_system_admin() %}
+                {% if session.get('system_admin') %}
                     <li><a href="{{ url_for('admin.dashboard') }}">Panel Admin</a></li>
                 {% endif %}
             </ul>
