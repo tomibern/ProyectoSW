@@ -45,7 +45,7 @@ class User(Base):
 
     @classmethod
     def from_registration(cls,user_data:UserRegistration,role:RoleEnum) -> Self:
-        role_id = Role.find_by_name(role.value).id
+        role_id = Role.find_by_name(role).id
         cls.check_not_exists_mail(user_data.email)
 
         user = cls(
