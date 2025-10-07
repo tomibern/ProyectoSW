@@ -22,7 +22,6 @@ pytest = "^8.4.2"
 [tool.poetry.group.dev.dependencies]
 black = "^25.9.0"
 flask-shell-ipython = "^0.5.3"
-pylance = "^0.37.0"
 
 [build-system]
 requires = ["poetry-core>=2.0.0,<3.0.0"]
