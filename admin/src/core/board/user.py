@@ -26,6 +26,7 @@ class User(Base):
     fecha_creacion: Mapped[datetime] = mapped_column(DateTime, default=datetime.now(), nullable=False)
     role_id: Mapped[int] = mapped_column(ForeignKey("roles.id"), nullable=False)
     role: Mapped["Role"] = relationship("Role")  # relación unidireccional
+    block :Mapped[bool] = mapped_column(default=False, nullable=False)
 
     def __repr__(self):
         role_name = self.role.name.value if self.role else None
@@ -152,6 +153,22 @@ class User(Base):
             db.session.delete(user)
             db.session.commit()
             return True
+        return False
+    
+    @classmethod
+    def has_permission(cls, user_id: int, permission_name: str) -> bool:
+        """
+        Verifica si un usuario tiene un permiso específico a través de su rol.
+        """
+        user = cls.find_by_id(user_id)
+        if not user or user.block:
+            return False
+        # Si el usuario es admin, tiene todos los permisos
+        if user.role and user.role.name == RoleEnum.ADMIN:
+            return True
+        # Verifica el permiso por el rol
+        if user.role:
+            return user.role.has_permission(permission_name)
         return False
     
     
