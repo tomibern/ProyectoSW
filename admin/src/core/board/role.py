@@ -23,14 +23,26 @@ class Role(Base):
         return f"<Role(id={self.id}, name='{self.name.value}')>"
 
     @classmethod
-    def find_by_name(cls, name: str) -> Optional['Role']:
+    def find_by_name(cls, name) -> Optional['Role']:
         """
         Busca un rol por su nombre.
         
         Args:
-            name (str): El nombre del rol a buscar
+            name: El nombre del rol a buscar (puede ser str o RoleEnum)
             
         Returns:
             Optional[Role]: El rol encontrado o None si no existe
         """
-        return db.session.query(cls).filter_by(name=name).first()
+        # Si es un enum, usarlo directamente
+        if isinstance(name, RoleEnum):
+            return db.session.query(cls).filter_by(name=name).first()
+        
+        # Si es string, convertir a enum
+        if isinstance(name, str):
+            try:
+                role_enum = RoleEnum(name)
+                return db.session.query(cls).filter_by(name=role_enum).first()
+            except ValueError:
+                return None
+        
+        return None
