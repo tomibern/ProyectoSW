@@ -1,4 +1,3 @@
-
 from enum import Enum
 from sqlalchemy import String, Integer, ForeignKey, Table
 from sqlalchemy.orm import Mapped, mapped_column, relationship, backref
@@ -11,6 +10,34 @@ class PermissionEnum(str, Enum):
     USER_UPDATE = "user_update"
     USER_DESTROY = "user_destroy"
     USER_SHOW = "user_show"
+
+    # --- Roles ---
+    ROLE_ASSIGN = "role_assign"
+    ROLE_UNASSIGN = "role_unassign"
+    USER_BLOCK = "user_block"
+    USER_UNBLOCK = "user_unblock"
+
+    # --- Sitios históricos ---
+    SITE_CREATE = "site_create"
+    SITE_READ = "site_read"
+    SITE_UPDATE = "site_update"
+    SITE_DELETE = "site_delete"
+
+    # --- Tags ---
+    TAG_CREATE = "tag_create"
+    TAG_READ = "tag_read"
+    TAG_UPDATE = "tag_update"
+    TAG_DELETE = "tag_delete"
+
+    # --- Exportaciones ---
+    EXPORT_READ = "export_read"     # permiso para generar/leer exportaciones
+
+    # --- Feature Flags (configuración del sistema) ---
+    FEATURE_FLAG_READ = "feature_flag_read"
+    FEATURE_FLAG_UPDATE = "feature_flag_update"
+
+    # --- Historial de modificaciones ---
+    HISTORY_READ = "history_read"
 
 
 role_permission = Table(

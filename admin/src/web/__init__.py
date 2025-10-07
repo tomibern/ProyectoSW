@@ -6,6 +6,7 @@ from ..core import database
 from .controllers.user import bp as user_bp
 from .controllers.auth import bp as auth_bp
 from src.core.session import init_session
+from src.web.handlers.auth import has_permission
 
 def create_app(env='development', static_folder="../../static"):
     app = Flask(__name__, static_folder=static_folder)
@@ -58,6 +59,8 @@ def create_app(env='development', static_folder="../../static"):
 
     #Registrar funciones globales#
     app.jinja_env.globals["is_authenticated"]=auth.is_authenticated
+    app.jinja_env.globals["has_permission"]=auth.has_permission
+
     #Register commands
     @app.cli.command("reset-db")
     def reset_db():
@@ -69,5 +72,10 @@ def create_app(env='development', static_folder="../../static"):
         create_default_roles()
         print("Default roles created successfully!")
     
+    @app.cli.command("assign-permissions")
+    def assign_permissions_admin():
+        from ..core.board import assign_all_permissions_to_admin
+        assign_all_permissions_to_admin()
+        print("Permissions assigned to roles successfully!")
 
     return app

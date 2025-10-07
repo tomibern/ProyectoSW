@@ -2,6 +2,7 @@ from flask import Blueprint, render_template, request, redirect, url_for, flash
 from src.core.board import User
 from src.core.board.user import UserRegistration
 from src.core.board.role import RoleEnum
+from src.web.handlers.auth import login_required, check
 
 bp = Blueprint('user', __name__, url_prefix='/user')
 
@@ -14,6 +15,8 @@ USER_NOT_FOUND_MSG = 'Usuario no encontrado'
 REQUIRED_FIELDS_MSG = 'Todos los campos son obligatorios'
 
 @bp.route('/list')
+@login_required
+@check('user_index')
 def user():
     """Lista todos los usuarios del sistema."""
     try:
