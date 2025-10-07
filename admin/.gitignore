@@ -10,6 +10,9 @@ ENV/
 .venv/
 .env/
 
+# Flask-Session directory
+flask_session/
+
 # Distribution / packaging
 build/
 dist/
