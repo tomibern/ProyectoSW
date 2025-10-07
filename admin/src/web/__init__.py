@@ -71,5 +71,11 @@ def create_app(env='development', static_folder="../../static"):
         create_default_roles()
         print("Default roles created successfully!")
     
+    @app.cli.command("create-flags")
+    def create_flags():
+        from ..core.board import create_default_flags
+        create_default_flags()
+        print("Default flags created successfully!")
+    
 
     return app

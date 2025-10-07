@@ -3,6 +3,7 @@ from .user import User
 from .user import UserRegistration
 from .role import RoleEnum, Role
 from .permissions import Permission, PermissionEnum
+from.flags.flags import Flag, FlagEnum, DEFAULT_MESSAGES
 
 def list_users():
     users = db.session.query(User).all()
@@ -16,4 +17,12 @@ def create_default_roles():
         if not db.session.query(Role).filter_by(name=role_name.value).first():
             role = Role(name=role_name.value)
             db.session.add(role)
+    db.session.commit()
+
+def create_default_flags():
+    for flag_name in FlagEnum:
+        if not db.session.query(Flag).filter_by(name=flag_name.value).first():
+            message = DEFAULT_MESSAGES.get(flag_name, None)
+            flag = Flag(name=flag_name.value, message=message)
+            db.session.add(flag)
     db.session.commit()
