@@ -5,13 +5,13 @@
 {% block content %}
 <h1 style="text-align: center;">Sitios Históricos</h1>
 
-<div class="acciones"  style="text-align: left;">
+<div class="acciones"  style="text-align: right;">
     <a href="{{ url_for('sitios-historicos.registrar_sitio') }}" class="btn">Registrar nuevo sitio</a>
-    <a href="{{ url_for('sitios-historicos.registrar_sitio')}}" class="btn">Exportar a Excel</a>
+    <a href="{{ url_for('sitios-historicos.exportar_excel')}}" class="btn">Exportar a Excel</a>
 
 </div>
 
-{% if sitios %}
+{% if resultados %}
 <table class="tabla-sitios">
         <thead>
             <tr>
@@ -22,19 +22,19 @@
             </tr>
         </thead>
         <tbody>
-            {% for sitio in sitios %}
+            {% for sitio in resultados %}
             <tr>
                 <td>{{ sitio.name }}</td>
                 <td>{{ sitio.descripcionBreve }}</td>
                 <td>{{ sitio.ubicacionGeo }}</td>
                 <td>
-                    <a href="{{ url_for('sitios-historicos.editar_sitio', id=sitio.id) }}" class="btn-editar">Editar</a>
+                    <a href="{{ url_for('sitios-historicos.editar_sitio(sitio.id)') }}" class="btn-editar">Editar</a>
                 </td>
             </tr>
             {% endfor %}
         </tbody>
     </table>
 {% else %}
-    <p>No hay sitios históricos registrados en el sistema.</p>
+    <p style="text-align: center;">No hay sitios históricos registrados en el sistema.</p>
 {% endif %}
 {% endblock %}
