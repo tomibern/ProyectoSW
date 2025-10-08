@@ -9,8 +9,9 @@
     <thead>
         <tr>
             <th>Flag</th>
-            <th>Mensaje</th>
             <th>Estado</th>
+            <th>Última modificación</th>
+            <th>Modificado por</th>
             <th>Acciones</th>
         </tr>
     </thead>
@@ -18,12 +19,25 @@
         {% for flag in feature_flags %}
         <tr>
             <td>{{ flag.name }}</td>
-            <td>{{ flag.message or "—" }}</td>
             <td>
                 {% if flag.value %}
                     <span style="color:green;">ON</span>
                 {% else %}
                     <span style="color:red;">OFF</span>
+                {% endif %}
+            </td>
+            <td>
+                {% if flag.last_modified %}
+                    {{ flag.last_modified.strftime('%d/%m/%Y %H:%M') }}
+                {% else %}
+                    —
+                {% endif %}
+            </td>
+            <td>
+                {% if flag.modified_by %}
+                    {{ flag.modified_by.email }}
+                {% else %}
+                    —
                 {% endif %}
             </td>
             <td>
