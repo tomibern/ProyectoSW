@@ -1,0 +1,62 @@
+{% extends "layout.html" %}
+
+{% block title %}Detalle del Sitio Histórico{% endblock %}
+
+{% block content %}
+<div class="detalle-container">
+  <h1>Detalle del Sitio Histórico</h1>
+
+  <div class="detalle-item">
+    <strong>Nombre:</strong> {{ sitio.name }}
+  </div>
+
+  <div class="detalle-item">
+    <strong>Descripción breve:</strong> {{ sitio.descripcionBreve }}
+  </div>
+
+  <div class="detalle-item">
+    <strong>Descripción completa:</strong>
+    <p>{{ sitio.descripcionCompleta }}</p>
+  </div>
+
+  <div class="detalle-item">
+    <strong>Ciudad:</strong> {{ sitio.ciudad }}
+  </div>
+
+  <div class="detalle-item">
+    <strong>Provincia:</strong> {{ sitio.provincia }}
+  </div>
+
+  <div class="detalle-item">
+    <strong>Ubicación geográfica:</strong> {{ sitio.ubicacionGeo }}
+  </div>
+
+  <div class="detalle-item">
+    <strong>Estado de conservación:</strong> {{ sitio.estadoConservacion }}
+  </div>
+
+  <div class="detalle-item">
+    <strong>Año de inauguración:</strong> {{ sitio.añoInaguracion }}
+  </div>
+
+  <div class="detalle-item">
+    <strong>Categoría:</strong> {{ sitio.categoria }}
+  </div>
+
+  <div class="detalle-item">
+    <strong>Fecha de registro:</strong> {{ sitio.fechaDeRegistro.strftime('%d/%m/%Y %H:%M:%S') }}
+  </div>
+
+  <div class="detalle-item">
+    <strong>¿Es visible al público?:</strong> {{ 'Sí' if sitio.isVisible else 'No' }}
+  </div>
+
+  <div class="detalle-actions">
+    <a href="{{ url_for('sitios-historicos.editar_sitio', id=sitio.id) }}" class="btn btn-primary">Editar</a>
+    <a href="#" class="btn btn-primary">Agregar imágen</a>
+    <a href="#" class="btn btn-primary">Historial de cambios</a>
+    <a href="{{ url_for('sitios-historicos.listar_sitios') }}" class="btn btn-secondary">Volver al listado</a>
+
+  </div>
+</div>
+{% endblock %}

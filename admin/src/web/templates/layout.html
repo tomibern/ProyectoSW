@@ -10,7 +10,7 @@
 <body>
     <header class="topbar">
         <div class="logo">
-            <span class="logo-icon">loguito</span>
+            <span class="logo-icon" >loguito</span>
         </div>
         {% if is_authenticated(session) %}
         <div class="dropdown">  
@@ -29,6 +29,11 @@
         <nav class="sidebar">
            {% if is_authenticated(session) and not maintenance %}
             <ul>
+                <li><a href="{{ url_for('sitios-historicos.busqueda_sitios') }}" 
+                        {% if request.endpoint and 'sitios' in request.endpoint %}
+                        class="active"{% endif %}>
+                        Gestión de sitios históricos
+                </a></li>
                 {% if request.endpoint != 'home' %}
                     <li><a href="{{ url_for('home') }}">Inicio</a></li>
                 {% endif %}

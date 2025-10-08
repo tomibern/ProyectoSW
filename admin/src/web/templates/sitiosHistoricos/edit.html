@@ -1,0 +1,78 @@
+{% extends "layout.html" %}
+
+{% block title %}Editar Sitio Histórico{% endblock %}
+
+{% block content %}
+<div class="form-container">
+  <h1>Editar Sitio Histórico</h1>
+
+    <form method="POST" action="{{ url_for('sitios-historicos.actualizar_sitio', id=sitio.id) }}">
+    <div class="form-group">
+      <label for="name">Nombre del sitio:</label>
+      <input type="text" id="name" name="name" value="{{ sitio.name }}" required minlength="3">
+    </div>
+
+    <div class="form-group">
+      <label for="descripcionBreve">Descripción breve:</label>
+      <input type="text" id="descripcionBreve" name="descripcionBreve" value="{{ sitio.descripcionBreve }}" required>
+    </div>
+
+    <div class="form-group">
+      <label for="descripcionCompleta">Descripción completa:</label>
+      <textarea id="descripcionCompleta" name="descripcionCompleta" required>{{ sitio.descripcionCompleta }}</textarea>
+    </div>
+
+    <div class="form-group">
+      <label for="ciudad">Ciudad:</label>
+      <input type="text" id="ciudad" name="ciudad" value="{{ sitio.ciudad }}" required>
+    </div>
+
+    <div class="form-group">
+      <label for="provincia">Provincia:</label>
+      <input type="text" id="provincia" name="provincia" value="{{ sitio.provincia }}" required>
+    </div>
+
+    <div class="form-group">
+      <label for="ubicacionGeo">Coordenadas (lat, lng):</label>
+      <input type="text" id="ubicacionGeo" name="ubicacionGeo" value="{{ sitio.ubicacionGeo }}" required>
+    </div>
+
+    <div class="form-group">
+      <label for="estadoConservacion">Estado de conservación:</label>
+      <select id="estadoConservacion" name="estadoConservacion" required>
+        <option value="BUENO" {% if sitio.estadoConservacion == 'BUENO' %}selected{% endif %}>Bueno</option>
+        <option value="REGULAR" {% if sitio.estadoConservacion == 'REGULAR' %}selected{% endif %}>Regular</option>
+        <option value="MALO" {% if sitio.estadoConservacion == 'MALO' %}selected{% endif %}>Malo</option>
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label for="añoInaguracion">Año de inauguración:</label>
+      <input type="number" id="añoInaguracion" name="añoInaguracion" value="{{ sitio.añoInaguracion }}" required min="1000" max="9999">
+    </div>
+
+    <div class="form-group">
+      <label for="categoria">Categoría:</label>
+      <input type="text" id="categoria" name="categoria" value="{{ sitio.categoria }}" required>
+    </div>
+
+    <div class="form-group">
+      <label for="fechaDeRegistro">Fecha de registro:</label>
+      <input type="text" id="fechaDeRegistro" name="fechaDeRegistro" value="{{ sitio.fechaDeRegistro.strftime('%Y-%m-%d %H:%M:%S') }}" readonly>
+    </div>
+
+    <div class="form-group">
+      <label for="isVisible">¿Es visible al público?</label>
+      <select id="isVisible" name="isVisible" required>
+        <option value="true" {% if sitio.isVisible %}selected{% endif %}>Sí</option>
+        <option value="false" {% if not sitio.isVisible %}selected{% endif %}>No</option>
+      </select>
+    </div>
+
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary">Guardar cambios</button>
+      <a href="{{ url_for('sitios-historicos.listar_sitios')}}" class="btn btn-secondary">Cancelar</a>
+    </div>
+  </form>
+</div>
+{% endblock %}
