@@ -27,7 +27,7 @@
 
     <div class="layout">
         <nav class="sidebar">
-            {%if is_authenticated(session)%}
+           {% if is_authenticated(session) and not maintenance %}
             <ul>
                 {% if request.endpoint != 'home' %}
                     <li><a href="{{ url_for('home') }}">Inicio</a></li>

@@ -7,6 +7,7 @@ from .controllers.user import bp as user_bp
 from .controllers.auth import bp as auth_bp
 from src.web.controllers.adminController import bp as admin_bp
 from src.core.session import init_session
+from .handlers.maintenance import maintenance_required
 
 def create_app(env='development', static_folder="../../static"):
     app = Flask(__name__, static_folder=static_folder)
@@ -18,24 +19,29 @@ def create_app(env='development', static_folder="../../static"):
     init_session(app)
 
     @app.route('/')
+    @maintenance_required
     def home():
         return render_template('home.html')
     
     
     #/// Endpoints del panel lateral /////
     @app.route('/sitios')
+    @maintenance_required
     def gestion_sitios():
         return 
 
     @app.route('/validar_propuestas')
+    @maintenance_required
     def validar_propuestas():
         return render_template('')
 
     @app.route('/moderacion_reseñas')
+    @maintenance_required
     def moderacion_resenas():
         return render_template('')
 
     @app.route('/gestion_usuarios')
+    @maintenance_required
     def gestion_usuarios():
         return render_template('')
 
