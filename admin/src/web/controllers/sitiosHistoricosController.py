@@ -1,7 +1,9 @@
-from flask import Blueprint, render_template, request, redirect, url_for, flash
+from flask import Blueprint, render_template, request, redirect, url_for, flash,send_file
 from ..services.sitiosHistoricosService import SitiosHistoricosService
-# from ...core.database import db
 from urllib.parse import urlencode
+from io import BytesIO
+import pandas as pd
+from datetime import datetime
 
 bp = Blueprint('sitios-historicos', __name__, url_prefix='/sitiosHistoricos')
 
@@ -15,10 +17,31 @@ def registrar_sitio():
     # Realizar alta del registro
     return render_template('sitiosHistoricos/register.html')
 
-@bp.route('/exportarExcel', methods=['GET'])
-def exportar_excel():
-    # Realizar descarga a excel
-    return render_template('sitiosHistoricos/lista-sitios.html')
+@bp.route('/exportarCSV')
+def exportar_csv():
+    # if not usuario_actual.es_admin:
+    #     flash("No tenés permisos para exportar datos.", "danger")
+    #     return redirect(url_for('sitios-historicos.listar_sitios'))
+
+    filtros = request.args.to_dict()
+    orden = request.args.get("orden", "fechaDeRegistro")
+    direccion = request.args.get("direccion", "asc")
+
+    try:
+        buffer = SitiosHistoricosService.exportar_a_csv(filtros, orden, direccion)
+        fecha = datetime.now().strftime("%Y%m%d_%H%M")
+        filename = f"sitios_{fecha}.csv"
+
+        return send_file(
+            buffer,
+            mimetype="text/csv",
+            as_attachment=True,
+            download_name=filename
+        )
+    except ValueError as e:
+        flash(str(e), "warning")
+        return redirect(url_for('sitios-historicos.listar_sitios'))
+
 
 
 @bp.route('/detalle/<int:id>', methods=['GET'])

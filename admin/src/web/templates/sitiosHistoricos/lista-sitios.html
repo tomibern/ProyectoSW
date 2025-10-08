@@ -8,7 +8,7 @@
     <a href="{{ url_for('sitios-historicos.busqueda_sitios') }}" class="btn btn-secondary">Volver</a>
     <div>
         <a href="{{ url_for('sitios-historicos.registrar_sitio') }}" class="btn">Registrar nuevo sitio</a>
-        <a href="{{ url_for('sitios-historicos.exportar_excel') }}" class="btn">Exportar a Excel</a>
+        <a href="{{ url_for('sitios-historicos.exportar_csv', orden=orden, direccion=direccion) }}" class="btn">Exportar CSV</a>    
     </div>
 </div>
 

@@ -3,6 +3,9 @@ from ...core.database import db
 import math
 from datetime import datetime
 from sqlalchemy.exc import IntegrityError
+import pandas as pd
+from io import BytesIO
+from datetime import datetime
 
 CANTIDAD_POR_PAGINA = 25
 
@@ -72,12 +75,12 @@ class SitiosHistoricosService:
         return db.session.query(SitiosHistoricos).get(id)
 
      
-    def actualizar(id: int, data: dict) -> SitiosHistoricos:
-        sitio = SitiosHistoricosService.obtener_por_id(id)
-        for key, value in data.items():
-            setattr(sitio, key, value)
-        db.session.commit()
-        return sitio
+    # def actualizar(id: int, data: dict) -> SitiosHistoricos:
+    #     sitio = SitiosHistoricosService.obtener_por_id(id)
+    #     for key, value in data.items():
+    #         setattr(sitio, key, value)
+    #     db.session.commit()
+    #     return sitio
 
     
     def eliminar(id: int) -> bool:
@@ -87,7 +90,7 @@ class SitiosHistoricosService:
         return True
     
     
-    def buscar_sitios(filtros, orden="fechaDeRegistro", direccion="asc", pagina=1, cant_por_pagina= 25):
+    def buscar_sitios(filtros, orden="fechaDeRegistro", direccion="asc", pagina=1, cant_por_pagina= CANTIDAD_POR_PAGINA):
         query = db.session.query(SitiosHistoricos)
 
         # Filtros combinables, si tienen un valor se agregan a la query.
@@ -127,8 +130,37 @@ class SitiosHistoricosService:
 
         return resultados, total, total_paginas
 
-def actualizar(id, datos):
-    sitio = SitiosHistoricosService.obtener_por_id(id)
-    for clave, valor in datos.items():
-        setattr(sitio, clave, valor)
-    db.session.commit()
+    def actualizar(id, datos):
+        sitio = SitiosHistoricosService.obtener_por_id(id)
+        for clave, valor in datos.items():
+            setattr(sitio, clave, valor)
+        db.session.commit()
+
+    def exportar_a_csv(filtros: dict, orden: str, direccion: str) -> BytesIO:
+        sitios, total, _ = SitiosHistoricosService.buscar_sitios(filtros, orden, direccion)
+
+        # if not sitios:
+        #     raise ValueError("No hay datos para exportar.")
+
+        # Preparar datos para pandas
+        data = []
+        for sitio in sitios:
+            # tags = ", ".join([tag.nombre for tag in sitio.tags]) if hasattr(sitio, "tags") else ""
+            data.append({
+                "ID": sitio.id,
+                "Nombre": sitio.name,
+                "Descripción breve": sitio.descripcionBreve,
+                "Ciudad": sitio.ciudad,
+                "Provincia": sitio.provincia,
+                "Estado de conservación": sitio.estadoConservacion,
+                "Fecha de registro": sitio.fechaDeRegistro.strftime("%Y-%m-%d %H:%M:%S"),
+                "Ubicación geográfica": sitio.ubicacionGeo,
+                # "Tags": tags
+            })
+
+        df = pd.DataFrame(data)
+
+        buffer = BytesIO()
+        df.to_csv(buffer, index=False, encoding="utf-8", sep=",")
+        buffer.seek(0)
+        return buffer
