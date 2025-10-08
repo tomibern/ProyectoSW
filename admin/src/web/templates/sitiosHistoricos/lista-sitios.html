@@ -4,21 +4,23 @@
 
 {% block content %}
 <h1 style="text-align: center;">Sitios Históricos</h1>
-
-<div class="acciones"  style="text-align: right;">
-    <a href="{{ url_for('sitios-historicos.registrar_sitio') }}" class="btn">Registrar nuevo sitio</a>
-    <a href="{{ url_for('sitios-historicos.exportar_excel')}}" class="btn">Exportar a Excel</a>
-
+<div class="acciones" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+    <a href="{{ url_for('sitios-historicos.busqueda_sitios') }}" class="btn btn-secondary">Volver</a>
+    <div>
+        <a href="{{ url_for('sitios-historicos.registrar_sitio') }}" class="btn">Registrar nuevo sitio</a>
+        <a href="{{ url_for('sitios-historicos.exportar_excel') }}" class="btn">Exportar a Excel</a>
+    </div>
 </div>
 
+
 {% if resultados %}
-<table class="tabla-sitios">
+    <table class="tabla-sitios">
         <thead>
             <tr>
                 <th>Nombre</th>
                 <th>Descripción</th>
                 <th>Ubicación</th>
-                <th>Acciones</th>
+                <th style="text-align: center;">Acciones</th>
             </tr>
         </thead>
         <tbody>
@@ -27,9 +29,11 @@
                 <td>{{ sitio.name }}</td>
                 <td>{{ sitio.descripcionBreve }}</td>
                 <td>{{ sitio.ubicacionGeo }}</td>
-                <td>
-                    <a href="{{ url_for('sitios-historicos.editar_sitio(sitio.id)') }}" class="btn-editar">Editar</a>
+                <td style="text-align: center;">
+                    <a href="{{ url_for('sitios-historicos.editar_sitio',id=sitio.id)}}" class="btn-editar">Editar</a>
+                    <a href="{{ url_for('sitios-historicos.detalle_sitio',id=sitio.id)}}" class="btn-editar">Detalle</a>
                 </td>
+
             </tr>
             {% endfor %}
         </tbody>

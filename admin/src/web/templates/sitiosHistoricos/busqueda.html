@@ -15,12 +15,13 @@
 
     <div class="form-group">
       <label for="provincia">Provincia:</label>
-      <select id="provincia" name="provincia">
+      <input type="text" id="provincia" name="provincia" value="{{ request.args.get('provincia', '') }}">
+      <!-- <select id="provincia" name="provincia">
         <option value="">Todas</option>
         {% for provincia in provincias %}
           <option value="{{ provincia }}" {% if request.args.get('provincia') == provincia %}selected{% endif %}>{{ provincia }}</option>
         {% endfor %}
-      </select>
+      </select> -->
     </div>
 
     <div class="form-group">

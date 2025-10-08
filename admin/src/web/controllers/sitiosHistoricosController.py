@@ -6,36 +6,32 @@ from urllib.parse import urlencode
 bp = Blueprint('sitios-historicos', __name__, url_prefix='/sitiosHistoricos')
 
 
-@bp.route('/')
+@bp.route('/', methods=['GET'])
 def busqueda_sitios():
     return render_template('sitiosHistoricos/busqueda.html')
 
-# @bp.route('/listar_sitios')
-# def gestion_sitios(sitios):
-#     # sitios = SitiosHistoricosService.obtener_todos()
-#     return render_template('sitiosHistoricos/lista-sitios.html', sitios=sitios)
-
-@bp.route('/registrar')
+@bp.route('/registrar', methods=['GET'])
 def registrar_sitio():
     # Realizar alta del registro
     return render_template('sitiosHistoricos/register.html')
 
-@bp.route('/exportarExcel')
+@bp.route('/exportarExcel', methods=['GET'])
 def exportar_excel():
     # Realizar descarga a excel
     return render_template('sitiosHistoricos/lista-sitios.html')
 
-@bp.route('/editar/<int:id>')
-def editar_sitio(id):
-    sitio = SitiosHistoricosService.obtener_por_id(id)
-    return render_template('sitiosHistoricos/edit.html', sitio=sitio)
 
-@bp.route('listar-sitios')
+@bp.route('/detalle/<int:id>', methods=['GET'])
+def detalle_sitio(id):
+    sitio = SitiosHistoricosService.obtener_por_id(id)
+    return render_template('sitiosHistoricos/sitio-detalle.html', sitio=sitio)
+
+@bp.route('/listar-sitios', methods=['GET'])
 def listar_sitios():
     resultados = SitiosHistoricosService.obtener_todos()
-    return render_template('sitiosHistoricos/lista-sitios.html')
+    return render_template('sitiosHistoricos/lista-sitios.html', resultados=resultados)
 
-@bp.route('/buscar')
+@bp.route('/buscar', methods=['GET'])
 def buscar():
     filtros = request.args.to_dict(flat=False)
     filtros["page"] = [str(int(request.args.get("page", 1)) - 1)]
@@ -57,3 +53,56 @@ def buscar():
         # provincias=obtener_provincias(),
         # tags=obtener_tags()
     )
+
+# UN METODO ES PARA MOSTRAR LA PLANTILLA Y EL OTRO SE ENCARGA DE EJECUTAR EL SERVICIO
+@bp.route('/editar/<int:id>', methods=['GET'])
+def editar_sitio(id):
+    sitio = SitiosHistoricosService.obtener_por_id(id)
+    return render_template('sitiosHistoricos/edit.html', sitio=sitio)
+
+@bp.route('/actualizar/<int:id>', methods=['POST'])
+def actualizar_sitio(id):
+    datos = {
+        "name": request.form.get("name"),
+        "descripcionBreve": request.form.get("descripcionBreve"),
+        "descripcionCompleta": request.form.get("descripcionCompleta"),
+        "ciudad": request.form.get("ciudad"),
+        "provincia": request.form.get("provincia"),
+        "ubicacionGeo": request.form.get("ubicacionGeo"),
+        "estadoConservacion": request.form.get("estadoConservacion"),
+        "añoInaguracion": int(request.form.get("añoInaguracion")),
+        "categoria": request.form.get("categoria"),
+        "isVisible": request.form.get("isVisible") == "true"
+    }
+
+    SitiosHistoricosService.actualizar(id, datos)
+    flash("Sitio actualizado correctamente", "success")
+    return redirect(url_for('sitios-historicos.listar_sitios'))
+
+@bp.route('/registrar', methods=['POST'])
+def guardar_sitio():
+    datos = {
+        "name": request.form.get("name"),
+        "descripcionBreve": request.form.get("descripcionBreve"),
+        "descripcionCompleta": request.form.get("descripcionCompleta"),
+        "ciudad": request.form.get("ciudad"),
+        "provincia": request.form.get("provincia"),
+        "ubicacionGeo": request.form.get("ubicacionGeo"),
+        "estadoConservacion": request.form.get("estadoConservacion"),
+        "añoInaguracion": int(request.form.get("añoInaguracion")),
+        "categoria": request.form.get("categoria"),
+        "isVisible": request.form.get("isVisible") == "true"
+    }
+
+    try:
+        datos = request.form.to_dict()
+        datos["añoInaguracion"] = int(datos.get("añoInaguracion", 0))
+        datos["isVisible"] = datos.get("isVisible") == "true"
+
+        SitiosHistoricosService.crear(datos)
+        flash("Sitio registrado correctamente", "success")
+        return redirect(url_for('sitios-historicos.listar_sitios'))
+
+    except ValueError as e:
+        flash(str(e), "danger")
+        return redirect(url_for('sitios-historicos.registrar_sitio'))
