@@ -81,7 +81,7 @@ def create_app(env='development', static_folder="../../static"):
         database.reset_db()
 
 
-    @app.cli.command("ccreate-defect")
+    @app.cli.command("create-default")
     def create_default():
         from ..core.board import create_default_roles
         create_default_roles()
@@ -89,18 +89,5 @@ def create_app(env='development', static_folder="../../static"):
         from ..core.board import create_default_flags
         create_default_flags()
         print("Default flags created successfully!")
-    
-    @app.cli.command("create-roles")
-    def create_roles():
-        from ..core.board import create_default_roles
-        create_default_roles()
-        print("Default roles created successfully!")
-    
-    @app.cli.command("create-flags")
-    def create_flags():
-        from ..core.board import create_default_flags
-        create_default_flags()
-        print("Default flags created successfully!")
-    
 
     return app
