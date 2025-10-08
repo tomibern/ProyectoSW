@@ -1,26 +1,28 @@
 from flask import Flask, render_template
 from .handlers import error
+from .handlers import auth
 from .config import config
 from ..core import database
-from .controllers.userController import bp as user_bp
+from .controllers.user import bp as user_bp
 from .controllers.sitiosHistoricosController import bp as sitios_bp
-
+from .controllers.user import bp as user_bp
+from .controllers.auth import bp as auth_bp
+from ..core.session import init_session
 
 
 def create_app(env='development', static_folder="../../static"):
     app = Flask(__name__, static_folder=static_folder)
     app.config.from_object(config[env])
 
-
     #///// Initialize database /////
     database.init_app(app)
 
+    init_session(app)
 
     @app.route('/')
     def home():
         return render_template('home.html')
     
-
     
     #/// Endpoints del panel lateral /////
     # @app.route('/sitios')
@@ -42,10 +44,6 @@ def create_app(env='development', static_folder="../../static"):
 
 
     #////Endpoints del menú de usuario/////
-    @app.route('/perfil')
-    def perfil():
-        return render_template('')
-    
     @app.route('/logout')
     def logout():
         #Para cierre de sesion
@@ -55,12 +53,16 @@ def create_app(env='development', static_folder="../../static"):
     #////Register blueprints/////
     app.register_blueprint(user_bp)
     app.register_blueprint(sitios_bp)
+    app.register_blueprint(auth_bp)
+
 
     #///// manejo de errores /////
     app.register_error_handler(404, error.not_found)
     app.register_error_handler(401, error.unauthorized)
     app.register_error_handler(500, error.internal_error)
 
+    #Registrar funciones globales#
+    app.jinja_env.globals["is_authenticated"]=auth.is_authenticated
     #Register commands
     @app.cli.command("reset-db")
     def reset_db():

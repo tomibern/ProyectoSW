@@ -1,1 +1,2 @@
-from .userController import bp 
+from .user import bp 
+from .auth import bp
