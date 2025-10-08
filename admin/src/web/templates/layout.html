@@ -29,15 +29,14 @@
         <nav class="sidebar">
            {% if is_authenticated(session) and not maintenance %}
             <ul>
+                {% if request.endpoint != 'home' %}
+                    <li><a href="{{ url_for('home') }}">Inicio</a></li>
+                {% endif %}
                 <li><a href="{{ url_for('sitios-historicos.busqueda_sitios') }}" 
                         {% if request.endpoint and 'sitios' in request.endpoint %}
                         class="active"{% endif %}>
                         Gestión de sitios históricos
                 </a></li>
-                {% if request.endpoint != 'home' %}
-                    <li><a href="{{ url_for('home') }}">Inicio</a></li>
-                {% endif %}
-                <li><a href="#" {% if request.endpoint and 'sitios' in request.endpoint %}class="active"{% endif %}>Gestión de sitios históricos</a></li>
                 <li><a href="#" {% if request.endpoint and 'propuestas' in request.endpoint %}class="active"{% endif %}>Validación de propuestas</a></li>
                 <li><a href="#" {% if request.endpoint and 'reseñas' in request.endpoint %}class="active"{% endif %}>Moderación de reseñas</a></li>
                 <li><a href="{{ url_for('user.user') }}" {% if request.endpoint and request.endpoint.startswith('user.') %}class="active"{% endif %}>Gestión de usuarios</a></li>
