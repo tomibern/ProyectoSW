@@ -25,7 +25,8 @@ class User(Base):
     system_admin: Mapped[bool] = mapped_column(default=False, nullable=False)
     fecha_creacion: Mapped[datetime] = mapped_column(DateTime, default=datetime.now(), nullable=False)
     role_id: Mapped[int] = mapped_column(ForeignKey("roles.id"), nullable=False)
-    role: Mapped["Role"] = relationship("Role")  # relación unidireccional
+    # role: Mapped["Role"] = relationship("Role")  # relación unidireccional
+    role: Mapped[Role] = relationship(Role)
     block :Mapped[bool] = mapped_column(default=False, nullable=False)
 
     def __repr__(self):
