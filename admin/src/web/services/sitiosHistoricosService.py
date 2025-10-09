@@ -3,6 +3,7 @@ from ...core.database import db
 import math
 from datetime import datetime
 from sqlalchemy.exc import IntegrityError
+from geoalchemy2.shape import to_shape
 import pandas as pd
 from io import BytesIO
 from datetime import datetime
@@ -167,13 +168,17 @@ class SitiosHistoricosService:
     def exportar_a_csv(filtros: dict, orden: str, direccion: str) -> BytesIO:
         sitios, total, _ = SitiosHistoricosService.buscar_sitios(filtros, orden, direccion)
 
-        # if not sitios:
-        #     raise ValueError("No hay datos para exportar.")
+        if not sitios:
+            raise ValueError("No hay datos para exportar.")
 
         # Preparar datos para pandas
         data = []
         for sitio in sitios:
             # tags = ", ".join([tag.nombre for tag in sitio.tags]) if hasattr(sitio, "tags") else ""
+            punto = to_shape(sitio.ubicacionGeo)
+            lat = punto.y
+            lon = punto.x
+
             data.append({
                 "ID": sitio.id,
                 "Nombre": sitio.name,
@@ -182,7 +187,7 @@ class SitiosHistoricosService:
                 "Provincia": sitio.provincia,
                 "Estado de conservación": sitio.estadoConservacion,
                 "Fecha de registro": sitio.fechaDeRegistro.strftime("%Y-%m-%d %H:%M:%S"),
-                "Ubicación geográfica": sitio.ubicacionGeo,
+                "Ubicación geográfica": f"({lat} ; {lon})",
                 # "Tags": tags
             })
 

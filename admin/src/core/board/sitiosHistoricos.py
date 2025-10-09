@@ -1,8 +1,9 @@
 from sqlalchemy.orm import Mapped, mapped_column
 from sqlalchemy import DateTime, Enum
 from datetime import datetime
+from geoalchemy2.types import Geography
+from geoalchemy2.shape import to_shape
 from ..database import Base, db
-
 import enum
 
 class EstadoConservacion(enum.Enum):
@@ -19,10 +20,39 @@ class SitiosHistoricos(Base):
     descripcionCompleta: Mapped[str] = mapped_column(nullable=False)
     ciudad: Mapped[str] = mapped_column(nullable=False)
     provincia: Mapped[str] = mapped_column(nullable=False)
-    ubicacionGeo: Mapped[str] = mapped_column(nullable=False)
+    # ubicacionGeo: Mapped[str] = mapped_column(nullable=False)
+    ubicacionGeo: Mapped[str] = mapped_column(Geography(geometry_type="POINT", srid=4326), nullable=False)
     estadoConservacion: Mapped[str]= mapped_column(Enum(EstadoConservacion, name="estado_conservacion_enum"), nullable=False)
     añoInaguracion: Mapped[int]= mapped_column(nullable=False)
     categoria : Mapped[str]= mapped_column(nullable=False)
     fechaDeRegistro: Mapped[datetime]= mapped_column(DateTime, default=datetime.utcnow(), nullable=False)
     isVisible: Mapped[bool]= mapped_column(nullable=False)
+
+    @property
+    def lat(self) -> float:
+        """Devuelve la latitud del punto"""
+        if self.location:
+            punto = to_shape(self.location)
+            return punto.y  # latitud
+        return None
+
+    @property
+    def lon(self) -> float:
+        """Devuelve la longitud del punto"""
+        if self.location:
+            punto = to_shape(self.location)
+            return punto.x  # longitud
+        return None
+    
+    # def to_dict(self) -> dict:
+    # return {
+    #     "id": self.id,
+    #     "email": self.email,
+    #     "title": self.title,
+    #     "description": self.description,
+    #     "status": self.status,
+    #     "reason": self.reason,
+    #     "inserted_at": self.inserted_at.isoformat() if self.inserted_at else None,
+    #     "updated_at": self.updated_at.isoformat() if self.updated_at else None
+    # }
 
