@@ -21,7 +21,7 @@ class ProductionConfig(Config):
 
 class DevelopmentConfig(Config):
     DB_USERS = environ.get("DB_USER", "postgres")       
-    DB_PASSWORD = environ.get("DB_PASSWORD", "Bale2002") 
+    DB_PASSWORD = environ.get("DB_PASSWORD") 
     DB_HOST = environ.get("DB_HOST", "localhost")      
     DB_PORT = environ.get("DB_PORT", "5432")            
     DB_NAME = environ.get("DB_NAME", "grupo42")         
