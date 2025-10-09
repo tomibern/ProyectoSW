@@ -1,5 +1,6 @@
 from flask import Blueprint, render_template, request, redirect, url_for, flash,send_file
 from ..services.sitiosHistoricosService import SitiosHistoricosService
+from src.core.board.tag import Tag
 from urllib.parse import urlencode
 from io import BytesIO
 import pandas as pd
@@ -10,7 +11,8 @@ bp = Blueprint('sitios-historicos', __name__, url_prefix='/sitiosHistoricos')
 
 @bp.route('/', methods=['GET'])
 def busqueda_sitios():
-    return render_template('sitiosHistoricos/busqueda.html')
+    tags = Tag.get_all()
+    return render_template('sitiosHistoricos/busqueda.html', tags=tags)
 
 @bp.route('/registrar', methods=['GET'])
 def registrar_sitio():

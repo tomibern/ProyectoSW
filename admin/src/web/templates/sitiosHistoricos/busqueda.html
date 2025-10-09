@@ -26,9 +26,10 @@
 
     <div class="form-group">
       <label for="tags">Tags:</label>
-      <select id="tags" name="tags" multiple>
+      <select id="tags" name="tags">
+        <option value="">Todos los tags</option>
         {% for tag in tags %}
-          <option value="{{ tag.id }}" {% if tag.id|string in request.args.getlist('tags') %}selected{% endif %}>{{ tag.nombre }}</option>
+          <option value="{{ tag.id }}" {% if request.args.get('tags') == tag.id|string %}selected{% endif %}>{{ tag.nombre }}</option>
         {% endfor %}
       </select>
     </div>

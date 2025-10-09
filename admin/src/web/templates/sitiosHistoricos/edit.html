@@ -69,6 +69,19 @@
       </select>
     </div>
 
+    <div class="form-group">
+      <label>Tags actuales:</label>
+      <div style="margin-top: 8px;">
+        {% if sitio.tags %}
+          {% for tag in sitio.tags %}
+            <span class="tag-badge">{{ tag.nombre }}</span>
+          {% endfor %}
+        {% else %}
+          <span class="no-tags">Sin tags asignados</span>
+        {% endif %}
+      </div>
+    </div>
+
     <div class="form-actions">
       <button type="submit" class="btn btn-primary">Guardar cambios</button>
       <a href="{{ url_for('sitios-historicos.listar_sitios')}}" class="btn btn-secondary">Cancelar</a>

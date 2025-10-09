@@ -20,6 +20,7 @@
                 <th>Nombre</th>
                 <th>Descripción</th>
                 <th>Ubicación</th>
+                <th>Tags</th>
                 <th style="text-align: center;">Acciones</th>
             </tr>
         </thead>
@@ -29,6 +30,15 @@
                 <td>{{ sitio.name }}</td>
                 <td>{{ sitio.descripcionBreve }}</td>
                 <td>{{ sitio.ubicacionGeo }}</td>
+                <td>
+                    {% if sitio.tags %}
+                        {% for tag in sitio.tags %}
+                            <span class="tag-badge">{{ tag.nombre }}</span>
+                        {% endfor %}
+                    {% else %}
+                        <span class="no-tags">Sin tags</span>
+                    {% endif %}
+                </td>
                 <td style="text-align: center;">
                     <a href="{{ url_for('sitios-historicos.editar_sitio',id=sitio.id)}}" class="btn-editar">Editar</a>
                     <a href="{{ url_for('sitios-historicos.detalle_sitio',id=sitio.id)}}" class="btn-editar">Detalle</a>
