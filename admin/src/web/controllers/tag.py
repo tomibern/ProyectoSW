@@ -67,43 +67,6 @@ def list_tags():
         # Mostrar el error específico
         return f"Error: {str(e)}"
 
-@bp.route('/test-data', methods=['GET'])
-def create_test_data():
-    """
-    Crea datos de prueba para tags (solo para desarrollo).
-    """
-    try:
-        # Verificar si ya existen tags
-        existing_count = Tag.get_count()
-        if existing_count > 0:
-            return f"Ya existen {existing_count} tags en la base de datos."
-        
-        # Crear algunos tags de prueba
-        test_tags = [
-            "Historia Colonial",
-            "Arquitectura Religiosa", 
-            "Patrimonio Nacional",
-            "Siglo XVIII",
-            "Barroco",
-            "Independencia",
-            "Cultura Indígena",
-            "Arte Sacro"
-        ]
-        
-        created_tags = []
-        for tag_name in test_tags:
-            try:
-                tag = Tag.create(nombre=tag_name)
-                if tag:
-                    created_tags.append(tag.nombre)
-            except Exception as e:
-                print(f"Error creando tag {tag_name}: {e}")
-        
-        return f"Tags de prueba creados: {', '.join(created_tags)}"
-        
-    except Exception as e:
-        return f"Error creando datos de prueba: {str(e)}"
-
 @bp.route('/create', methods=['GET'])
 def create_tag():
     """
