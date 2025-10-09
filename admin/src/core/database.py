@@ -2,6 +2,9 @@ from flask_sqlalchemy_lite import SQLAlchemy
 from sqlalchemy.orm import DeclarativeBase
 
 
+class Base(DeclarativeBase):
+    pass
+
 db = SQLAlchemy()
 
 
@@ -23,7 +26,3 @@ def reset_db():
     Base.metadata.create_all(bind=db.engine)
     
     print("Database reset completed.")
-
-
-class Base(DeclarativeBase):
-    pass

@@ -2,6 +2,21 @@
 
 {% block title %}Editar Sitio Histórico{% endblock %}
 
+{% block head %}
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.7.1/dist/leaflet.css" />
+<script src="https://unpkg.com/leaflet@1.7.1/dist/leaflet.js"></script>
+<style>
+  #map {
+    height: 500px;
+    width: 100%;
+    border: 1px solid #ddd;
+  }
+</style>
+
+  <!-- Leaflet CSS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+{% endblock %}
+
 {% block content %}
 <div class="form-container">
   <h1>Editar Sitio Histórico</h1>
@@ -32,10 +47,30 @@
       <input type="text" id="provincia" name="provincia" value="{{ sitio.provincia }}" required>
     </div>
 
-    <div class="form-group">
+    <!-- <div class="form-group">
+      <label for="ubicacionGeo">Coordenadas (lat, lng):</label>
+      <input type="text" id="ubicacionGeo" name="ubicacionGeo" value="{{ sitio.ubicacionGeo }}" required>
+    </div> -->
+
+    <!-- <div class="form-group">
       <label for="ubicacionGeo">Coordenadas (lat, lng):</label>
       <input type="text" id="ubicacionGeo" name="ubicacionGeo" value="{{ sitio.ubicacionGeo }}" required>
     </div>
+    <div class="form-group">
+      <label for="map">Ubicación geográfica:</label>
+      <div id="map" style="height: 300px;"></div>
+    </div> -->
+
+    <div class="form-group">
+      <label for="ubicacionGeo">Coordenadas (lat, lng):</label>
+      <input type="text" id="ubicacionGeo" name="ubicacionGeo" value="POINT({{ lon }} {{ lat }})" required readonly>
+      <label for="map">Ubicación geográfica:</label>
+      <div id="map" style="height: 300px;"></div>
+    </div>
+
+    <input type="hidden" id="lat" name="lat" value="{{ lat }}">
+    <input type="hidden" id="long" name="long" value="{{ lon }}">
+
 
     <div class="form-group">
       <label for="estadoConservacion">Estado de conservación:</label>
@@ -88,4 +123,39 @@
     </div>
   </form>
 </div>
+
+<script>
+  window.onload = function () {
+    var lat = parseFloat(document.getElementById("lat").value);
+    var lng = parseFloat(document.getElementById("long").value);
+
+    var map = L.map('map').setView([lat, lng], 13);
+
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 18,
+        attribution: '© OpenStreetMap'
+    }).addTo(map);
+
+    var marker = L.marker([lat, lng]).addTo(map);
+
+    map.on('click', function(e) {
+        lat = e.latlng.lat.toFixed(6);
+        lng = e.latlng.lng.toFixed(6);
+
+        document.getElementById("lat").value = lat;
+        document.getElementById("long").value = lng;
+        document.getElementById("ubicacionGeo").value = `POINT(${lng} ${lat})`;
+
+        marker.setLatLng(e.latlng);
+    });
+
+    document.querySelector("form").addEventListener("submit", function (e) {
+      if (!lat || !lng) {
+        e.preventDefault();
+        alert("Por favor, seleccioná una ubicación en el mapa.");
+      }
+    });
+  };
+</script>
+
 {% endblock %}

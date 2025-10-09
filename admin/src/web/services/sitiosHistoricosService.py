@@ -3,9 +3,13 @@ from ...core.database import db
 import math
 from datetime import datetime
 from sqlalchemy.exc import IntegrityError
+from geoalchemy2.shape import to_shape
 import pandas as pd
 from io import BytesIO
 from datetime import datetime
+from src.core.board.siteModifications.siteModifications import SiteModifications, ActionType
+from flask import session
+
 
 CANTIDAD_POR_PAGINA = 25
 
@@ -59,6 +63,16 @@ class SitiosHistoricosService:
             sitio = SitiosHistoricos(**data)
             db.session.add(sitio)
             db.session.commit()
+
+            # Registrar modificación automática
+            modificacion = SiteModifications(
+                site_id=sitio.id,
+                user_id=session.get("user_id"),
+                action=ActionType.CREACION
+            )
+            db.session.add(modificacion)
+            db.session.commit()
+
             return sitio
         except IntegrityError as e:
             db.session.rollback()
@@ -66,31 +80,51 @@ class SitiosHistoricosService:
 
 
     # OBTENGO TODOS LOS SITIOS HISTORICOS
-    
     def obtener_todos() -> list[SitiosHistoricos]:
         return db.session.query(SitiosHistoricos).all()
 
-    
+
+    # OBTENER POR ID
     def obtener_por_id(id: int) -> SitiosHistoricos:
         return db.session.query(SitiosHistoricos).get(id)
 
-     
-    # def actualizar(id: int, data: dict) -> SitiosHistoricos:
-    #     sitio = SitiosHistoricosService.obtener_por_id(id)
-    #     for key, value in data.items():
-    #         setattr(sitio, key, value)
-    #     db.session.commit()
-    #     return sitio
 
-    
+    # ACTUALIZAR UN SITIO HISTORICO
+    def actualizar(id, datos):
+        sitio = SitiosHistoricosService.obtener_por_id(id)
+        for clave, valor in datos.items():
+            setattr(sitio, clave, valor)
+        db.session.commit()
+
+        # Registrar modificación automática
+        modificacion = SiteModifications(
+            site_id=sitio.id,
+            user_id=session.get("user_id"),
+            action=ActionType.EDICION
+        )
+        db.session.add(modificacion)
+        db.session.commit()
+
+
+    # ELIMINAR UN SITIO HISTORICO
     def eliminar(id: int) -> bool:
         sitio = SitiosHistoricos.query.get_or_404(id)
+
+        # Registrar modificación antes de borrar
+        modificacion = SiteModifications(
+            site_id=sitio.id,
+            user_id=session.get("user_id"),
+            action=ActionType.ELIMINACION
+        )
+        db.session.add(modificacion)
+        db.session.commit()
+
         db.session.delete(sitio)
         db.session.commit()
         return True
-    
-    
-    def buscar_sitios(filtros, orden="fechaDeRegistro", direccion="asc", pagina=1, cant_por_pagina= CANTIDAD_POR_PAGINA):
+
+    # BUSQUEDA CON FILTROS Y PAGINACION
+    def buscar_sitios(filtros, orden="fechaDeRegistro", direccion="asc", pagina=1, cant_por_pagina=CANTIDAD_POR_PAGINA):
         query = db.session.query(SitiosHistoricos)
 
         # Filtros combinables, si tienen un valor se agregan a la query.
@@ -130,22 +164,21 @@ class SitiosHistoricosService:
 
         return resultados, total, total_paginas
 
-    def actualizar(id, datos):
-        sitio = SitiosHistoricosService.obtener_por_id(id)
-        for clave, valor in datos.items():
-            setattr(sitio, clave, valor)
-        db.session.commit()
-
+    # EXPORTAR A CSV
     def exportar_a_csv(filtros: dict, orden: str, direccion: str) -> BytesIO:
         sitios, total, _ = SitiosHistoricosService.buscar_sitios(filtros, orden, direccion)
 
-        # if not sitios:
-        #     raise ValueError("No hay datos para exportar.")
+        if not sitios:
+            raise ValueError("No hay datos para exportar.")
 
         # Preparar datos para pandas
         data = []
         for sitio in sitios:
             # tags = ", ".join([tag.nombre for tag in sitio.tags]) if hasattr(sitio, "tags") else ""
+            punto = to_shape(sitio.ubicacionGeo)
+            lat = punto.y
+            lon = punto.x
+
             data.append({
                 "ID": sitio.id,
                 "Nombre": sitio.name,
@@ -154,13 +187,20 @@ class SitiosHistoricosService:
                 "Provincia": sitio.provincia,
                 "Estado de conservación": sitio.estadoConservacion,
                 "Fecha de registro": sitio.fechaDeRegistro.strftime("%Y-%m-%d %H:%M:%S"),
-                "Ubicación geográfica": sitio.ubicacionGeo,
+                "Ubicación geográfica": f"({lat} ; {lon})",
                 # "Tags": tags
             })
 
         df = pd.DataFrame(data)
-
         buffer = BytesIO()
         df.to_csv(buffer, index=False, encoding="utf-8", sep=",")
         buffer.seek(0)
         return buffer
+    
+    # OBTENER HISTORIAL DE MODIFICACIONES DE UN SITIO
+    def obtener_historial(site_id: int, page=1, cant_por_pagina=CANTIDAD_POR_PAGINA):
+        query = db.session.query(SiteModifications).filter(SiteModifications.site_id == site_id).order_by(SiteModifications.date.desc())
+        total = query.count()
+        resultados = query.offset((page - 1) * cant_por_pagina).limit(cant_por_pagina).all()
+        total_paginas = math.ceil(total / cant_por_pagina)
+        return resultados, total, total_paginas
