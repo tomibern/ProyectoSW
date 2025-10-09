@@ -4,10 +4,10 @@ from .handlers import auth
 from .config import config
 from ..core import database
 from .controllers.user import bp as user_bp
-from .controllers.sitiosHistoricosController import bp as sitios_bp
-from .controllers.user import bp as user_bp
 from .controllers.auth import bp as auth_bp
-from ..core.session import init_session
+from .controllers.tag import bp as tag_bp
+from .controllers.sitiosHistoricosController import bp as sitios_bp
+from src.core.session import init_session
 
 
 def create_app(env='development', static_folder="../../static"):
@@ -54,6 +54,7 @@ def create_app(env='development', static_folder="../../static"):
     app.register_blueprint(user_bp)
     app.register_blueprint(sitios_bp)
     app.register_blueprint(auth_bp)
+    app.register_blueprint(tag_bp)
 
 
     #///// manejo de errores /////

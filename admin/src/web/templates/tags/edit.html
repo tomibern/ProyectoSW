@@ -1,0 +1,74 @@
+{% extends "layout.html" %}
+
+{% block title %}Editar Tag{% endblock %}
+
+{% block content %}
+<div class="tag-form-container">
+    <h1>Editar Tag</h1>
+    <p>Modifica la información del tag "{{ tag.nombre }}"</p>
+
+    <form method="POST" class="tag-form">
+        <div class="form-group">
+            <label for="nombre">Nombre del Tag:</label>
+            <input type="text" 
+                   id="nombre" 
+                   name="nombre" 
+                   value="{{ tag.nombre }}"
+                   required 
+                   minlength="3" 
+                   maxlength="50"
+                   placeholder="Ej: Colonial, Arquitectura Religiosa, Siglo XVIII"
+                   class="form-input">
+            <small class="form-help">
+                Entre 3 y 50 caracteres. El slug se actualizará automáticamente.
+            </small>
+        </div>
+
+        <div class="current-info">
+            <div class="info-item">
+                <strong>Slug actual:</strong>
+                <span class="current-slug">{{ tag.slug }}</span>
+            </div>
+            <div class="info-item">
+                <strong>Fecha de creación:</strong>
+                <span>{{ tag.fecha_creacion.strftime('%d/%m/%Y %H:%M') }}</span>
+            </div>
+            <div class="info-item">
+                <strong>Sitios asignados:</strong>
+                <span class="usage-count">{{ tag.sitios|length }} sitio(s)</span>
+            </div>
+        </div>
+        
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Guardar Cambios</button>
+            <a href="{{ url_for('tag.list_tags') }}" class="btn btn-secondary">Cancelar</a>
+        </div>
+    </form>
+
+    {% if tag.sitios %}
+        <div class="related-sites">
+            <h3>Sitios que usan este tag:</h3>
+            <div class="sites-list">
+                {% for sitio in tag.sitios %}
+                    <div class="site-item">
+                        <span class="site-name">{{ sitio.nombre }}</span>
+                        <span class="site-location">{{ sitio.direccion }}</span>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+    {% endif %}
+
+    {% if error %}
+        <div class="error-message">{{ error }}</div>
+    {% endif %}
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                <div class="alert alert-{{ category }}">{{ message }}</div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+</div>
+{% endblock %}

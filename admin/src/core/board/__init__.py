@@ -3,6 +3,9 @@ from .user import User
 from .user import UserRegistration
 from .role import RoleEnum, Role
 
+from .tag import Tag
+from .sitiosHistoricos import SitiosHistoricos
+
 def list_users():
     users = db.session.query(User).all()
     return users

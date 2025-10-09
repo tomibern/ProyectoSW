@@ -1,0 +1,31 @@
+{% extends "layout.html" %}
+
+{% block title %}Gestión de Tags{% endblock %}
+
+{% block content %}
+<div class="content-header">
+    <div class="header-info">
+        <h1>Gestión de Tags</h1>
+        <p class="subtitle">Esta es la página de gestión de tags.</p>
+    </div>
+</div>
+
+<!-- Test básico -->
+<div class="stats-container">
+    <div class="stat-card">
+        <div class="stat-number">{{ total }}</div>
+        <div class="stat-label">Total de Tags</div>
+    </div>
+</div>
+
+<div style="background: white; padding: 20px; margin: 20px 0; border: 1px solid #ccc;">
+    <h2>Página de Tags funcionando</h2>
+    <p>Parámetros recibidos:</p>
+    <ul>
+        <li>Total: {{ total }}</li>
+        <li>Búsqueda: "{{ search }}"</li>
+        <li>Ordenar por: {{ order_by }}</li>
+        <li>Dirección: {{ order_direction }}</li>
+    </ul>
+</div>
+{% endblock %}
