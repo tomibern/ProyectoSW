@@ -93,9 +93,6 @@ def create_app(env='development', static_folder="../../static"):
         from ..core.board import create_default_flags
         create_default_flags()
         print("Default flags created successfully!")
-        
-    @app.cli.command("assign-permissions")
-    def assign_permissions_admin():
         from ..core.board import assign_all_permissions_to_admin
         assign_all_permissions_to_admin()
         print("Permissions assigned to roles successfully!")

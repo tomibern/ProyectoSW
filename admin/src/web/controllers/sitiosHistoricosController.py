@@ -7,23 +7,31 @@ from urllib.parse import urlencode
 from io import BytesIO
 import pandas as pd
 from datetime import datetime
+from src.core.board.permissions import PermissionEnum
+from src.web.handlers.auth  import login_required, check
 
 bp = Blueprint('sitios-historicos', __name__, url_prefix='/sitiosHistoricos')
 
 
 @bp.route('/buscar', methods=['GET'])
+@login_required
+@check(PermissionEnum.SITE_READ)
 def busqueda_sitios():
     tags = Tag.get_all()
     return render_template('sitiosHistoricos/busqueda.html', tags=tags)
 
 
 @bp.route('/registrar', methods=['GET'])
+@login_required
+@check(PermissionEnum.SITE_CREATE)
 def registrar_sitio():
     sitios = SitiosHistoricosService.obtener_todos()
     return render_template('sitiosHistoricos/register.html', sitios=sitios)
 
 
 @bp.route('/exportarCSV')
+@login_required
+@check(PermissionEnum.EXPORT_READ)
 def exportar_csv():
     # if not usuario_actual.es_admin:
     #     flash("No tenés permisos para exportar datos.", "danger")
@@ -51,6 +59,8 @@ def exportar_csv():
 
 
 @bp.route('/detalle/<int:id>', methods=['GET'])
+@login_required
+@check(PermissionEnum.SITE_READ)
 def detalle_sitio(id):
     sitio = SitiosHistoricosService.obtener_por_id(id)
     punto = to_shape(sitio.ubicacionGeo)
@@ -59,6 +69,8 @@ def detalle_sitio(id):
     return render_template('sitiosHistoricos/sitio-detalle.html', sitio=sitio, lat=lat, lon=lon)
 
 @bp.route('/', methods=['GET'])
+@login_required
+@check(PermissionEnum.SITE_READ)
 def listar_sitios():
     res = SitiosHistoricosService.obtener_todos()
 
@@ -110,6 +122,8 @@ def buscar():
 
 # UN METODO ES PARA MOSTRAR LA PLANTILLA Y EL OTRO SE ENCARGA DE EJECUTAR EL SERVICIO
 @bp.route('/editar/<int:id>', methods=['GET'])
+@login_required
+@check(PermissionEnum.SITE_UPDATE)
 def editar_sitio(id):
     sitio = SitiosHistoricosService.obtener_por_id(id)
     punto = to_shape(sitio.ubicacionGeo)
@@ -118,6 +132,8 @@ def editar_sitio(id):
     return render_template('sitiosHistoricos/edit.html', sitio=sitio , lat=lat, lon=lon)
 
 @bp.route('/actualizar/<int:id>', methods=['POST'])
+@login_required
+@check(PermissionEnum.SITE_UPDATE)
 def actualizar_sitio(id):
     datos = {
         "name": request.form.get("name"),
@@ -137,6 +153,8 @@ def actualizar_sitio(id):
     return redirect(url_for('sitios-historicos.listar_sitios'))
 
 @bp.route('/registrar', methods=['POST'])
+@login_required
+@check(PermissionEnum.SITE_CREATE)
 def guardar_sitio():
  
     datos = {
@@ -169,6 +187,8 @@ def guardar_sitio():
     
 
 @bp.route('/historial/<int:site_id>', methods=['GET'])
+@login_required
+@check(PermissionEnum.HISTORY_READ)
 def historial_sitio(site_id):
     page = int(request.args.get("page", 1))
     historial, total, total_paginas = SitiosHistoricosService.obtener_historial(site_id, page)

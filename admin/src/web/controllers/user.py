@@ -1,7 +1,9 @@
+
 from flask import Blueprint, render_template, request, redirect, url_for, flash
 from src.core.board import User
 from src.core.board.user import UserRegistration
 from src.core.board.role import RoleEnum
+from src.core.board.permissions import PermissionEnum
 from src.web.handlers.auth import login_required, check
 
 bp = Blueprint('user', __name__, url_prefix='/user')
@@ -16,7 +18,7 @@ REQUIRED_FIELDS_MSG = 'Todos los campos son obligatorios'
 
 @bp.route('/list')
 @login_required
-@check('user_index')
+@check(PermissionEnum.USER_INDEX)
 def user():
     """Lista todos los usuarios del sistema."""
     try:
@@ -27,6 +29,8 @@ def user():
         return render_template('user/list.html', users=[])
 
 @bp.route('/create', methods=['GET'])
+@login_required
+@check(PermissionEnum.USER_NEW)
 def user_create():
     """
     Muestra el formulario de creación de usuario (solo para admins).
@@ -36,6 +40,8 @@ def user_create():
     return render_template(CREATE_USER_TEMPLATE, roles=roles)
 
 @bp.route('/add', methods=['POST'])
+@login_required
+@check(PermissionEnum.USER_NEW)
 def user_add():
     """
     Procesa el formulario de creación de usuario (solo para admins).
@@ -115,6 +121,8 @@ def user_register_post():
         return render_template(REGISTER_TEMPLATE, error=f"Error al registrar usuario: {str(e)}")
 
 @bp.route('/edit/<int:user_id>', methods=['GET'])
+@login_required
+@check(PermissionEnum.USER_UPDATE)
 def user_edit(user_id):
     """
     Muestra el formulario de edición de usuario.
@@ -131,6 +139,8 @@ def user_edit(user_id):
         return redirect(url_for(USER_LIST_ROUTE))
 
 @bp.route('/update/<int:user_id>', methods=['POST'])
+@login_required
+@check(PermissionEnum.USER_UPDATE)
 def user_update(user_id):
     """
     Actualiza los datos de un usuario.
@@ -179,6 +189,8 @@ def user_update(user_id):
         return render_template(EDIT_TEMPLATE, user=user)
 
 @bp.route('/delete/<int:user_id>', methods=['POST'])
+@login_required
+@check(PermissionEnum.USER_DESTROY)
 def user_delete(user_id):
     """
     Elimina un usuario por su ID.
@@ -196,6 +208,8 @@ def user_delete(user_id):
 
 
 @bp.route('/is_admin/<int:user_id>')
+@login_required
+@check(PermissionEnum.USER_SHOW)
 def user_is_admin(user_id):
         """
         Consulta si el usuario es administrador del sistema.
@@ -209,6 +223,8 @@ def user_is_admin(user_id):
 
 
 @bp.route('/perfil')
+@login_required
+@check(PermissionEnum.USER_SHOW)
 def perfil():
     return render_template('')
 
