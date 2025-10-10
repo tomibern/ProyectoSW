@@ -18,7 +18,7 @@ REQUIRED_FIELDS_MSG = 'Todos los campos son obligatorios'
 
 @bp.route('/list')
 @login_required
-@check(PermissionEnum.USER_INDEX)
+@check(PermissionEnum.USER_INDEX.value)
 def user():
     """Lista todos los usuarios del sistema."""
     try:

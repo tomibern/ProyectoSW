@@ -18,7 +18,7 @@ def has_permission(permission):
     user_id = session.get("user_id")
     if not user_id:
         return False
-    user = User.query.get(user_id)
+    user = User.find_by_id(user_id)
     if not user or not user.role:
         return False
     return user.role.has_permission(permission)
