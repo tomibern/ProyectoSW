@@ -16,10 +16,12 @@ def busqueda_sitios():
     tags = Tag.get_all()
     return render_template('sitiosHistoricos/busqueda.html', tags=tags)
 
+
 @bp.route('/registrar', methods=['GET'])
 def registrar_sitio():
-    # Realizar alta del registro
-    return render_template('sitiosHistoricos/register.html')
+    sitios = SitiosHistoricosService.obtener_todos()
+    return render_template('sitiosHistoricos/register.html', sitios=sitios)
+
 
 @bp.route('/exportarCSV')
 def exportar_csv():
@@ -133,12 +135,6 @@ def actualizar_sitio(id):
     SitiosHistoricosService.actualizar(id, datos)
     flash("Sitio actualizado correctamente", "success")
     return redirect(url_for('sitios-historicos.listar_sitios'))
-
-@bp.route('/registrar', methods=['GET'])
-def registrar_sitio():
-    sitios = SitiosHistoricosService.obtener_todos()
-    return render_template('sitiosHistoricos/register.html', sitios=sitios)
-
 
 @bp.route('/registrar', methods=['POST'])
 def guardar_sitio():

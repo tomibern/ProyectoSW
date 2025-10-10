@@ -17,7 +17,7 @@ def reset_db():
     print("Resetting database...")
     
     # Importar todos los modelos para asegurar que estén registrados
-    from .board import User, Role, Tag, SitiosHistoricos
+    from .board import User, Role, Tag, SitiosHistoricos, Permission, Flag
     
     # Eliminar todas las tablas
     Base.metadata.drop_all(bind=db.engine)
