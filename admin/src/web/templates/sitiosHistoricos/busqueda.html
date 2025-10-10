@@ -5,7 +5,7 @@
 {% block content %}
 <div class="form-container">
   <h1>Buscador de Sitios Históricos</h1>
-
+  <a href="{{ url_for('sitios-historicos.listar_sitios') }}" class="btn btn-secondary" style="margin-bottom: 16px;">Volver</a>
   <form method="GET" action="{{ url_for('sitios-historicos.buscar') }}">
     <!-- Filtros -->
     <div class="form-group">

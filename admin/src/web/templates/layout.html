@@ -34,7 +34,7 @@
                 {% if request.endpoint != 'home' %}
                     <li><a href="{{ url_for('home') }}">Inicio</a></li>
                 {% endif %}
-                <li><a href="{{ url_for('sitios-historicos.busqueda_sitios') }}" 
+                <li><a href="{{ url_for('sitios-historicos.listar_sitios') }}" 
                         {% if request.endpoint and 'sitios' in request.endpoint %}
                         class="active"{% endif %}>
                         Gestión de sitios históricos

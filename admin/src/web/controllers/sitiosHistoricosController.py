@@ -11,7 +11,7 @@ from datetime import datetime
 bp = Blueprint('sitios-historicos', __name__, url_prefix='/sitiosHistoricos')
 
 
-@bp.route('/', methods=['GET'])
+@bp.route('/buscar', methods=['GET'])
 def busqueda_sitios():
     tags = Tag.get_all()
     return render_template('sitiosHistoricos/busqueda.html', tags=tags)
@@ -58,7 +58,7 @@ def detalle_sitio(id):
     lon = punto.x
     return render_template('sitiosHistoricos/sitio-detalle.html', sitio=sitio, lat=lat, lon=lon)
 
-@bp.route('/listar-sitios', methods=['GET'])
+@bp.route('/', methods=['GET'])
 def listar_sitios():
     res = SitiosHistoricosService.obtener_todos()
 
