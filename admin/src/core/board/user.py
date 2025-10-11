@@ -25,7 +25,8 @@ class User(Base):
     system_admin: Mapped[bool] = mapped_column(default=False, nullable=False)
     fecha_creacion: Mapped[datetime] = mapped_column(DateTime, default=datetime.now(), nullable=False)
     role_id: Mapped[int] = mapped_column(ForeignKey("roles.id"), nullable=False)
-    role: Mapped["Role"] = relationship("Role")  # relación unidireccional
+    # role: Mapped["Role"] = relationship("Role")  # relación unidireccional
+    role: Mapped[Role] = relationship(Role)
     block :Mapped[bool] = mapped_column(default=False, nullable=False)
 
     def __repr__(self):
@@ -35,6 +36,12 @@ class User(Base):
     def check_password(self, password: str) -> bool:
         """
         Verifica si la contraseña proporcionada coincide con el hash almacenado.
+        
+        Args:
+            password (str): La contraseña en texto plano a verificar
+            
+        Returns:
+            bool: True si la contraseña es correcta, False en caso contrario
         """
         return verify_password(password, self.password_hash)
 
@@ -90,11 +97,26 @@ class User(Base):
 
     @classmethod
     def find_by_id(cls, user_id: int) -> Optional[Self]:
+        """
+        Busca un usuario por su ID.
+        
+        Args:
+            user_id (int): El ID del usuario a buscar
+            
+        Returns:
+            Optional[User]: El usuario encontrado o None si no existe
+        """
         return db.session.query(cls).filter_by(id=user_id).first()
 
     def update(self, **kwargs) -> Self:
         """
         Actualiza los campos del usuario.
+        
+        Args:
+            **kwargs: Campos a actualizar
+            
+        Returns:
+            Self: La instancia del usuario actualizado
         """
         for key, value in kwargs.items():
             if hasattr(self, key):
@@ -109,6 +131,15 @@ class User(Base):
 
     @classmethod
     def delete_by_id(cls, user_id: int) -> bool:
+        """
+        Elimina un usuario por su ID.
+        
+        Args:
+            user_id (int): El ID del usuario a eliminar
+            
+        Returns:
+            bool: True si se eliminó correctamente, False si no existe
+        """
         user = cls.find_by_id(user_id)
         if user:
             db.session.delete(user)
@@ -140,3 +171,8 @@ class User(Base):
         if user.role:
             return user.role.has_permission(permission_name)
         return False
+    
+    
+    """"    Indica si el usuario es administrador del sistema."""
+    def is_system_admin(self) -> bool:
+        return self.system_admin

@@ -1,0 +1,138 @@
+{% extends "layout.html" %}
+
+{% block title %}Registro de Sitio Histórico{% endblock %}
+
+{% block head %}
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.7.1/dist/leaflet.css" />
+<script src="https://unpkg.com/leaflet@1.7.1/dist/leaflet.js"></script>
+<style>
+  #map {
+    height: 500px;
+    width: 100%;
+    border: 1px solid #ddd;
+  }
+</style>
+
+  <!-- Leaflet CSS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+{% endblock %}
+
+{% block content %}
+<div class="form-container">
+  <h1>Registro de Sitio Histórico</h1>
+
+  <form method="POST" action="{{ url_for('sitios-historicos.registrar_sitio') }}">
+    <div class="form-group">
+      <label for="name">Nombre del sitio:</label>
+      <input type="text" id="name" name="name" required minlength="3">
+    </div>
+
+    <div class="form-group">
+      <label for="descripcionBreve">Descripción breve:</label>
+      <input type="text" id="descripcionBreve" name="descripcionBreve" required>
+    </div>
+
+    <div class="form-group">
+      <label for="descripcionCompleta">Descripción completa:</label>
+      <textarea id="descripcionCompleta" name="descripcionCompleta" required></textarea>
+    </div>
+
+    <div class="form-group">
+      <label for="ciudad">Ciudad:</label>
+      <input type="text" id="ciudad" name="ciudad" required>
+    </div>
+
+    <div class="form-group">
+      <label for="provincia">Provincia:</label>
+      <input type="text" id="provincia" name="provincia" required>
+    </div>
+
+    <div class="form-group">
+      <label for="ubicacionGeo">Coordenadas (lat, lng):</label>
+      <input type="text" id="ubicacionGeo" name="ubicacionGeo" readonly required>
+    </div>
+    <div class="form-group">
+      <label for="map">Ubicación geográfica:</label>
+      <div id="map" style="height: 300px;"></div>
+    </div>
+
+
+    <div class="form-group">
+      <label for="estadoConservacion">Estado de conservación:</label>
+      <select id="estadoConservacion" name="estadoConservacion" required>
+        <option value="">Seleccionar</option>
+        <option value="BUENO">Bueno</option>
+        <option value="REGULAR">Regular</option>
+        <option value="MALO">Malo</option>
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label for="añoInaguracion">Año de inauguración:</label>
+      <input type="number" id="añoInaguracion" name="añoInaguracion" required min="1000" max="9999">
+    </div>
+
+    <div class="form-group">
+      <label for="categoria">Categoría:</label>
+      <input type="text" id="categoria" name="categoria" required>
+    </div>
+
+    <div class="form-group">
+      <label for="isVisible">¿Es visible al público?</label>
+      <select id="isVisible" name="isVisible" required>
+        <option value="true">Sí</option>
+        <option value="false">No</option>
+      </select>
+    </div>
+
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary" (click)="registrar_sitio()">Registrar Sitio</button>
+      <a href="{{ url_for('sitios-historicos.listar_sitios') }}" class="btn btn-secondary">Ver Lista de Sitios</a>
+    </div>
+  </form>
+
+  {% if error %}
+    <div class="error-message">{{ error }}</div>
+  {% endif %}
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      {% for category, message in messages %}
+        <div class="alert alert-{{ category }}">{{ message }}</div>
+      {% endfor %}
+    {% endif %}
+  {% endwith %}
+</div>
+
+  <script>
+  var map = L.map('map').setView([-34.921, -57.954], 13); // La Plata como centro inicial
+
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 18,
+      attribution: '© OpenStreetMap'
+  }).addTo(map);
+
+  var marker;
+
+  map.on('click', function(e) {
+      var lat = e.latlng.lat.toFixed(6);
+      var lng = e.latlng.lng.toFixed(6);
+      document.getElementById("ubicacionGeo").value = `POINT(${lng} ${lat})`;
+
+      if (marker) {
+          marker.setLatLng(e.latlng);
+      } else {
+          marker = L.marker(e.latlng).addTo(map);
+      }
+  });
+
+  document.querySelector("form").addEventListener("submit", function (e) {
+    if (!lat || !lng) {
+      e.preventDefault();
+      alert("Por favor, seleccioná una ubicación en el mapa.");
+    }
+  });
+</script>
+
+
+{% endblock %}

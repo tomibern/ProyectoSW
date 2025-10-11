@@ -1,0 +1,55 @@
+{% extends "layout.html" %}
+
+{% block title %}Lista de Sitios Históricos{% endblock %}
+
+{% block content %}
+<h1 style="text-align: center;">Sitios Históricos</h1>
+<div class="acciones" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+    <a href="{{ url_for('sitios-historicos.busqueda_sitios') }}" class="btn btn-primary">Busqueda avanzada</a >
+    <div>
+        <a href="{{ url_for('sitios-historicos.registrar_sitio') }}" class="btn">Registrar nuevo sitio</a>
+        <a href="{{ url_for('sitios-historicos.exportar_csv', orden=orden, direccion=direccion) }}" class="btn">Exportar CSV</a>    
+    </div>
+</div>
+
+
+{% if resultados %}
+    <table class="tabla-sitios">
+        <thead>
+            <tr>
+                <th>Nombre</th>
+                <th>Descripción</th>
+                <th>Ubicación</th>
+                <th>Tags</th>
+                <th style="text-align: center;">Acciones</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for sitio in resultados %}
+            <tr>
+                <td>{{ sitio.name }}</td>
+                <td>{{ sitio.descripcionBreve }}</td>
+                <td>({{ sitio.lat }} ; {{ sitio.lon }})</td>
+                <td>
+                    {% if sitio.tags %}
+                        {% for tag in sitio.tags %}
+                            <span class="tag-badge">{{ tag.nombre }}</span>
+                        {% endfor %}
+                    {% else %}
+                        <span class="no-tags">Sin tags</span>
+                    {% endif %}
+                </td>
+                <td style="text-align: center;">
+                    <a href="{{ url_for('sitios-historicos.editar_sitio',id=sitio.id)}}" class="btn-editar">Editar</a>
+                    <a href="{{ url_for('sitios-historicos.detalle_sitio',id=sitio.id)}}" class="btn-editar">Detalle</a>
+                    <!-- <a href="{{ url_for('sitios-historicos.historial_sitio', site_id=sitio.id) }}">Historial</a> -->
+                </td>
+
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+{% else %}
+    <p style="text-align: center;">No hay sitios históricos registrados en el sistema.</p>
+{% endif %}
+{% endblock %}

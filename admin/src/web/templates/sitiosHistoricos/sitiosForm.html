@@ -1,0 +1,48 @@
+<!-- {% extends "layout.html" %}
+
+{% block title %}Registro de usuario{% endblock %}
+
+{% block content %}
+<div class="form-container">
+    <h1>Registro de Sitios Históricos</h1>
+
+    <form method="POST" action="{{ url_for('user.user_add') }}">
+        <div class="form-group">
+            <label for="email"></label>
+            <input type="email" id="email" name="email" required>
+        </div>
+        
+        <div class="form-group">
+            <label for="nombre">Nombre:</label>
+            <input type="text" id="nombre" name="nombre" required minlength="3">
+        </div>
+        
+        <div class="form-group">
+            <label for="apellido">Apellido:</label>
+            <input type="text" id="apellido" name="apellido" required minlength="3">
+        </div>
+        
+        <div class="form-group">
+            <label for="password">Contraseña:</label>
+            <input type="password" id="password" name="password" required minlength="8">
+        </div>
+        
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Registrar Usuario</button>
+            <a href="{{ url_for('user.user') }}" class="btn btn-secondary">Ver Lista de Usuarios</a>
+        </div>
+    </form>
+
+    {% if error %}
+        <div class="error-message">{{ error }}</div>
+    {% endif %}
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                <div class="alert alert-{{ category }}">{{ message }}</div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+</div>
+{% endblock %} -->

@@ -3,6 +3,10 @@ from .user import User
 from .user import UserRegistration
 from .role import RoleEnum, Role
 from .permissions import Permission, PermissionEnum
+from.flags.flags import Flag, FlagEnum, DEFAULT_MESSAGES
+
+from .tag import Tag
+from .sitiosHistoricos import SitiosHistoricos
 
 def list_users():
     users = db.session.query(User).all()
@@ -38,3 +42,11 @@ def assign_all_permissions_to_admin():
 
     db.session.commit()
     print(f"[OK] Asignados todos los permisos ({len(PermissionEnum)}) al rol 'admin'")
+
+def create_default_flags():
+    for flag_name in FlagEnum:
+        if not db.session.query(Flag).filter_by(name=flag_name.value).first():
+            message = DEFAULT_MESSAGES.get(flag_name, None)
+            flag = Flag(name=flag_name.value, message=message)
+            db.session.add(flag)
+    db.session.commit()
