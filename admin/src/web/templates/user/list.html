@@ -4,13 +4,48 @@
 
 {% block content %}
 <div class="table-container">
+
     <div class="table-header">
         <h1>Lista de Usuarios</h1>
         <a href="{{ url_for('user.user_create') }}" class="btn">Registrar Nuevo Usuario</a>
     </div>
 
+    <form method="get" action="{{ url_for('user.user') }}" class="search-bar" style="margin-bottom: 1.5rem; display: flex; flex-wrap: wrap; gap: 1rem; align-items: flex-end;">
+        <div>
+            <label for="email">Email:</label>
+            <input type="text" id="email" name="email" value="{{ request.args.get('email', '') }}" class="input-text">
+        </div>
+        <div>
+            <label for="activo">Activo:</label>
+            <select id="activo" name="activo" class="input-select">
+                <option value="">Todos</option>
+                <option value="si" {% if request.args.get('activo') == 'si' %}selected{% endif %}>SI</option>
+                <option value="no" {% if request.args.get('activo') == 'no' %}selected{% endif %}>NO</option>
+            </select>
+        </div>
+        <div>
+            <label for="rol">Rol:</label>
+            <select id="rol" name="rol" class="input-select">
+                <option value="">Todos</option>
+                {% for value, label in roles %}
+                    <option value="{{ value }}" {% if request.args.get('rol') == value %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div>
+            <label for="orden">Ordenar por:</label>
+            <select id="orden" name="orden" class="input-select">
+                <option value="fecha_creacion_asc" {% if request.args.get('orden') == 'fecha_creacion_asc' %}selected{% endif %}>Fecha creación (Asc)</option>
+                <option value="fecha_creacion_desc" {% if request.args.get('orden') == 'fecha_creacion_desc' %}selected{% endif %}>Fecha creación (Desc)</option>
+            </select>
+        </div>
+        <div>
+            <button type="submit" class="btn btn-primary">Buscar</button>
+        </div>
+    </form>
+
     {% if users %}
-        <div class="table-content">
+    <div class="table-content">
             <table>
                 <thead>
                     <tr>
@@ -72,6 +107,31 @@
                 </tbody>
             </table>
         </div>
+
+        <!-- Paginación -->
+        {% if pagination and pagination.pages > 1 %}
+        <div class="pagination" style="margin-top: 1.5rem; display: flex; justify-content: center; gap: 0.5rem;">
+            {% set page = pagination.page %}
+            {% set total_pages = pagination.pages %}
+            {% macro build_query(args, new_page) -%}
+                {%- set pairs = [] -%}
+                {%- for k, v in args.items() -%}
+                    {%- if k != 'page' and v %}
+                        {%- set _ = pairs.append(k ~ '=' ~ v) -%}
+                    {%- endif -%}
+                {%- endfor -%}
+                {%- set _ = pairs.append('page=' ~ new_page) -%}
+                {{ pairs|join('&') }}
+            {%- endmacro %}
+            {% if page > 1 %}
+                <a href="{{ url_for('user.user') }}?{{ build_query(pagination_args, page-1) }}" class="btn btn-small">Anterior</a>
+            {% endif %}
+            <span>Página {{ page }} de {{ total_pages }}</span>
+            {% if page < total_pages %}
+                <a href="{{ url_for('user.user') }}?{{ build_query(pagination_args, page+1) }}" class="btn btn-small">Siguiente</a>
+            {% endif %}
+        </div>
+        {% endif %}
         
         <!-- Modales de confirmación para eliminar -->
         {% for user in users %}

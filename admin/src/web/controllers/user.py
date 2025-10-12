@@ -20,13 +20,75 @@ REQUIRED_FIELDS_MSG = 'Todos los campos son obligatorios'
 @login_required
 @check(PermissionEnum.USER_INDEX.value)
 def user():
-    """Lista todos los usuarios del sistema."""
+    """
+    Lista usuarios con búsqueda, filtro, orden y paginación para el template list.html.
+    Parámetros por query string:
+      - email: filtra por email (contiene)
+      - activo: 'si'|'no' (filtra por estado activo)
+      - rol: valor del rol (filtra por rol)
+      - orden: 'fecha_creacion_asc'|'fecha_creacion_desc'
+      - page: número de página (1 por defecto)
+    """
     try:
-        users = User.get_all()
-        return render_template('user/list.html', users=users)
+        from src.core.database import db
+        from src.core.board.role import Role
+        # Obtener filtros de la query string
+        email = request.args.get('email', '').strip()
+        activo = request.args.get('activo', '').strip().lower()
+        rol = request.args.get('rol', '').strip()
+        orden = request.args.get('orden', 'fecha_creacion_desc').lower()
+        page = request.args.get('page', 1, type=int)
+        per_page = 25
+
+        # Construir consulta dinámica
+        query = db.session.query(User)
+        if email:
+            query = query.filter(User.email.ilike(f"%{email}%"))
+        if activo == 'si':
+            query = query.filter(User.active.is_(True))
+        elif activo == 'no':
+            query = query.filter(User.active.is_(False))
+        if rol:
+            query = query.join(User.role).filter(Role.name == rol)
+        if orden == 'fecha_creacion_asc':
+            query = query.order_by(User.fecha_creacion.asc())
+        else:
+            query = query.order_by(User.fecha_creacion.desc())
+
+        # paginación manual
+        total = query.count()
+        users = query.offset((page-1)*per_page).limit(per_page).all()
+        class Pagination:
+            def __init__(self, page, per_page, total, items):
+                self.page = page
+                self.per_page = per_page
+                self.total = total
+                self.items = items
+                self.pages = (total // per_page) + (1 if total % per_page else 0)
+        pagination = Pagination(page, per_page, total, users)
+
+        # Para los selects de filtro
+        roles = _get_roles_for_template()
+
+        # Construir argumentos para paginación (sin la clave 'page')
+        pagination_args = request.args.to_dict()
+        if 'page' in pagination_args:
+            pagination_args.pop('page')
+
+        return render_template(
+            'user/list.html',
+            users=users,
+            pagination=pagination,
+            email=email,
+            activo=activo,
+            rol=rol,
+            orden=orden,
+            roles=roles,
+            pagination_args=pagination_args
+        )
     except Exception as e:
         flash(f'Error al cargar usuarios: {str(e)}', 'error')
-        return render_template('user/list.html', users=[])
+        return render_template('user/list.html', users=[], pagination=None, roles=_get_roles_for_template())
 
 @bp.route('/create', methods=['GET'])
 @login_required
