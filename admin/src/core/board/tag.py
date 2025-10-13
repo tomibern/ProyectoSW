@@ -10,13 +10,8 @@ import re
 from .sitiosHistoricos import sitio_tag_association
 
 
-# Tabla de asociación para la relación many-to-many entre sitios y tags
-sitio_tag_association = Table(
-    'sitio_tag',
-    Base.metadata,
-    Column('sitio_id', ForeignKey('sitiosHistoricos.id'), primary_key=True),
-    Column('tag_id', ForeignKey('tags.id'), primary_key=True)
-)
+# Import the association table from a dedicated module to avoid circular imports
+from .association_tables import sitio_tag_association
 
 class Tag(Base):
     __tablename__ = "tags"

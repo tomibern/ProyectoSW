@@ -7,8 +7,8 @@ from geoalchemy2.shape import to_shape
 from ..database import Base, db
 from typing import List
 
-# Import only the association table for use in secondary, not the model class
-from .tag import sitio_tag_association
+# Import the association table from a dedicated module to avoid circular imports
+from .association_tables import sitio_tag_association
 
 import enum
 
