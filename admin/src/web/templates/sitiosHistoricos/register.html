@@ -2,13 +2,12 @@
 
 {% block title %}Registro de Sitio Histórico{% endblock %}
 {{ super() }}
-{% block head %}
 <head>
+{% block head %}
 
-<link rel="stylesheet" href="{{ url_for('static', filename='leaflet.css') }}">
-<script src="{{ url_for('static', filename='leaflet.js') }}"></script>
+<link rel="stylesheet" href="{{ url_for('static', filename='admin/leaflet.css') }}">
+<script src="{{ url_for('static', filename='admin/leaflet.js') }}"></script>
 
-</head>
 <style>
   #map {
     height: 500px;
@@ -17,6 +16,7 @@
   }
 </style>
 {% endblock %}
+</head>
 {% block content %}
 <div class="form-container">
   <h1>Registro de Sitio Histórico</h1>
