@@ -3,6 +3,7 @@ from ...core.database import db
 import math
 from datetime import datetime
 from sqlalchemy.exc import IntegrityError
+from sqlalchemy.orm import joinedload
 from geoalchemy2.shape import to_shape
 import pandas as pd
 from io import BytesIO
@@ -81,7 +82,7 @@ class SitiosHistoricosService:
 
     # OBTENGO TODOS LOS SITIOS HISTORICOS
     def obtener_todos() -> list[SitiosHistoricos]:
-        return db.session.query(SitiosHistoricos).all()
+        return db.session.query(SitiosHistoricos).options(joinedload(SitiosHistoricos.tags)).all()
 
 
     # OBTENER POR ID
