@@ -3,17 +3,17 @@
 {% block title %}Registro de Sitio Histórico{% endblock %}
 
 {% block head %}
-  <!-- Leaflet CSS -->
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-  <!-- Leaflet JS con defer -->
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" defer></script>
-  <style>
-    #map {
-      height: 500px;
-      width: 100%;
-      border: 1px solid #ddd;
-    }
-  </style>
+<!-- Leaflet CSS y JS -->
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<style>
+  #map {
+    height: 500px;
+    width: 100%;
+    border: 1px solid #ddd;
+  }
+</style>
 {% endblock %}
 
 {% block content %}
@@ -50,6 +50,7 @@
       <label for="ubicacionGeo">Coordenadas (lat, lng):</label>
       <input type="text" id="ubicacionGeo" name="ubicacionGeo" readonly required>
     </div>
+
     <div class="form-group">
       <label for="map">Ubicación geográfica:</label>
       <div id="map"></div>
@@ -112,15 +113,10 @@
   {% endwith %}
 </div>
 
-<!-- Inicialización de Leaflet al final -->
 <script>
-document.addEventListener("DOMContentLoaded", function () {
-    if (typeof L === 'undefined') {
-        console.error("Leaflet no está cargado todavía");
-        return;
-    }
-
-    var map = L.map('map').setView([-34.921, -57.954], 13);
+document.addEventListener("DOMContentLoaded", function() {
+    // Inicializamos el mapa
+    var map = L.map('map').setView([-34.921, -57.954], 13); // La Plata como centro inicial
 
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
         maxZoom: 18,
@@ -130,6 +126,7 @@ document.addEventListener("DOMContentLoaded", function () {
     var marker;
     var lat, lng;
 
+    // Click sobre el mapa para obtener coordenadas
     map.on('click', function(e) {
         lat = e.latlng.lat.toFixed(6);
         lng = e.latlng.lng.toFixed(6);
@@ -139,11 +136,12 @@ document.addEventListener("DOMContentLoaded", function () {
         else marker = L.marker(e.latlng).addTo(map);
     });
 
-    document.querySelector("form").addEventListener("submit", function (e) {
-      if (!lat || !lng) {
-        e.preventDefault();
-        alert("Por favor, seleccioná una ubicación en el mapa.");
-      }
+    // Validación antes de enviar el formulario
+    document.querySelector("form").addEventListener("submit", function(e) {
+        if (!lat || !lng) {
+            e.preventDefault();
+            alert("Por favor, seleccioná una ubicación en el mapa.");
+        }
     });
 });
 </script>
