@@ -30,7 +30,7 @@ class User(Base):
     block :Mapped[bool] = mapped_column(default=False, nullable=False)
 
     def __repr__(self):
-        role_name = self.role.name.value if self.role else None
+        role_name = self.role.name if self.role else None
         return f"<User(id={self.id}, name='{self.name}', email='{self.email}', role={role_name})>"
 
     def check_password(self, password: str) -> bool:

@@ -68,11 +68,13 @@
                         <td>{{ user.email }}</td>
                         <td>
                             {% if user.role %}
-                                {% set role_name = user.role.name.value %}
+                                {% set role_name = user.role.name if user.role else '' %}
                                 {% if role_name == 'admin' %}
                                     <span class="badge badge-admin">{{ role_name|title }}</span>
                                 {% elif role_name == 'editor' %}
                                     <span class="badge badge-editor">{{ role_name|title }}</span>
+                                {% elif role_name == 'public_user' %}
+                                    <span class="badge badge-user">Público</span>
                                 {% else %}
                                     <span class="badge badge-user">{{ role_name|title }}</span>
                                 {% endif %}
