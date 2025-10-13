@@ -1,5 +1,5 @@
 from sqlalchemy import Table, Column, ForeignKey
-from ..database import Base
+from src.core.database import Base
 
 sitio_tag_association = Table(
     'sitio_tag',
