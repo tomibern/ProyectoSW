@@ -112,9 +112,19 @@
             <span class="tag-badge">{{ tag.nombre }}</span>
           {% endfor %}
         {% else %}
-          <span class="no-tags">Sin tags asignados</span>
+          <span class="tag-placeholder">Sin tags asignados</span>
         {% endif %}
       </div>
+    </div>
+
+    <div class="form-group">
+      <label for="tags">Seleccionar tags:</label>
+      <select id="tags" name="tags" multiple style="height: 120px;">
+        {% for tag in all_tags %}
+          <option value="{{ tag.id }}" {% if tag in sitio.tags %}selected{% endif %}>{{ tag.nombre }}</option>
+        {% endfor %}
+      </select>
+      <small>Mantén Ctrl presionado para seleccionar múltiples tags</small>
     </div>
 
     <div class="form-actions">

@@ -472,3 +472,139 @@
   0% { transform: rotate(0deg); }
   100% { transform: rotate(360deg); }
 }
+
+/* Estilos para badges de tags y placeholders */
+.tag-badge {
+  display: inline-block;
+  padding: 0.25rem 0.75rem;
+  margin: 0.125rem;
+  background-color: var(--tag-primary);
+  color: white;
+  border-radius: var(--tag-border-radius-sm);
+  font-size: 0.875rem;
+  font-weight: 500;
+  text-decoration: none;
+  line-height: 1.2;
+  box-shadow: 0 1px 3px var(--tag-shadow);
+  transition: all 0.2s ease;
+}
+
+.tag-badge:hover {
+  background-color: var(--tag-accent);
+  transform: translateY(-1px);
+  box-shadow: 0 2px 6px var(--tag-shadow-hover);
+}
+
+.tag-placeholder {
+  display: inline-block;
+  padding: 0.25rem 0.75rem;
+  margin: 0.125rem;
+  background-color: var(--tag-secondary);
+  color: #6c757d;
+  border: 1px dashed var(--tag-border);
+  border-radius: var(--tag-border-radius-sm);
+  font-size: 0.875rem;
+  font-style: italic;
+  line-height: 1.2;
+  opacity: 0.7;
+}
+
+/* Estilo especial para placeholder en tablas (más discreto) */
+td .tag-placeholder {
+  background-color: transparent;
+  border: none;
+  color: #adb5bd;
+  font-size: 1rem;
+  padding: 0;
+  margin: 0;
+  opacity: 0.8;
+}
+
+/* Contenedor de tags */
+.tags-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  margin-top: 0.5rem;
+}
+
+/* Mensajes flash */
+.flash-messages {
+  margin-bottom: var(--tag-spacing-lg);
+}
+
+.flash-message {
+  padding: var(--tag-spacing-md);
+  margin-bottom: var(--tag-spacing-sm);
+  border-radius: var(--tag-border-radius);
+  border: 1px solid transparent;
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  line-height: 1.4;
+}
+
+.flash-success {
+  background-color: #d4edda;
+  border-color: #c3e6cb;
+  color: #155724;
+}
+
+.flash-error,
+.flash-danger {
+  background-color: #f8d7da;
+  border-color: #f5c6cb;
+  color: #721c24;
+}
+
+.flash-warning {
+  background-color: #fff3cd;
+  border-color: #ffeaa7;
+  color: #856404;
+}
+
+.flash-info {
+  background-color: #d1ecf1;
+  border-color: #bee5eb;
+  color: #0c5460;
+}
+
+/* Estilos para botones deshabilitados */
+.btn:disabled,
+.btn-delete:disabled {
+  background-color: #e9ecef !important;
+  border-color: #dee2e6 !important;
+  color: #6c757d !important;
+  cursor: not-allowed !important;
+  opacity: 0.65;
+  pointer-events: none;
+}
+
+.btn:disabled:hover,
+.btn-delete:disabled:hover {
+  background-color: #e9ecef !important;
+  border-color: #dee2e6 !important;
+  color: #6c757d !important;
+  transform: none !important;
+  box-shadow: none !important;
+}
+
+/* Botón deshabilitado que no es clickeable */
+.disabled-btn {
+  background-color: #e9ecef !important;
+  border-color: #dee2e6 !important;
+  color: #6c757d !important;
+  cursor: not-allowed !important;
+  opacity: 0.65;
+  pointer-events: none;
+  text-decoration: none;
+}
+
+.disabled-btn:hover {
+  background-color: #e9ecef !important;
+  border-color: #dee2e6 !important;
+  color: #6c757d !important;
+  transform: none !important;
+  box-shadow: none !important;
+  text-decoration: none;
+}

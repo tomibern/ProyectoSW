@@ -85,6 +85,16 @@
       </select>
     </div>
 
+    <div class="form-group">
+      <label for="tags">Seleccionar tags:</label>
+      <select id="tags" name="tags" multiple style="height: 120px;">
+        {% for tag in all_tags %}
+          <option value="{{ tag.id }}">{{ tag.nombre }}</option>
+        {% endfor %}
+      </select>
+      <small>Mantén Ctrl presionado para seleccionar múltiples tags</small>
+    </div>
+
     <div class="form-actions">
       <button type="submit" class="btn btn-primary" (click)="registrar_sitio()">Registrar Sitio</button>
       <a href="{{ url_for('sitios-historicos.listar_sitios') }}" class="btn btn-secondary">Ver Lista de Sitios</a>

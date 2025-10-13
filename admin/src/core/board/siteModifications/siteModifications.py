@@ -6,6 +6,7 @@ from src.core.board.user import User
 from src.core.board.sitiosHistoricos import SitiosHistoricos
 import enum
 
+# Tipos de acciones que se pueden registrar sobre un sitio histórico
 class ActionType(enum.Enum):
     CREACION = "Creación"
     EDICION = "Edición"
@@ -20,9 +21,12 @@ class SiteModifications(Base):
     id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
     site_id: Mapped[int] = mapped_column(ForeignKey("sitiosHistoricos.id"), nullable=False)
     user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), nullable=False)
+    # Tipo de acción que se realizó sobre el sitio
     action: Mapped[ActionType] = mapped_column(Enum(ActionType), nullable=False)
+    # Fecha y hora en que se realizó la modificación
     date: Mapped[datetime] = mapped_column(default=datetime.utcnow, nullable=False)
 
-    # Relaciones
+    # Usuario que realizó la acción
     user: Mapped["User"] = relationship("User", backref="site_modifications")
+    # Sitio histórico afectado
     site: Mapped["SitiosHistoricos"] = relationship("SitiosHistoricos", backref="modifications")

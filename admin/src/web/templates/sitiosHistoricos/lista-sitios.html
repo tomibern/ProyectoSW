@@ -32,11 +32,11 @@
                 <td>({{ sitio.lat }} ; {{ sitio.lon }})</td>
                 <td>
                     {% if sitio.tags %}
-                        {% for tag in sitio.tags %}
-                            <span class="tag-badge">{{ tag.nombre }}</span>
+                        {% for tag_name in sitio.tags %}
+                            <span class="tag-badge">{{ tag_name }}</span>
                         {% endfor %}
                     {% else %}
-                        <span class="no-tags">Sin tags</span>
+                        <span class="tag-placeholder">—</span>
                     {% endif %}
                 </td>
                 <td style="text-align: center;">
