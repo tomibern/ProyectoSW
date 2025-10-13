@@ -83,6 +83,7 @@ def listar_sitios():
             "descripcionBreve": sitio.descripcionBreve,
             "lat": punto.y,
             "lon": punto.x,
+            "tags": [tag.nombre for tag in sitio.tags] if sitio.tags else []
         })
     return render_template('sitiosHistoricos/lista-sitios.html', resultados=resultados)
 
