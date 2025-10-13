@@ -3,13 +3,11 @@
 {% block title %}Registro de Sitio Histórico{% endblock %}
 
 {% block head %}
-<!-- Leaflet CSS -->
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.7.1/dist/leaflet.css" />
+<script src="https://unpkg.com/leaflet@1.7.1/dist/leaflet.js"></script>
 <style>
   #map {
-    height: 300px;
+    height: 500px;
     width: 100%;
     border: 1px solid #ddd;
   }
@@ -50,10 +48,9 @@
       <label for="ubicacionGeo">Coordenadas (lat, lng):</label>
       <input type="text" id="ubicacionGeo" name="ubicacionGeo" readonly required>
     </div>
-
     <div class="form-group">
       <label for="map">Ubicación geográfica:</label>
-      <div id="map"></div>
+      <div id="map" style="height: 300px;"></div>
     </div>
 
     <div class="form-group">
@@ -95,7 +92,7 @@
     </div>
 
     <div class="form-actions">
-      <button type="submit" class="btn btn-primary">Registrar Sitio</button>
+      <button type="submit" class="btn btn-primary" (click)="registrar_sitio()">Registrar Sitio</button>
       <a href="{{ url_for('sitios-historicos.listar_sitios') }}" class="btn btn-secondary">Ver Lista de Sitios</a>
     </div>
   </form>
@@ -113,10 +110,8 @@
   {% endwith %}
 </div>
 
-<!-- Inicialización de Leaflet -->
 <script>
-document.addEventListener("DOMContentLoaded", function() {
-  var map = L.map('map').setView([-34.921, -57.954], 13); // La Plata como centro
+  var map = L.map('map').setView([-34.921, -57.954], 13); // La Plata como centro inicial
 
   L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
       maxZoom: 18,
@@ -137,14 +132,12 @@ document.addEventListener("DOMContentLoaded", function() {
       }
   });
 
-  // Validación de ubicación
   document.querySelector("form").addEventListener("submit", function (e) {
-    var ubicacion = document.getElementById("ubicacionGeo").value;
-    if (!ubicacion) {
+    if (!lat || !lng) {
       e.preventDefault();
       alert("Por favor, seleccioná una ubicación en el mapa.");
     }
   });
-});
 </script>
+
 {% endblock %}
