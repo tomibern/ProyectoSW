@@ -3,9 +3,10 @@
 {% block title %}Registro de Sitio Histórico{% endblock %}
 
 {% block head %}
-<!-- Leaflet CSS y JS -->
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<!-- Leaflet CSS -->
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.7.1/dist/leaflet.css" />
+<!-- Leaflet JS -->
+<script src="https://unpkg.com/leaflet@1.7.1/dist/leaflet.js"></script>
 
 <style>
   #map {
@@ -113,29 +114,31 @@
   {% endwith %}
 </div>
 
-<script src="https://unpkg.com/leaflet@1.7.1/dist/leaflet.js"></script>
+<!-- Script para inicializar el mapa -->
 <script>
-document.addEventListener("DOMContentLoaded", function() {
-    var map = L.map('map').setView([-34.921, -57.954], 13);
+  // Inicializamos el mapa centrado en La Plata
+  var map = L.map('map').setView([-34.921, -57.954], 13);
 
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-        maxZoom: 18,
-        attribution: '© OpenStreetMap'
-    }).addTo(map);
+  // Cargamos los tiles de OpenStreetMap
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 18,
+      attribution: '© OpenStreetMap'
+  }).addTo(map);
 
-    var marker;
-    map.on('click', function(e) {
-        var lat = e.latlng.lat.toFixed(6);
-        var lng = e.latlng.lng.toFixed(6);
-        document.getElementById("ubicacionGeo").value = `POINT(${lng} ${lat})`;
+  var marker = null;
 
-        if (marker) {
-            marker.setLatLng(e.latlng);
-        } else {
-            marker = L.marker(e.latlng).addTo(map);
-        }
-    });
-});
+  // Al hacer click en el mapa, colocamos el marker y guardamos las coordenadas
+  map.on('click', function(e) {
+      var lat = e.latlng.lat.toFixed(6);
+      var lng = e.latlng.lng.toFixed(6);
+      document.getElementById("ubicacionGeo").value = `POINT(${lng} ${lat})`;
+
+      if (marker) {
+          marker.setLatLng(e.latlng);
+      } else {
+          marker = L.marker(e.latlng).addTo(map);
+      }
+  });
 </script>
 
 {% endblock %}
