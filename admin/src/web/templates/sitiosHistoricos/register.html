@@ -3,7 +3,6 @@
 {% block title %}Registro de Sitio Histórico{% endblock %}
 
 {% block head %}
-{{ super() }}
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css" />
 <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
 
@@ -121,14 +120,6 @@ document.addEventListener("DOMContentLoaded", function () {
     maxZoom: 18,
     attribution: '© OpenStreetMap'
   }).addTo(map);
-
-  let layers = [Frog1Layer, Frog2Layer, Frog3Layer, Frog4Layer, Frog5Layer, Frog6Layer, Frog7Layer, Frog8Layer]
-
-  for (let layer of layers) {
-    if (layer) {
-      map.removeLayer(layer)
-    }
-  }
 
   let marker;
 

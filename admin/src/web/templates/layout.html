@@ -5,9 +5,9 @@
     <title>{% block title %}Mi Proyecto{% endblock %}</title>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <!-- Estilos globales -->
-     {% block head %}
-    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
-    <link rel="stylesheet" href="{{ url_for('static', filename='tags.css') }}">
+    {% block head %}
+        <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+        <link rel="stylesheet" href="{{ url_for('static', filename='tags.css') }}">
     {% endblock %}
             {% set can_sites = has_permission('site_read') %}
             {% set can_tags = has_permission('tag_read') %}
