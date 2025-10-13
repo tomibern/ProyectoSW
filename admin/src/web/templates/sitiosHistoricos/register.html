@@ -113,10 +113,10 @@
   {% endwith %}
 </div>
 
+<script src="https://unpkg.com/leaflet@1.7.1/dist/leaflet.js"></script>
 <script>
 document.addEventListener("DOMContentLoaded", function() {
-    // Inicializamos el mapa
-    var map = L.map('map').setView([-34.921, -57.954], 13); // La Plata como centro inicial
+    var map = L.map('map').setView([-34.921, -57.954], 13);
 
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
         maxZoom: 18,
@@ -124,25 +124,18 @@ document.addEventListener("DOMContentLoaded", function() {
     }).addTo(map);
 
     var marker;
-    var lat, lng;
-
-    // Click sobre el mapa para obtener coordenadas
     map.on('click', function(e) {
-        lat = e.latlng.lat.toFixed(6);
-        lng = e.latlng.lng.toFixed(6);
+        var lat = e.latlng.lat.toFixed(6);
+        var lng = e.latlng.lng.toFixed(6);
         document.getElementById("ubicacionGeo").value = `POINT(${lng} ${lat})`;
 
-        if (marker) marker.setLatLng(e.latlng);
-        else marker = L.marker(e.latlng).addTo(map);
-    });
-
-    // Validación antes de enviar el formulario
-    document.querySelector("form").addEventListener("submit", function(e) {
-        if (!lat || !lng) {
-            e.preventDefault();
-            alert("Por favor, seleccioná una ubicación en el mapa.");
+        if (marker) {
+            marker.setLatLng(e.latlng);
+        } else {
+            marker = L.marker(e.latlng).addTo(map);
         }
     });
 });
 </script>
+
 {% endblock %}
