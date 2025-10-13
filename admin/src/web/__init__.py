@@ -61,6 +61,9 @@ def create_app(env='development', static_folder="../../static"):
         #Para cierre de sesion
         return render_template('')
     
+    @app.route('/perfil')
+    def perfil():
+        return render_template('user/profile.html')
 
     #////Register blueprints/////
     app.register_blueprint(user_bp)
@@ -74,6 +77,7 @@ def create_app(env='development', static_folder="../../static"):
     app.register_error_handler(404, error.not_found)
     app.register_error_handler(401, error.unauthorized)
     app.register_error_handler(500, error.internal_error)
+    app.register_error_handler(403, error.forbidden)
 
     #Registrar funciones globales#
     app.jinja_env.globals["is_authenticated"]=auth.is_authenticated

@@ -1,5 +1,5 @@
 
-from flask import Blueprint, render_template, request, redirect, url_for, flash
+from flask import Blueprint, render_template, request, redirect, url_for, flash, session
 from src.core.board import User
 from src.core.board.user import UserRegistration
 from src.core.board.role import RoleEnum
@@ -222,7 +222,11 @@ def user_update(user_id):
         
         # Validar email único (solo si cambió)
         if email != user.email and User.exists_by_email(email):
-            flash('El email ya está en uso por otro usuario', 'error')
+            flash('El email ya está en uso por otro usuario.', 'error')
+            return render_template(EDIT_TEMPLATE, user=user)
+        # Validar longitud mínima de contraseña si se cambia
+        if password and password.strip() and len(password) < 8:
+            flash('La contraseña debe tener al menos 8 caracteres.', 'error')
             return render_template(EDIT_TEMPLATE, user=user)
         
         # Preparar datos para actualizar
@@ -284,11 +288,57 @@ def user_is_admin(user_id):
         return render_template('user/is_admin.html', user=user, es_admin=es_admin)
 
 
+
+# Perfil del usuario autenticado
 @bp.route('/perfil')
 @login_required
-@check(PermissionEnum.USER_SHOW)
 def perfil():
-    return render_template('')
+    from src.web.handlers.auth import has_permission
+    user_id = session.get('user_id')
+    user = User.find_by_id(user_id)
+    if not user:
+        flash('Usuario no encontrado', 'error')
+        return redirect(url_for('home'))
+    can_edit = has_permission(PermissionEnum.USER_UPDATE.value)
+    return render_template('user/perfil.html', user=user, can_edit=can_edit)
+
+# Editar perfil propio
+@bp.route('/perfil/editar', methods=['GET', 'POST'])
+@login_required
+def perfil_editar():
+    from src.web.handlers.auth import has_permission
+    user_id = session.get('user_id')
+    user = User.find_by_id(user_id)
+    if not user:
+        flash('Usuario no encontrado', 'error')
+        return redirect(url_for('user.perfil'))
+    if not has_permission(PermissionEnum.USER_UPDATE.value):
+        flash('No tienes permiso para editar tu perfil.', 'error')
+        return redirect(url_for('user.perfil'))
+    if request.method == 'POST':
+        nombre = request.form.get('nombre')
+        apellido = request.form.get('apellido')
+        email = request.form.get('email')
+        password = request.form.get('password')
+        # Validar email único (solo si cambió)
+        if email != user.email and User.exists_by_email(email):
+            flash('El email ya está en uso por otro usuario.', 'error')
+            return render_template('user/perfil_editar.html', user=user)
+        # Validar longitud mínima de contraseña si se cambia
+        if password and password.strip() and len(password) < 8:
+            flash('La contraseña debe tener al menos 8 caracteres.', 'error')
+            return render_template('user/perfil_editar.html', user=user)
+        update_data = {
+            'name': nombre,
+            'lastname': apellido,
+            'email': email
+        }
+        if password and password.strip():
+            update_data['password'] = password
+        user.update(**update_data)
+        flash('Perfil actualizado exitosamente', 'success')
+        return redirect(url_for('user.perfil'))
+    return render_template('user/perfil_editar.html', user=user)
 
 # Funciones auxiliares
 

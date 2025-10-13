@@ -26,6 +26,15 @@ def unauthorized(e):
     )
     return render_template("error.html", error=error), 401
 
+# Error 403 - Prohibido
+def forbidden(e):
+    error = HTTPError(
+        code=403,
+        message="Acceso prohibido",
+        description="No tenés permisos suficientes para acceder a esta página o funcionalidad."
+    )
+    return render_template("error.html", error=error), 403
+
 # Error 500 - Error interno del servidor
 def internal_error(e):
     error = HTTPError(

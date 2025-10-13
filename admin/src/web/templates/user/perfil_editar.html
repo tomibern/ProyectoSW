@@ -1,0 +1,43 @@
+
+{% extends "layout.html" %}
+
+{% block title %}Editar Perfil{% endblock %}
+
+{% block content %}
+<div class="tag-form-container perfil-form-container">
+    <h1>Editar Perfil</h1>
+    <p>Modifica la información de tu cuenta personal</p>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                <div class="alert alert-{{ category }}">{{ message }}</div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    <form method="post" action="{{ url_for('user.perfil_editar') }}" class="tag-form perfil-form">
+        <div class="form-group">
+            <label for="nombre">Nombre:</label>
+            <input type="text" id="nombre" name="nombre" value="{{ user.name }}" required class="form-input">
+        </div>
+        <div class="form-group">
+            <label for="apellido">Apellido:</label>
+            <input type="text" id="apellido" name="apellido" value="{{ user.lastname }}" required class="form-input">
+        </div>
+        <div class="form-group">
+            <label for="email">Email:</label>
+            <input type="email" id="email" name="email" value="{{ user.email }}" required class="form-input">
+        </div>
+        <div class="form-group">
+            <label for="password">Nueva contraseña:</label>
+            <input type="password" id="password" name="password" placeholder="Dejar en blanco para no cambiar" class="form-input">
+            <small class="form-help">Deja en blanco para mantener la contraseña actual.</small>
+        </div>
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Guardar cambios</button>
+            <a href="{{ url_for('user.perfil') }}" class="btn btn-secondary">Cancelar</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

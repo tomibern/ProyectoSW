@@ -6,9 +6,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='tags.css') }}">
-    <link rel="stylesheet" href="{{ url_for('static', filename='login.css') }}">
-    {% block head %}{% endblock %}
-</head>
+            {% set can_sites = has_permission('site_read') %}
+            {% set can_tags = has_permission('tag_read') %}
+            {% set can_users = has_permission('user_index') %}
 <body>
     <header class="topbar">
         <div class="logo">
@@ -30,26 +30,39 @@
     <div class="layout">
         <nav class="sidebar">
            {% if is_authenticated(session) and not maintenance %}
+            {% set user_id = session.get('user_id') %}
+            {% set can_sites = has_permission('site_read') %}
+            {% set can_tags = has_permission('tag_read') %}
+            {% set can_users = has_permission('user_index') %}
+            {% set can_admin = session.get('system_admin') %}
+            {% if can_sites or can_tags or can_users or can_admin %}
             <ul>
                 {% if request.endpoint != 'home' %}
                     <li><a href="{{ url_for('home') }}">Inicio</a></li>
                 {% endif %}
+                {% if can_sites %}
                 <li><a href="{{ url_for('sitios-historicos.listar_sitios') }}" 
                         {% if request.endpoint and 'sitios' in request.endpoint %}
                         class="active"{% endif %}>
                         Gestión de sitios históricos
                 </a></li>
+                {% endif %}
+                {% if can_tags %}
                 <li><a href="{{ url_for('tag.list_tags') }}" 
                         {% if request.endpoint and 'tag' in request.endpoint %}
                         class="active"{% endif %}>
                         Gestión de tags
                 </a></li>
+                {% endif %}
+                {% if can_users %}
                 <li><a href="{{ url_for('user.user') }}" {% if request.endpoint and request.endpoint.startswith('user.') %}class="active"{% endif %}>Gestión de usuarios</a></li>
-                {% if session.get('system_admin') %}
+                {% endif %}
+                {% if can_admin %}
                     <li><a href="{{ url_for('admin.dashboard') }}">Panel Admin</a></li>
                 {% endif %}
             </ul>
-            {%endif%}
+            {% endif %}
+           {% endif %}
         </nav>
         <main class="content">
             {% block content %}{% endblock %}

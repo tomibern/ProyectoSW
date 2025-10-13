@@ -1,0 +1,57 @@
+
+{% extends "layout.html" %}
+
+{% block title %}Mi Perfil{% endblock %}
+
+{% block content %}
+<div class="tag-form-container perfil-form-container">
+    <h1>Mi Perfil</h1>
+    <p>Consulta y gestiona la información de tu cuenta</p>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                <div class="alert alert-{{ category }}">{{ message }}</div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    <form class="tag-form perfil-form" autocomplete="off" onsubmit="return false;">
+        <div class="form-group">
+            <label>Nombre:</label>
+            <input type="text" value="{{ user.name }}" readonly class="form-input input-readonly">
+        </div>
+        <div class="form-group">
+            <label>Apellido:</label>
+            <input type="text" value="{{ user.lastname }}" readonly class="form-input input-readonly">
+        </div>
+        <div class="form-group">
+            <label>Email:</label>
+            <input type="email" value="{{ user.email }}" readonly class="form-input input-readonly">
+        </div>
+        <div class="form-group">
+            <label>Rol:</label>
+            <input type="text" value="{{ user.role.name|title if user.role else 'Sin rol' }}" readonly class="form-input input-readonly">
+        </div>
+        <div class="form-group">
+            <label>Activo:</label>
+            <input type="text" value="{{ 'Sí' if user.active else 'No' }}" readonly class="form-input input-readonly">
+        </div>
+        <div class="form-group">
+            <label>Administrador del sistema:</label>
+            <input type="text" value="{{ 'Sí' if user.system_admin else 'No' }}" readonly class="form-input input-readonly">
+        </div>
+        <div class="current-info">
+            <div class="info-item">
+                <strong>Fecha de creación:</strong>
+                <span>{{ user.fecha_creacion.strftime('%d/%m/%Y %H:%M') if user.fecha_creacion else 'N/A' }}</span>
+            </div>
+        </div>
+        {% if can_edit %}
+        <div class="form-actions">
+            <a href="{{ url_for('user.perfil_editar') }}" class="btn btn-primary">Editar mis datos</a>
+        </div>
+        {% endif %}
+    </form>
+</div>
+{% endblock %}
