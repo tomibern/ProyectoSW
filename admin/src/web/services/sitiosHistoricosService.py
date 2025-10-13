@@ -204,3 +204,25 @@ class SitiosHistoricosService:
         resultados = query.offset((page - 1) * cant_por_pagina).limit(cant_por_pagina).all()
         total_paginas = math.ceil(total / cant_por_pagina)
         return resultados, total, total_paginas
+    
+    # ACTUALIZAR TAGS DE UN SITIO
+    @staticmethod
+    def actualizar_tags(site_id: int, tag_ids: list):
+        from ...core.board.tag import Tag
+        
+        sitio = db.session.get(SitiosHistoricos, site_id)
+        if not sitio:
+            raise ValueError("Sitio no encontrado")
+        
+        # Limpiar tags actuales
+        sitio.tags.clear()
+        
+        # Agregar nuevos tags
+        if tag_ids:
+            for tag_id in tag_ids:
+                if tag_id:  # Verificar que no sea vacío
+                    tag = db.session.get(Tag, int(tag_id))
+                    if tag:
+                        sitio.tags.append(tag)
+        
+        db.session.commit()

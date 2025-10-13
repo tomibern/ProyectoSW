@@ -25,8 +25,8 @@ def busqueda_sitios():
 @login_required
 @check(PermissionEnum.SITE_CREATE)
 def registrar_sitio():
-    sitios = SitiosHistoricosService.obtener_todos()
-    return render_template('sitiosHistoricos/register.html', sitios=sitios)
+    all_tags = Tag.get_all()
+    return render_template('sitiosHistoricos/register.html', all_tags=all_tags)
 
 
 @bp.route('/exportarCSV')
@@ -82,7 +82,8 @@ def listar_sitios():
             "name": sitio.name,
             "descripcionBreve": sitio.descripcionBreve,
             "lat": punto.y,
-            "lon": punto.x
+            "lon": punto.x,
+            "tags": [tag.nombre for tag in sitio.tags] if hasattr(sitio, "tags") else []
         })
     return render_template('sitiosHistoricos/lista-sitios.html', resultados=resultados)
 
@@ -126,10 +127,11 @@ def buscar():
 @check(PermissionEnum.SITE_UPDATE)
 def editar_sitio(id):
     sitio = SitiosHistoricosService.obtener_por_id(id)
+    all_tags = Tag.get_all()
     punto = to_shape(sitio.ubicacionGeo)
     lat = punto.y
     lon = punto.x
-    return render_template('sitiosHistoricos/edit.html', sitio=sitio , lat=lat, lon=lon)
+    return render_template('sitiosHistoricos/edit.html', sitio=sitio, all_tags=all_tags, lat=lat, lon=lon)
 
 @bp.route('/actualizar/<int:id>', methods=['POST'])
 @login_required
@@ -148,7 +150,11 @@ def actualizar_sitio(id):
         "isVisible": request.form.get("isVisible") == "true"
     }
 
+    # Obtener tags seleccionados
+    tag_ids = request.form.getlist("tags")
+    
     SitiosHistoricosService.actualizar(id, datos)
+    SitiosHistoricosService.actualizar_tags(id, tag_ids)
     flash("Sitio actualizado correctamente", "success")
     return redirect(url_for('sitios-historicos.listar_sitios'))
 
@@ -173,11 +179,19 @@ def guardar_sitio():
     }
 
     try:
+        # Obtener tags seleccionados
+        tag_ids = request.form.getlist("tags")
+        
         datos = request.form.to_dict()
         datos["añoInaguracion"] = int(datos.get("añoInaguracion", 0))
         datos["isVisible"] = datos.get("isVisible") == "true"
 
-        SitiosHistoricosService.crear(datos)
+        sitio = SitiosHistoricosService.crear(datos)
+        
+        # Asociar tags al sitio creado
+        if tag_ids:
+            SitiosHistoricosService.actualizar_tags(sitio.id, tag_ids)
+        
         flash("Sitio registrado correctamente", "success")
         return redirect(url_for('sitios-historicos.listar_sitios'))
 
