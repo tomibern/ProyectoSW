@@ -3,36 +3,15 @@
 {% block title %}Registro de Sitio Histórico{% endblock %}
 
 {% block head %}
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.7.1/dist/leaflet.css" />
+<!-- Leaflet CSS -->
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
 <style>
-  .form-container {
-    max-width: 800px;
-    margin: 20px auto;
-    padding: 20px;
-    border: 1px solid #ccc;
-    border-radius: 8px;
-    background: #f9f9f9;
-  }
-
-  .form-group {
-    margin-bottom: 15px;
-  }
-
   #map {
     height: 300px;
     width: 100%;
     border: 1px solid #ddd;
-    margin-top: 5px;
-  }
-
-  .form-actions {
-    margin-top: 20px;
-  }
-
-  @media (max-width: 600px) {
-    #map {
-      height: 250px;
-    }
   }
 </style>
 {% endblock %}
@@ -68,8 +47,12 @@
     </div>
 
     <div class="form-group">
-      <label for="ubicacionGeo">Ubicación geográfica:</label>
+      <label for="ubicacionGeo">Coordenadas (lat, lng):</label>
       <input type="text" id="ubicacionGeo" name="ubicacionGeo" readonly required>
+    </div>
+
+    <div class="form-group">
+      <label for="map">Ubicación geográfica:</label>
       <div id="map"></div>
     </div>
 
@@ -115,42 +98,36 @@
       <button type="submit" class="btn btn-primary">Registrar Sitio</button>
       <a href="{{ url_for('sitios-historicos.listar_sitios') }}" class="btn btn-secondary">Ver Lista de Sitios</a>
     </div>
-
-    {% if error %}
-      <div class="error-message">{{ error }}</div>
-    {% endif %}
-
-    {% with messages = get_flashed_messages(with_categories=true) %}
-      {% if messages %}
-        {% for category, message in messages %}
-          <div class="alert alert-{{ category }}">{{ message }}</div>
-        {% endfor %}
-      {% endif %}
-    {% endwith %}
   </form>
+
+  {% if error %}
+    <div class="error-message">{{ error }}</div>
+  {% endif %}
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      {% for category, message in messages %}
+        <div class="alert alert-{{ category }}">{{ message }}</div>
+      {% endfor %}
+    {% endif %}
+  {% endwith %}
 </div>
 
-<!-- Cargar Leaflet JS antes de nuestro script -->
-<script src="https://unpkg.com/leaflet@1.7.1/dist/leaflet.js"></script>
-
+<!-- Inicialización de Leaflet -->
 <script>
-window.onload = function() {
-  // Inicializar el mapa centrado en La Plata
-  var map = L.map('map').setView([-34.921, -57.954], 13);
+document.addEventListener("DOMContentLoaded", function() {
+  var map = L.map('map').setView([-34.921, -57.954], 13); // La Plata como centro
 
-  // Cargar tiles de OpenStreetMap
   L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
       maxZoom: 18,
       attribution: '© OpenStreetMap'
   }).addTo(map);
 
-  var marker = null;
-  var lat, lng;
+  var marker;
 
-  // Click en el mapa para marcar ubicación
   map.on('click', function(e) {
-      lat = e.latlng.lat.toFixed(6);
-      lng = e.latlng.lng.toFixed(6);
+      var lat = e.latlng.lat.toFixed(6);
+      var lng = e.latlng.lng.toFixed(6);
       document.getElementById("ubicacionGeo").value = `POINT(${lng} ${lat})`;
 
       if (marker) {
@@ -160,13 +137,14 @@ window.onload = function() {
       }
   });
 
-  // Validar que se haya marcado un punto antes de enviar
+  // Validación de ubicación
   document.querySelector("form").addEventListener("submit", function (e) {
-    if (!lat || !lng) {
+    var ubicacion = document.getElementById("ubicacionGeo").value;
+    if (!ubicacion) {
       e.preventDefault();
       alert("Por favor, seleccioná una ubicación en el mapa.");
     }
   });
-};
+});
 </script>
 {% endblock %}
