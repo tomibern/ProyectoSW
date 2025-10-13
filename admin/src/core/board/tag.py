@@ -10,7 +10,7 @@ import re
 sitio_tag_association = Table(
     'sitio_tags',
     Base.metadata,
-    Column('sitio_id', ForeignKey('sitioshistoricos.id'), primary_key=True),
+    Column('sitio_id', ForeignKey('sitiosHistoricos.id'), primary_key=True),
     Column('tag_id', ForeignKey('tags.id'), primary_key=True)
 )
 
@@ -23,8 +23,8 @@ class Tag(Base):
     fecha_creacion: Mapped[datetime] = mapped_column(DateTime, default=datetime.now, nullable=False)
     
     # Relación many-to-many con sitios históricos
-    sitios: Mapped[List["SitiosHistoricos"]] = relationship(
-        "SitiosHistoricos", 
+    sitios: Mapped[List["sitiosHistoricos"]] = relationship(
+        "sitiosHistoricos", 
         secondary="sitio_tags", 
         back_populates="tags"
     )
