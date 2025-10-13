@@ -10,7 +10,7 @@ import re
 sitio_tag_association = Table(
     'sitio_tags',
     Base.metadata,
-    Column('sitio_id', ForeignKey('sitiosHistoricos.id'), primary_key=True),
+    Column('sitio_id', ForeignKey('sitioshistoricos.id'), primary_key=True),
     Column('tag_id', ForeignKey('tags.id'), primary_key=True)
 )
 

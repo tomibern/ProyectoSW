@@ -14,7 +14,7 @@ class EstadoConservacion(enum.Enum):
     MALO = "Malo"
 
 class SitiosHistoricos(Base):
-    __tablename__ = "sitioshistoricos"
+    __tablename__ = "sitiosHistoricos"
     
     id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
     name: Mapped[str] = mapped_column(nullable=False)
