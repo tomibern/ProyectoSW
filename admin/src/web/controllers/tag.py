@@ -1,6 +1,8 @@
 from flask import Blueprint, render_template, request, redirect, url_for, flash, jsonify
 from src.core.board.tag import Tag
 from typing import List
+from src.core.board.permissions import PermissionEnum
+from src.web.handlers.auth import login_required, check
 
 bp = Blueprint('tag', __name__, url_prefix='/tags')
 
@@ -12,6 +14,8 @@ TAG_LIST_ROUTE = 'tag.list_tags'
 TAG_NOT_FOUND_MSG = 'Tag no encontrado'
 
 @bp.route('/',methods=['GET'])
+@login_required
+@check(PermissionEnum.TAG_READ)
 def list_tags():
     """
     Lista todos los tags con paginación y ordenamiento.
@@ -68,6 +72,8 @@ def list_tags():
         return f"Error: {str(e)}"
 
 @bp.route('/create', methods=['GET'])
+@login_required
+@check(PermissionEnum.TAG_CREATE)
 def create_tag():
     """
     Muestra el formulario de creación de tag.
@@ -75,6 +81,8 @@ def create_tag():
     return render_template(TAG_CREATE_TEMPLATE)
 
 @bp.route('/create', methods=['POST'])
+@login_required
+@check(PermissionEnum.TAG_CREATE)
 def create_tag_post():
     """
     Procesa el formulario de creación de tag.
@@ -96,6 +104,8 @@ def create_tag_post():
         return render_template(TAG_CREATE_TEMPLATE, error=f"Error al crear tag: {str(e)}", nombre=nombre)
 
 @bp.route('/edit/<int:tag_id>', methods=['GET'])
+@login_required
+@check(PermissionEnum.TAG_UPDATE)
 def edit_tag(tag_id):
     """
     Muestra el formulario de edición de tag.
@@ -113,6 +123,8 @@ def edit_tag(tag_id):
         return redirect(url_for(TAG_LIST_ROUTE))
 
 @bp.route('/edit/<int:tag_id>', methods=['POST'])
+@login_required
+@check(PermissionEnum.TAG_UPDATE)
 def edit_tag_post(tag_id):
     """
     Procesa el formulario de edición de tag.
@@ -142,6 +154,8 @@ def edit_tag_post(tag_id):
         return render_template(TAG_EDIT_TEMPLATE, tag=tag, error=f"Error al actualizar tag: {str(e)}")
 
 @bp.route('/delete/<int:tag_id>', methods=['POST'])
+@login_required
+@check(PermissionEnum.TAG_DELETE)
 def delete_tag(tag_id):
     """
     Elimina un tag.

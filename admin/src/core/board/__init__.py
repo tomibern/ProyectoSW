@@ -23,6 +23,7 @@ def create_default_roles():
     db.session.commit()
 
 def assign_all_permissions_to_admin():
+    Permission.sync_permissions(db.session)
     """
     Asigna todos los permisos definidos en PermissionEnum al rol 'admin'.
     No crea roles ni permisos, solo los asocia si existen.

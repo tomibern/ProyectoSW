@@ -64,7 +64,7 @@ class Permission(Base):
         to_add = []
         for perm in PermissionEnum:
             if perm.value not in existing:
-                to_add.append(Permission(name=perm.value, description=f"Permiso {perm.value}"))
+                to_add.append(Permission(name=perm.value))
         if to_add:
             session.add_all(to_add)
             session.commit()
@@ -93,6 +93,7 @@ def remove_permission(self, permission: Permission):
         db.session.commit()
 
 def has_permission(self, permission_name: str) -> bool:
+    print(f"Checking permission '{permission_name}' for role '{self.name}'")
     return self.permissions.filter(Permission.name == permission_name).count() > 0
 
 Role.add_permission = add_permission
