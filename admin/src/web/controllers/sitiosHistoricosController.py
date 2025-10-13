@@ -200,6 +200,7 @@ def guardar_sitio():
         return redirect(url_for('sitios-historicos.registrar_sitio'))
     
 
+# Muestra el historial de modificaciones de un sitio
 @bp.route('/historial/<int:site_id>', methods=['GET'])
 @login_required
 @check(PermissionEnum.HISTORY_READ)
@@ -207,8 +208,10 @@ def historial_sitio(site_id):
     page = int(request.args.get("page", 1))
     historial, total, total_paginas = SitiosHistoricosService.obtener_historial(site_id, page)
     sitio = SitiosHistoricosService.obtener_por_id(site_id)
-    return render_template('sitiosHistoricos/historial.html',
-                        historial=historial,
-                        sitio=sitio,
-                        page=page,
-                        total_paginas=total_paginas)
+    return render_template(
+        'sitiosHistoricos/historial.html',
+        historial=historial,
+        sitio=sitio,
+        page=page,
+        total_paginas=total_paginas
+    )
