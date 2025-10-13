@@ -1,0 +1,171 @@
+{% extends "layout.html" %}
+
+{% block title %}Editar Sitio Histórico{% endblock %}
+
+{% block head %}
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.7.1/dist/leaflet.css" />
+<script src="https://unpkg.com/leaflet@1.7.1/dist/leaflet.js"></script>
+<style>
+  #map {
+    height: 500px;
+    width: 100%;
+    border: 1px solid #ddd;
+  }
+</style>
+
+  <!-- Leaflet CSS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+{% endblock %}
+
+{% block content %}
+<div class="form-container">
+  <h1>Editar Sitio Histórico</h1>
+
+    <form method="POST" action="{{ url_for('sitios-historicos.actualizar_sitio', id=sitio.id) }}">
+    <div class="form-group">
+      <label for="name">Nombre del sitio:</label>
+      <input type="text" id="name" name="name" value="{{ sitio.name }}" required minlength="3">
+    </div>
+
+    <div class="form-group">
+      <label for="descripcionBreve">Descripción breve:</label>
+      <input type="text" id="descripcionBreve" name="descripcionBreve" value="{{ sitio.descripcionBreve }}" required>
+    </div>
+
+    <div class="form-group">
+      <label for="descripcionCompleta">Descripción completa:</label>
+      <textarea id="descripcionCompleta" name="descripcionCompleta" required>{{ sitio.descripcionCompleta }}</textarea>
+    </div>
+
+    <div class="form-group">
+      <label for="ciudad">Ciudad:</label>
+      <input type="text" id="ciudad" name="ciudad" value="{{ sitio.ciudad }}" required>
+    </div>
+
+    <div class="form-group">
+      <label for="provincia">Provincia:</label>
+      <input type="text" id="provincia" name="provincia" value="{{ sitio.provincia }}" required>
+    </div>
+
+    <!-- <div class="form-group">
+      <label for="ubicacionGeo">Coordenadas (lat, lng):</label>
+      <input type="text" id="ubicacionGeo" name="ubicacionGeo" value="{{ sitio.ubicacionGeo }}" required>
+    </div> -->
+
+    <!-- <div class="form-group">
+      <label for="ubicacionGeo">Coordenadas (lat, lng):</label>
+      <input type="text" id="ubicacionGeo" name="ubicacionGeo" value="{{ sitio.ubicacionGeo }}" required>
+    </div>
+    <div class="form-group">
+      <label for="map">Ubicación geográfica:</label>
+      <div id="map" style="height: 300px;"></div>
+    </div> -->
+
+    <div class="form-group">
+      <label for="ubicacionGeo">Coordenadas (lat, lng):</label>
+      <input type="text" id="ubicacionGeo" name="ubicacionGeo" value="POINT({{ lon }} {{ lat }})" required readonly>
+      <label for="map">Ubicación geográfica:</label>
+      <div id="map" style="height: 300px;"></div>
+    </div>
+
+    <input type="hidden" id="lat" name="lat" value="{{ lat }}">
+    <input type="hidden" id="long" name="long" value="{{ lon }}">
+
+
+    <div class="form-group">
+      <label for="estadoConservacion">Estado de conservación:</label>
+      <select id="estadoConservacion" name="estadoConservacion" required>
+        <option value="BUENO" {% if sitio.estadoConservacion == 'BUENO' %}selected{% endif %}>Bueno</option>
+        <option value="REGULAR" {% if sitio.estadoConservacion == 'REGULAR' %}selected{% endif %}>Regular</option>
+        <option value="MALO" {% if sitio.estadoConservacion == 'MALO' %}selected{% endif %}>Malo</option>
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label for="añoInaguracion">Año de inauguración:</label>
+      <input type="number" id="añoInaguracion" name="añoInaguracion" value="{{ sitio.añoInaguracion }}" required min="1000" max="9999">
+    </div>
+
+    <div class="form-group">
+      <label for="categoria">Categoría:</label>
+      <input type="text" id="categoria" name="categoria" value="{{ sitio.categoria }}" required>
+    </div>
+
+    <div class="form-group">
+      <label for="fechaDeRegistro">Fecha de registro:</label>
+      <input type="text" id="fechaDeRegistro" name="fechaDeRegistro" value="{{ sitio.fechaDeRegistro.strftime('%Y-%m-%d %H:%M:%S') }}" readonly>
+    </div>
+
+    <div class="form-group">
+      <label for="isVisible">¿Es visible al público?</label>
+      <select id="isVisible" name="isVisible" required>
+        <option value="true" {% if sitio.isVisible %}selected{% endif %}>Sí</option>
+        <option value="false" {% if not sitio.isVisible %}selected{% endif %}>No</option>
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label>Tags actuales:</label>
+      <div style="margin-top: 8px;">
+        {% if sitio.tags %}
+          {% for tag in sitio.tags %}
+            <span class="tag-badge">{{ tag.nombre }}</span>
+          {% endfor %}
+        {% else %}
+          <span class="tag-placeholder">Sin tags asignados</span>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label for="tags">Seleccionar tags:</label>
+      <select id="tags" name="tags" multiple style="height: 120px;">
+        {% for tag in all_tags %}
+          <option value="{{ tag.id }}" {% if tag in sitio.tags %}selected{% endif %}>{{ tag.nombre }}</option>
+        {% endfor %}
+      </select>
+      <small>Mantén Ctrl presionado para seleccionar múltiples tags</small>
+    </div>
+
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary">Guardar cambios</button>
+      <a href="{{ url_for('sitios-historicos.listar_sitios')}}" class="btn btn-secondary">Cancelar</a>
+    </div>
+  </form>
+</div>
+
+<script>
+  window.onload = function () {
+    var lat = parseFloat(document.getElementById("lat").value);
+    var lng = parseFloat(document.getElementById("long").value);
+
+    var map = L.map('map').setView([lat, lng], 13);
+
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 18,
+        attribution: '© OpenStreetMap'
+    }).addTo(map);
+
+    var marker = L.marker([lat, lng]).addTo(map);
+
+    map.on('click', function(e) {
+        lat = e.latlng.lat.toFixed(6);
+        lng = e.latlng.lng.toFixed(6);
+
+        document.getElementById("lat").value = lat;
+        document.getElementById("long").value = lng;
+        document.getElementById("ubicacionGeo").value = `POINT(${lng} ${lat})`;
+
+        marker.setLatLng(e.latlng);
+    });
+
+    document.querySelector("form").addEventListener("submit", function (e) {
+      if (!lat || !lng) {
+        e.preventDefault();
+        alert("Por favor, seleccioná una ubicación en el mapa.");
+      }
+    });
+  };
+</script>
+
+{% endblock %}

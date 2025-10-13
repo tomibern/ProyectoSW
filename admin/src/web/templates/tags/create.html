@@ -1,0 +1,45 @@
+{% extends "layout.html" %}
+
+{% block title %}Crear Tag{% endblock %}
+
+{% block content %}
+<div class="tag-form-container">
+    <h1>Crear Nuevo Tag</h1>
+    <p>Crea una nueva etiqueta para clasificar sitios históricos</p>
+
+    <form method="POST" class="tag-form">
+        <div class="form-group">
+            <label for="nombre">Nombre del Tag:</label>
+            <input type="text" 
+                   id="nombre" 
+                   name="nombre" 
+                   value="{{ nombre or '' }}"
+                   required 
+                   minlength="3" 
+                   maxlength="50"
+                   placeholder="Ej: Colonial, Arquitectura Religiosa, Siglo XVIII"
+                   class="form-input">
+            <small class="form-help">
+                Entre 3 y 50 caracteres. Se convertirá automáticamente en un slug único.
+            </small>
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Crear Tag</button>
+            <a href="{{ url_for('tag.list_tags') }}" class="btn btn-secondary">Cancelar</a>
+        </div>
+    </form>
+
+    {% if error %}
+        <div class="error-message">{{ error }}</div>
+    {% endif %}
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                <div class="alert alert-{{ category }}">{{ message }}</div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+</div>
+{% endblock %}

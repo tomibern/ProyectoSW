@@ -1,0 +1,93 @@
+{% extends "layout.html" %}
+
+{% block title %}Buscador de Sitios Históricos{% endblock %}
+
+{% block content %}
+<div class="form-container">
+  <h1>Buscador de Sitios Históricos</h1>
+  <a href="{{ url_for('sitios-historicos.listar_sitios') }}" class="btn btn-secondary" style="margin-bottom: 16px;">Volver</a>
+  <form method="GET" action="{{ url_for('sitios-historicos.buscar') }}">
+    <!-- Filtros -->
+    <div class="form-group">
+      <label for="ciudad">Ciudad:</label>
+      <input type="text" id="ciudad" name="ciudad" value="{{ request.args.get('ciudad', '') }}">
+    </div>
+
+    <div class="form-group">
+      <label for="provincia">Provincia:</label>
+      <input type="text" id="provincia" name="provincia" value="{{ request.args.get('provincia', '') }}">
+      <!-- <select id="provincia" name="provincia">
+        <option value="">Todas</option>
+        {% for provincia in provincias %}
+          <option value="{{ provincia }}" {% if request.args.get('provincia') == provincia %}selected{% endif %}>{{ provincia }}</option>
+        {% endfor %}
+      </select> -->
+    </div>
+
+    <div class="form-group">
+      <label for="tags">Tags:</label>
+      <select id="tags" name="tags">
+        <option value="">Todos los tags</option>
+        {% for tag in tags %}
+          <option value="{{ tag.id }}" {% if request.args.get('tags') == tag.id|string %}selected{% endif %}>{{ tag.nombre }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label for="estadoConservacion">Estado de conservación:</label>
+      <select id="estadoConservacion" name="estadoConservacion">
+        <option value="">Todos</option>
+        <option value="BUENO" {% if request.args.get('estadoConservacion') == 'BUENO' %}selected{% endif %}>Bueno</option>
+        <option value="REGULAR" {% if request.args.get('estadoConservacion') == 'REGULAR' %}selected{% endif %}>Regular</option>
+        <option value="MALO" {% if request.args.get('estadoConservacion') == 'MALO' %}selected{% endif %}>Malo</option>
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label>Fecha de registro:</label>
+      <div style="display: flex; gap: 10px;">
+        <input type="date" name="fechaDesde" value="{{ request.args.get('fechaDesde', '') }}">
+        <input type="date" name="fechaHasta" value="{{ request.args.get('fechaHasta', '') }}">
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label for="isVisible">
+        <input type="checkbox" id="isVisible" name="isVisible" value="true" {% if request.args.get('isVisible') == 'true' %}checked{% endif %}>
+        Solo sitios visibles
+      </label>
+    </div>
+
+    <div class="form-group">
+      <label for="texto">Buscar por texto:</label>
+      <input type="text" id="texto" name="texto" placeholder="Nombre o descripción breve" value="{{ request.args.get('texto', '') }}">
+    </div>
+
+    <!-- Orden -->
+    <div class="form-group">
+      <label for="orden">Ordenar por:</label>
+      <select name="orden" id="orden">
+        <option value="fechaDeRegistro" {% if request.args.get('orden') == 'fechaDeRegistro' %}selected{% endif %}>Fecha de registro</option>
+        <option value="name" {% if request.args.get('orden') == 'name' %}selected{% endif %}>Nombre</option>
+        <option value="ciudad" {% if request.args.get('orden') == 'ciudad' %}selected{% endif %}>Ciudad</option>
+      </select>
+
+      <select name="direccion" id="direccion">
+        <option value="asc" {% if request.args.get('direccion') == 'asc' %}selected{% endif %}>Ascendente</option>
+        <option value="desc" {% if request.args.get('direccion') == 'desc' %}selected{% endif %}>Descendente</option>
+      </select>
+    </div>
+
+    <!-- Acciones -->
+    <d iv class="form-actions">
+        <button type="submit" class="btn btn-primary">Buscar</button>
+        <button type="button" class="btn btn-secondary" onclick="document.querySelector('form').reset()">Limpiar filtros</button>
+    </div>
+  </form>
+
+</div>
+{% endblock %}
+
+
+

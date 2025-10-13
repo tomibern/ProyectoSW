@@ -1,0 +1,128 @@
+{% extends "layout.html" %}
+
+{% block title %}Gestión de Tags{% endblock %}
+
+{% block content %}
+<div class="content-header">
+    <div class="header-info">
+        <h1>Gestión de Tags</h1>
+        <p class="subtitle">Administra las etiquetas para clasificar sitios históricos</p>
+    </div>
+    <div class="header-actions">
+        <a href="{{ url_for('tag.create_tag') }}" class="btn btn-primary">
+            <i class="icon-plus"></i> Nuevo Tag
+        </a>
+    </div>
+</div>
+
+<!-- Barra de búsqueda y filtros -->
+<div class="search-container">
+    <form method="GET" class="search-form">
+        <input type="text" 
+               name="search" 
+               value="{{ search or '' }}" 
+               placeholder="Buscar tags por nombre..."
+               class="search-input">
+        
+        <select name="order_by" class="search-input">
+            <option value="nombre" {{ 'selected' if order_by == 'nombre' else '' }}>Ordenar por Nombre</option>
+            <option value="fecha_creacion" {{ 'selected' if order_by == 'fecha_creacion' else '' }}>Ordenar por Fecha</option>
+        </select>
+        
+        <select name="order_direction" class="search-input">
+            <option value="asc" {{ 'selected' if order_direction == 'asc' else '' }}>Ascendente</option>
+            <option value="desc" {{ 'selected' if order_direction == 'desc' else '' }}>Descendente</option>
+        </select>
+        
+        <button type="submit" class="btn btn-primary">Buscar</button>
+        {% if search %}
+            <a href="{{ url_for('tag.list_tags') }}" class="btn btn-secondary">Limpiar</a>
+        {% endif %}
+    </form>
+</div>
+
+<!-- Estadísticas -->
+<div class="stats-container">
+    <div class="stat-card">
+        <div class="stat-number">{{ total }}</div>
+        <div class="stat-label">Total de Tags</div>
+    </div>
+</div>
+
+<!-- Lista de tags -->
+<div class="tags-grid">
+    {% if tags %}
+        {% for tag in tags %}
+            <div class="tag-card">
+                <div class="tag-header">
+                    <div class="tag-info">
+                        <h3 class="tag-name">{{ tag.nombre }}</h3>
+                        <p class="tag-slug">{{ tag.slug }}</p>
+                        {% if tag.descripcion %}
+                            <p class="tag-description">{{ tag.descripcion }}</p>
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="tag-stats">
+                    <span class="tag-usage">{{ tag.sitios|length }} sitio(s) asignado(s)</span>
+                    <div class="tag-actions">
+                        <a href="{{ url_for('tag.edit_tag', tag_id=tag.id) }}" 
+                           class="btn btn-edit btn-small">Editar</a>
+                        {% if tag.sitios %}
+                            <span class="btn btn-delete btn-small disabled-btn" 
+                                  title="No se puede eliminar: está asignado a {{ tag.sitios|length }} sitio(s)">
+                                Eliminar
+                            </span>
+                        {% else %}
+                            <form method="POST" 
+                                  action="{{ url_for('tag.delete_tag', tag_id=tag.id) }}" 
+                                  style="display: inline;">
+                                <button type="submit" 
+                                        class="btn btn-delete btn-small"
+                                        title="Eliminar tag">Eliminar</button>
+                            </form>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        {% endfor %}
+    {% else %}
+        <div class="empty-state">
+            <h3>No hay tags disponibles</h3>
+            {% if search %}
+                <p>No se encontraron tags que coincidan con "{{ search }}"</p>
+                <a href="{{ url_for('tag.list_tags') }}" class="btn btn-primary">Ver todos los tags</a>
+            {% else %}
+                <p>Comienza creando tu primer tag</p>
+                <a href="{{ url_for('tag.create_tag') }}" class="btn btn-primary">Crear Tag</a>
+            {% endif %}
+        </div>
+    {% endif %}
+</div>
+
+<!-- Paginación -->
+{% if pages > 1 %}
+    <div class="pagination">
+        {% if has_prev %}
+            <a href="{{ url_for('tag.list_tags', page=1, search=search, order_by=order_by, order_direction=order_direction) }}">« Primera</a>
+            <a href="{{ url_for('tag.list_tags', page=prev_num, search=search, order_by=order_by, order_direction=order_direction) }}">‹ Anterior</a>
+        {% endif %}
+        
+        <span class="current">Página {{ current_page }} de {{ pages }}</span>
+        
+        {% if has_next %}
+            <a href="{{ url_for('tag.list_tags', page=next_num, search=search, order_by=order_by, order_direction=order_direction) }}">Siguiente ›</a>
+            <a href="{{ url_for('tag.list_tags', page=pages, search=search, order_by=order_by, order_direction=order_direction) }}">Última »</a>
+        {% endif %}
+    </div>
+{% endif %}
+
+<!-- Mensajes flash -->
+{% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+        {% for category, message in messages %}
+            <div class="alert alert-{{ category }}">{{ message }}</div>
+        {% endfor %}
+    {% endif %}
+{% endwith %}
+{% endblock %}

@@ -1,0 +1,112 @@
+{% extends "layout.html" %}
+
+{% block title %}Detalle del Sitio Histórico{% endblock %}
+
+{% block head %}
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<script src="https://unpkg.com/leaflet@1.7.1/dist/leaflet.js"></script>
+<style>
+  #map {
+    height: 500px;
+    width: 100%;
+    border: 1px solid #ddd;
+  }
+</style>
+
+  <!-- Leaflet CSS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+{% endblock %}
+
+
+{% block content %}
+<div class="detalle-container">
+  <h1>Detalle del Sitio Histórico</h1>
+
+  <div class="detalle-item">
+    <strong>Nombre:</strong> {{ sitio.name }}
+  </div>
+
+  <div class="detalle-item">
+    <strong>Descripción breve:</strong> {{ sitio.descripcionBreve }}
+  </div>
+
+  <div class="detalle-item">
+    <strong>Descripción completa:</strong>
+    <p>{{ sitio.descripcionCompleta }}</p>
+  </div>
+
+  <div class="detalle-item">
+    <strong>Ciudad:</strong> {{ sitio.ciudad }}
+  </div>
+
+  <div class="detalle-item">
+    <strong>Provincia:</strong> {{ sitio.provincia }}
+  </div>
+
+  <div class="detalle-item">
+    <strong>Ubicación geográfica:</strong>
+    <input type="text" id="lat" value="{{ lat }}" readonly>
+    <input type="text" id="lon" value="{{ lon }}" readonly>
+    <div id="map" style="height: 300px;"></div>
+
+  </div>
+
+  <div class="detalle-item">
+    <strong>Estado de conservación:</strong> {{ sitio.estadoConservacion }}
+  </div>
+
+  <div class="detalle-item">
+    <strong>Año de inauguración:</strong> {{ sitio.añoInaguracion }}
+  </div>
+
+  <div class="detalle-item">
+    <strong>Categoría:</strong> {{ sitio.categoria }}
+  </div>
+
+  <div class="detalle-item">
+    <strong>Fecha de registro:</strong> {{ sitio.fechaDeRegistro.strftime('%d/%m/%Y %H:%M:%S') }}
+  </div>
+
+  <div class="detalle-item">
+    <strong>¿Es visible al público?:</strong> {{ 'Sí' if sitio.isVisible else 'No' }}
+  </div>
+
+  <div class="detalle-item">
+    <strong>Tags:</strong>
+    {% if sitio.tags %}
+      <div class="tags-list">
+        {% for tag in sitio.tags %}
+          <span class="tag-badge">{{ tag.nombre }}</span>
+        {% endfor %}
+      </div>
+    {% else %}
+      <span class="tag-placeholder">Sin tags asignados</span>
+    {% endif %}
+  </div>
+
+  <div class="detalle-actions">
+    <a href="{{ url_for('sitios-historicos.editar_sitio', id=sitio.id) }}" class="btn btn-primary">Editar</a>
+    <a href="#" class="btn btn-primary">Agregar imágen</a>
+    <a href="{{ url_for('sitios-historicos.historial_sitio', site_id=sitio.id) }}" class="btn btn-primary">Historial de Cambios</a>
+    <a href="{{ url_for('sitios-historicos.listar_sitios') }}" class="btn btn-secondary">Volver al listado</a>
+
+  </div>
+</div>
+
+<script>
+  window.onload = function () {
+    var lat = parseFloat(document.getElementById("lat").value);
+    var lng = parseFloat(document.getElementById("lon").value);
+
+    var map = L.map('map').setView([lat, lng], 13);
+
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 18,
+        attribution: '© OpenStreetMap'
+    }).addTo(map);
+
+    var marker = L.marker([lat, lng]).addTo(map);
+  };
+</script>
+
+{% endblock %}
