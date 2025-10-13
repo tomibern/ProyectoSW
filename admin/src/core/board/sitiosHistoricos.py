@@ -28,7 +28,7 @@ class SitiosHistoricos(Base):
     provincia: Mapped[str] = mapped_column(nullable=False)
     # ubicacionGeo: Mapped[str] = mapped_column(nullable=False)
     ubicacionGeo: Mapped[str] = mapped_column(Geography(geometry_type="POINT", srid=4326), nullable=False)
-    estadoConservacion: Mapped[str]= mapped_column(Enum(EstadoConservacion, name="estado_conservacion_enum"), nullable=False)
+    estadoConservacion: Mapped[str]= mapped_column(nullable=False)
     añoInaguracion: Mapped[int]= mapped_column(nullable=False)
     categoria : Mapped[str]= mapped_column(nullable=False)
     fechaDeRegistro: Mapped[datetime]= mapped_column(DateTime, default=datetime.now, nullable=False)
