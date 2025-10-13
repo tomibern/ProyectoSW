@@ -6,9 +6,13 @@ from typing import Self, Optional, List
 from datetime import datetime
 import re
 
+# Import only the association table for use in secondary, not the model class
+from .sitiosHistoricos import sitio_tag_association
+
+
 # Tabla de asociación para la relación many-to-many entre sitios y tags
 sitio_tag_association = Table(
-    'sitio_tags',
+    'sitio_tag',
     Base.metadata,
     Column('sitio_id', ForeignKey('sitiosHistoricos.id'), primary_key=True),
     Column('tag_id', ForeignKey('tags.id'), primary_key=True)
@@ -23,9 +27,10 @@ class Tag(Base):
     fecha_creacion: Mapped[datetime] = mapped_column(DateTime, default=datetime.now, nullable=False)
     
     # Relación many-to-many con sitios históricos
-    sitios: Mapped[List["SitiosHistoricos"]] = relationship(
+    from typing import Any
+    sitios: Mapped[Any] = relationship(
         "SitiosHistoricos", 
-        secondary="sitio_tags", 
+        secondary=sitio_tag_association, 
         back_populates="tags"
     )
     

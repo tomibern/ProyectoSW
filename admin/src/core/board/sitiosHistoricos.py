@@ -1,3 +1,4 @@
+
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from sqlalchemy import DateTime, Enum, Table, Column, ForeignKey
 from datetime import datetime
@@ -5,6 +6,9 @@ from geoalchemy2.types import Geography
 from geoalchemy2.shape import to_shape
 from ..database import Base, db
 from typing import List
+
+# Import only the association table for use in secondary, not the model class
+from .tag import sitio_tag_association
 
 import enum
 
@@ -31,9 +35,11 @@ class SitiosHistoricos(Base):
     isVisible: Mapped[bool]= mapped_column(nullable=False)
     
     # Relación many-to-many con tags
-    tags: Mapped[List["Tag"]] = relationship(
+    from .tag import sitio_tag_association
+    from typing import Any
+    tags: Mapped[Any] = relationship(
         "Tag", 
-        secondary="sitio_tags", 
+        secondary=sitio_tag_association, 
         back_populates="sitios"
     )
 
