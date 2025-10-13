@@ -23,7 +23,9 @@
         <div class="dropdown">  
             <button class="dropbtn">Cuenta ▾</button>
             <div class="dropdown-content">
+                {% if not maintenance %}
                 <a href="{{ url_for('user.perfil') }}">Ver perfil</a>
+                {% endif %}
                 <a href="{{ url_for('auth.logout') }}">Cerrar sesión</a>
             </div>
         </div>
