@@ -131,6 +131,10 @@ def editar_sitio(id):
     punto = to_shape(sitio.ubicacionGeo)
     lat = punto.y
     lon = punto.x
+
+    if sitio.tags is None:
+        sitio.tags = []
+        
     return render_template('sitiosHistoricos/edit.html', sitio=sitio, all_tags=all_tags, lat=lat, lon=lon)
 
 @bp.route('/actualizar/<int:id>', methods=['POST'])
