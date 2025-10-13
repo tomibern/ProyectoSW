@@ -3,8 +3,9 @@
 {% block title %}Registro de Sitio Histórico{% endblock %}
 
 {% block head %}
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.7.1/dist/leaflet.css" />
-<script src="https://cdn.jsdelivr.net/npm/leaflet@1.7.1/dist/leaflet.js"></script>
+
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css" />
+<script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
 
 <style>
   #map {
@@ -12,39 +13,7 @@
     width: 100%;
     border: 1px solid #ddd;
   }
-  </style>
-  <script>
-  document.addEventListener("DOMContentLoaded", function () {
-  
-    const map = L.map('map').setView([-34.921, -57.954], 13); // La Plata
-  
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      maxZoom: 18,
-      attribution: '© OpenStreetMap'
-    }).addTo(map);
-  
-    let marker;
-  
-    map.on('click', function(e) {
-      const lat = e.latlng.lat.toFixed(6);
-      const lng = e.latlng.lng.toFixed(6);
-      document.getElementById("ubicacionGeo").value = `POINT(${lng} ${lat})`;
-  
-      if (marker) {
-        marker.setLatLng(e.latlng);
-      } else {
-        marker = L.marker(e.latlng).addTo(map);
-      }
-    });
-  
-    document.querySelector("form").addEventListener("submit", function (e) {
-      if (!document.getElementById("ubicacionGeo").value) {
-        e.preventDefault();
-        alert("Por favor, seleccioná una ubicación en el mapa.");
-      }
-    });
-  });
-  </script>
+</style>
 {% endblock %}
 
 {% block content %}
@@ -143,5 +112,37 @@
   {% endwith %}
 </div>
 
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+  const map = L.map('map').setView([-34.921, -57.954], 13); // La Plata
+
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    maxZoom: 18,
+    attribution: '© OpenStreetMap'
+  }).addTo(map);
+
+  let marker;
+
+  map.on('click', function(e) {
+    const lat = e.latlng.lat.toFixed(6);
+    const lng = e.latlng.lng.toFixed(6);
+    document.getElementById("ubicacionGeo").value = `POINT(${lng} ${lat})`;
+
+    if (marker) {
+      marker.setLatLng(e.latlng);
+    } else {
+      marker = L.marker(e.latlng).addTo(map);
+    }
+  });
+
+  document.querySelector("form").addEventListener("submit", function (e) {
+    if (!document.getElementById("ubicacionGeo").value) {
+      e.preventDefault();
+      alert("Por favor, seleccioná una ubicación en el mapa.");
+    }
+  });
+});
+</script>
 
 {% endblock %}
