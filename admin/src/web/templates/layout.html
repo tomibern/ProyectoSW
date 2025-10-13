@@ -13,7 +13,9 @@
 <body>
     <header class="topbar">
         <div class="logo">
-            <span class="logo-icon">loguito</span>
+            <a href="{{ url_for('home') }}" class="logo-link" style="text-decoration: none;">
+                <span class="logo-icon">loguito</span>
+            </a>
         </div>
 
         <!-- Menú de cuenta -->
@@ -34,65 +36,51 @@
         <nav class="sidebar">
             <!-- Sidebar solo visible si está autenticado y no hay mantenimiento -->
             {% if is_authenticated(session) and not maintenance %}
-           {% if is_authenticated(session) and not maintenance %}
-            {% set user_id = session.get('user_id') %}
-            {% set can_sites = has_permission('site_read') %}
-            {% set can_tags = has_permission('tag_read') %}
-            {% set can_users = has_permission('user_index') %}
-            {% set can_admin = session.get('system_admin') %}
-            {% if can_sites or can_tags or can_users or can_admin %}
-            <ul>
-                <!-- Link de inicio (no se muestra si ya estás en home) -->
-                {% if request.endpoint != 'home' %}
-                    <li><a href="{{ url_for('home') }}">Inicio</a></li>
-                {% endif %}
+                {% set user_id = session.get('user_id') %}
+                {% set can_sites = has_permission('site_read') %}
+                {% set can_tags = has_permission('tag_read') %}
+                {% set can_users = has_permission('user_index') %}
+                {% set can_admin = session.get('system_admin') %}
+                {% if can_sites or can_tags or can_users or can_admin %}
+                    <ul>
+                        <!-- Link de inicio (no se muestra si ya estás en home) -->
+                        {% if request.endpoint != 'home' %}
+                            <li><a href="{{ url_for('home') }}">Inicio</a></li>
+                        {% endif %}
 
-                <!-- Destacar sección activa según el endpoint actual -->
-                <li>
-                    <a href="{{ url_for('sitios-historicos.listar_sitios') }}" 
-                       {% if request.endpoint and 'sitios' in request.endpoint %}class="active"{% endif %}>
-                       Gestión de sitios históricos
-                    </a>
-                </li>
-                <li>
-                    <a href="{{ url_for('tag.list_tags') }}" 
-                       {% if request.endpoint and 'tag' in request.endpoint %}class="active"{% endif %}>
-                       Gestión de tags
-                    </a>
-                </li>
-                <li>
-                    <a href="{{ url_for('user.user') }}" 
-                       {% if request.endpoint and request.endpoint.startswith('user.') %}class="active"{% endif %}>
-                       Gestión de usuarios
-                    </a>
-                </li>
+                        <!-- Destacar sección activa según el endpoint actual -->
+                        {% if can_sites %}
+                        <li>
+                            <a href="{{ url_for('sitios-historicos.listar_sitios') }}" 
+                               {% if request.endpoint and 'sitios' in request.endpoint %}class="active"{% endif %}>
+                               Gestión de sitios históricos
+                            </a>
+                        </li>
+                        {% endif %}
+                        {% if can_tags %}
+                        <li>
+                            <a href="{{ url_for('tag.list_tags') }}" 
+                               {% if request.endpoint and 'tag' in request.endpoint %}class="active"{% endif %}>
+                               Gestión de tags
+                            </a>
+                        </li>
+                        {% endif %}
+                        {% if can_users %}
+                        <li>
+                            <a href="{{ url_for('user.user') }}" 
+                               {% if request.endpoint and request.endpoint.startswith('user.') %}class="active"{% endif %}>
+                               Gestión de usuarios
+                            </a>
+                        </li>
+                        {% endif %}
 
-                <!-- Panel visible solo para administradores del sistema -->
-                {% if session.get('system_admin') %}
-                {% if can_sites %}
-                <li><a href="{{ url_for('sitios-historicos.listar_sitios') }}" 
-                        {% if request.endpoint and 'sitios' in request.endpoint %}
-                        class="active"{% endif %}>
-                        Gestión de sitios históricos
-                </a></li>
+                        <!-- Panel visible solo para administradores del sistema -->
+                        {% if can_admin %}
+                            <li><a href="{{ url_for('admin.dashboard') }}">Panel Admin</a></li>
+                        {% endif %}
+                    </ul>
                 {% endif %}
-                {% if can_tags %}
-                <li><a href="{{ url_for('tag.list_tags') }}" 
-                        {% if request.endpoint and 'tag' in request.endpoint %}
-                        class="active"{% endif %}>
-                        Gestión de tags
-                </a></li>
-                {% endif %}
-                {% if can_users %}
-                <li><a href="{{ url_for('user.user') }}" {% if request.endpoint and request.endpoint.startswith('user.') %}class="active"{% endif %}>Gestión de usuarios</a></li>
-                {% endif %}
-                {% if can_admin %}
-                    <li><a href="{{ url_for('admin.dashboard') }}">Panel Admin</a></li>
-                {% endif %}
-            </ul>
             {% endif %}
-            {% endif %}
-           {% endif %}
         </nav>
 
         <!-- Contenido principal -->
