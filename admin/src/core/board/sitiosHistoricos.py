@@ -34,8 +34,6 @@ class SitiosHistoricos(Base):
     fechaDeRegistro: Mapped[datetime]= mapped_column(DateTime, default=datetime.now, nullable=False)
     isVisible: Mapped[bool]= mapped_column(nullable=False)
     
-    # Relación many-to-many con tags
-    from .tag import sitio_tag_association
     from typing import Any
     tags: Mapped[Any] = relationship(
         "Tag", 
