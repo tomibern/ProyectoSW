@@ -14,7 +14,7 @@ from src.web.controllers.adminController import bp as admin_bp
 from src.core.session import init_session
 from .handlers.maintenance import maintenance_required
 
-def create_app(env='development', static_folder="../../static"):
+def create_app(env='development', static_folder="code/admin/static"):
     app = Flask(__name__, static_folder=static_folder)
     app.config.from_object(config[env])
 
