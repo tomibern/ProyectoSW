@@ -15,6 +15,7 @@
         </tr>
     </thead>
     <tbody>
+        <!-- Mostrar cada modificación registrada -->
         {% for mod in historial %}
         <tr>
             <td>{{ mod.user.email }}</td>
@@ -28,18 +29,21 @@
 <!-- Paginación -->
 <nav aria-label="Historial Pagination">
     <ul class="pagination">
+        <!-- Botón "Anterior" -->
         {% if page > 1 %}
         <li class="page-item">
             <a class="page-link" href="{{ url_for('sitios-historicos.historial_sitio', site_id=sitio.id, page=page-1) }}">Anterior</a>
         </li>
         {% endif %}
 
+        <!-- Números de página -->
         {% for p in range(1, total_paginas + 1) %}
         <li class="page-item {% if p == page %}active{% endif %}">
             <a class="page-link" href="{{ url_for('sitios-historicos.historial_sitio', site_id=sitio.id, page=p) }}">{{ p }}</a>
         </li>
         {% endfor %}
 
+        <!-- Botón "Siguiente" -->
         {% if page < total_paginas %}
         <li class="page-item">
             <a class="page-link" href="{{ url_for('sitios-historicos.historial_sitio', site_id=sitio.id, page=page+1) }}">Siguiente</a>
@@ -49,9 +53,10 @@
 </nav>
 
 {% else %}
+<!-- Si no hay historial -->
 <p>No hay modificaciones registradas para este sitio.</p>
 {% endif %}
 
-<!-- Botón volver -->
+<!-- Volver al detalle del sitio -->
 <a href="{{ url_for('sitios-historicos.detalle_sitio', id=sitio.id) }}" class="btn btn-secondary mt-3">Volver al detalle</a>
 {% endblock %}
