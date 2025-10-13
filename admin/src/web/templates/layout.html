@@ -8,7 +8,6 @@
     {% block head %}
         <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
         <link rel="stylesheet" href="{{ url_for('static', filename='tags.css') }}">
-        <link rel="stylesheet" href="{{ url_for('static', filename='login.css') }}">
     {% endblock %}
             {% set can_sites = has_permission('site_read') %}
             {% set can_tags = has_permission('tag_read') %}
