@@ -5,6 +5,7 @@ from src.core.board.user import UserRegistration
 from src.core.board.role import RoleEnum
 from src.core.board.permissions import PermissionEnum
 from src.web.handlers.auth import login_required, check
+from src.web.handlers.maintenance import maintenance_required
 
 bp = Blueprint('user', __name__, url_prefix='/user')
 
@@ -184,6 +185,7 @@ def user_register_post():
 
 @bp.route('/edit/<int:user_id>', methods=['GET'])
 @login_required
+@maintenance_required
 @check(PermissionEnum.USER_UPDATE)
 def user_edit(user_id):
     """
@@ -202,6 +204,7 @@ def user_edit(user_id):
 
 @bp.route('/update/<int:user_id>', methods=['POST'])
 @login_required
+@maintenance_required
 @check(PermissionEnum.USER_UPDATE)
 def user_update(user_id):
     """
@@ -256,6 +259,7 @@ def user_update(user_id):
 
 @bp.route('/delete/<int:user_id>', methods=['POST'])
 @login_required
+@maintenance_required
 @check(PermissionEnum.USER_DESTROY)
 def user_delete(user_id):
     """
@@ -275,6 +279,7 @@ def user_delete(user_id):
 
 @bp.route('/is_admin/<int:user_id>')
 @login_required
+@maintenance_required
 @check(PermissionEnum.USER_SHOW)
 def user_is_admin(user_id):
         """
@@ -292,6 +297,7 @@ def user_is_admin(user_id):
 # Perfil del usuario autenticado
 @bp.route('/perfil')
 @login_required
+@maintenance_required
 def perfil():
     from src.web.handlers.auth import has_permission
     user_id = session.get('user_id')
@@ -305,6 +311,7 @@ def perfil():
 # Editar perfil propio
 @bp.route('/perfil/editar', methods=['GET', 'POST'])
 @login_required
+@maintenance_required
 def perfil_editar():
     from src.web.handlers.auth import has_permission
     user_id = session.get('user_id')
