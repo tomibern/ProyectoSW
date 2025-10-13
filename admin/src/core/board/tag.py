@@ -6,10 +6,6 @@ from typing import Self, Optional, List
 from datetime import datetime
 import re
 
-# Import only the association table for use in secondary, not the model class
-from .sitiosHistoricos import sitio_tag_association
-
-
 # Import the association table from a dedicated module to avoid circular imports
 from .association_tables import sitio_tag_association
 
