@@ -3,52 +3,26 @@
 {% block title %}Registro de Sitio Histórico{% endblock %}
 
 {% block head %}
+<!-- Leaflet CSS -->
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.7.1/dist/leaflet.css" />
-<script src="https://unpkg.com/leaflet@1.7.1/dist/leaflet.js"></script>
-
 <style>
-  .form-container {
-    max-width: 800px;
-    margin: 0 auto;
-    padding: 20px;
-  }
-
-  .form-group {
-    margin-bottom: 15px;
-  }
-
   #map {
     height: 300px;
     width: 100%;
     border: 1px solid #ddd;
-    border-radius: 6px;
   }
-
+  .form-container {
+    max-width: 800px;
+    margin: 20px auto;
+    padding: 20px;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+  }
+  .form-group {
+    margin-bottom: 15px;
+  }
   .form-actions {
     margin-top: 20px;
-  }
-
-  .btn {
-    padding: 8px 16px;
-    margin-right: 10px;
-    border-radius: 4px;
-    border: none;
-    cursor: pointer;
-  }
-
-  .btn-primary {
-    background-color: #007bff;
-    color: white;
-  }
-
-  .btn-secondary {
-    background-color: #6c757d;
-    color: white;
-  }
-
-  .error-message {
-    color: red;
-    margin-top: 10px;
   }
 </style>
 {% endblock %}
@@ -58,46 +32,44 @@
   <h1>Registro de Sitio Histórico</h1>
 
   <form method="POST" action="{{ url_for('sitios-historicos.registrar_sitio') }}">
-    <!-- Campos de texto y select -->
     <div class="form-group">
       <label for="name">Nombre del sitio:</label>
-      <input type="text" id="name" name="name" required minlength="3" class="form-control">
+      <input type="text" id="name" name="name" required minlength="3">
     </div>
 
     <div class="form-group">
       <label for="descripcionBreve">Descripción breve:</label>
-      <input type="text" id="descripcionBreve" name="descripcionBreve" required class="form-control">
+      <input type="text" id="descripcionBreve" name="descripcionBreve" required>
     </div>
 
     <div class="form-group">
       <label for="descripcionCompleta">Descripción completa:</label>
-      <textarea id="descripcionCompleta" name="descripcionCompleta" required class="form-control"></textarea>
+      <textarea id="descripcionCompleta" name="descripcionCompleta" required></textarea>
     </div>
 
     <div class="form-group">
       <label for="ciudad">Ciudad:</label>
-      <input type="text" id="ciudad" name="ciudad" required class="form-control">
+      <input type="text" id="ciudad" name="ciudad" required>
     </div>
 
     <div class="form-group">
       <label for="provincia">Provincia:</label>
-      <input type="text" id="provincia" name="provincia" required class="form-control">
+      <input type="text" id="provincia" name="provincia" required>
     </div>
 
-    <!-- Mapa -->
     <div class="form-group">
       <label for="ubicacionGeo">Coordenadas (lat, lng):</label>
-      <input type="text" id="ubicacionGeo" name="ubicacionGeo" readonly required class="form-control">
+      <input type="text" id="ubicacionGeo" name="ubicacionGeo" readonly required>
     </div>
+
     <div class="form-group">
-      <label>Ubicación geográfica:</label>
+      <label for="map">Ubicación geográfica:</label>
       <div id="map"></div>
     </div>
 
-    <!-- Otros selects -->
     <div class="form-group">
       <label for="estadoConservacion">Estado de conservación:</label>
-      <select id="estadoConservacion" name="estadoConservacion" required class="form-control">
+      <select id="estadoConservacion" name="estadoConservacion" required>
         <option value="">Seleccionar</option>
         <option value="BUENO">Bueno</option>
         <option value="REGULAR">Regular</option>
@@ -107,17 +79,17 @@
 
     <div class="form-group">
       <label for="añoInaguracion">Año de inauguración:</label>
-      <input type="number" id="añoInaguracion" name="añoInaguracion" required min="1000" max="9999" class="form-control">
+      <input type="number" id="añoInaguracion" name="añoInaguracion" required min="1000" max="9999">
     </div>
 
     <div class="form-group">
       <label for="categoria">Categoría:</label>
-      <input type="text" id="categoria" name="categoria" required class="form-control">
+      <input type="text" id="categoria" name="categoria" required>
     </div>
 
     <div class="form-group">
       <label for="isVisible">¿Es visible al público?</label>
-      <select id="isVisible" name="isVisible" required class="form-control">
+      <select id="isVisible" name="isVisible" required>
         <option value="true">Sí</option>
         <option value="false">No</option>
       </select>
@@ -125,7 +97,7 @@
 
     <div class="form-group">
       <label for="tags">Seleccionar tags:</label>
-      <select id="tags" name="tags" multiple style="height: 120px;" class="form-control">
+      <select id="tags" name="tags" multiple style="height: 120px;">
         {% for tag in all_tags %}
           <option value="{{ tag.id }}">{{ tag.nombre }}</option>
         {% endfor %}
@@ -133,7 +105,6 @@
       <small>Mantén Ctrl presionado para seleccionar múltiples tags</small>
     </div>
 
-    <!-- Botones -->
     <div class="form-actions">
       <button type="submit" class="btn btn-primary">Registrar Sitio</button>
       <a href="{{ url_for('sitios-historicos.listar_sitios') }}" class="btn btn-secondary">Ver Lista de Sitios</a>
@@ -153,8 +124,10 @@
   {% endwith %}
 </div>
 
-<!-- Script del mapa -->
+<!-- Leaflet JS al final del body -->
+<script src="https://unpkg.com/leaflet@1.7.1/dist/leaflet.js"></script>
 <script>
+document.addEventListener("DOMContentLoaded", function() {
   var map = L.map('map').setView([-34.921, -57.954], 13);
 
   L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
@@ -175,5 +148,7 @@
           marker = L.marker(e.latlng).addTo(map);
       }
   });
+});
 </script>
+
 {% endblock %}
