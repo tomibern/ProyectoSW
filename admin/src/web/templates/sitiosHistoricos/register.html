@@ -12,6 +12,9 @@
     border: 1px solid #ddd;
   }
 </style>
+
+  <!-- Leaflet CSS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
 {% endblock %}
 
 {% block content %}
@@ -52,6 +55,7 @@
       <label for="map">Ubicación geográfica:</label>
       <div id="map" style="height: 300px;"></div>
     </div>
+
 
     <div class="form-group">
       <label for="estadoConservacion">Estado de conservación:</label>
@@ -110,7 +114,7 @@
   {% endwith %}
 </div>
 
-<script>
+  <script>
   var map = L.map('map').setView([-34.921, -57.954], 13); // La Plata como centro inicial
 
   L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
@@ -139,5 +143,6 @@
     }
   });
 </script>
+
 
 {% endblock %}
