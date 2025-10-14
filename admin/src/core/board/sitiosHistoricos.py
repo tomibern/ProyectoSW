@@ -32,6 +32,7 @@ class SitiosHistoricos(Base):
     categoria : Mapped[str]= mapped_column(nullable=False)
     fechaDeRegistro: Mapped[datetime]= mapped_column(DateTime, default=datetime.now, nullable=False)
     isVisible: Mapped[bool]= mapped_column(nullable=False)
+    borrado: Mapped[bool]= mapped_column(nullable=False, default=False)
     
     tags: Mapped[List["Tag"]] = relationship(
         "Tag",

@@ -13,7 +13,7 @@ from src.web.handlers.auth  import login_required, check
 bp = Blueprint('sitios-historicos', __name__, url_prefix='/sitiosHistoricos')
 
 
-@bp.route('/buscar', methods=['GET'])
+@bp.route('/busqueda', methods=['GET'])
 @login_required
 @check(PermissionEnum.SITE_READ)
 def busqueda_sitios():
@@ -33,9 +33,6 @@ def registrar_sitio():
 @login_required
 @check(PermissionEnum.EXPORT_READ)
 def exportar_csv():
-    # if not usuario_actual.es_admin:
-    #     flash("No tenés permisos para exportar datos.", "danger")
-    #     return redirect(url_for('sitios-historicos.listar_sitios'))
 
     filtros = request.args.to_dict()
     orden = request.args.get("orden", "fechaDeRegistro")
@@ -43,7 +40,7 @@ def exportar_csv():
 
     try:
         buffer = SitiosHistoricosService.exportar_a_csv(filtros, orden, direccion)
-        fecha = datetime.now().strftime("%Y%m%d_%H%M")
+        fecha = datetime.now().strftime("%d-%m-%Y")
         filename = f"sitios_{fecha}.csv"
 
         return send_file(
@@ -85,7 +82,7 @@ def listar_sitios():
             "lon": punto.x,
             "tags": [tag.nombre for tag in sitio.tags] if sitio.tags else []
         })
-    return render_template('sitiosHistoricos/lista-sitios.html', resultados=resultados)
+    return render_template('sitiosHistoricos/lista-sitios.html', resultados=resultados, )
 
 @bp.route('/buscar', methods=['GET'])
 def buscar():
@@ -109,7 +106,8 @@ def buscar():
             "name": sitio.name,
             "descripcionBreve": sitio.descripcionBreve,
             "lat": punto.y,
-            "lon": punto.x
+            "lon": punto.x,
+            "tags": [tag.nombre for tag in sitio.tags] if sitio.tags else []    
         })
 
     return render_template('sitiosHistoricos/lista-sitios.html',
@@ -160,7 +158,7 @@ def actualizar_sitio(id):
     SitiosHistoricosService.actualizar(id, datos)
     SitiosHistoricosService.actualizar_tags(id, tag_ids)
     flash("Sitio actualizado correctamente", "success")
-    return redirect(url_for('sitios-historicos.listar_sitios'))
+    return redirect(url_for('sitios-historicos.detalle_sitio', id=id))
 
 @bp.route('/registrar', methods=['POST'])
 @login_required
@@ -214,3 +212,14 @@ def historial_sitio(site_id):
         page=page,
         total_paginas=total_paginas
     )
+
+@bp.route('/eliminar/<int:id>', methods=['POST'])
+@login_required
+@check(PermissionEnum.SITE_DELETE)
+def eliminar_sitio(id):
+    try:
+        SitiosHistoricosService.eliminar(id)
+        flash("Sitio eliminado correctamente", "success")
+    except Exception as e:
+        flash(f"Error al eliminar el sitio: {str(e)}", "danger")
+    return redirect(url_for('sitios-historicos.listar_sitios'))

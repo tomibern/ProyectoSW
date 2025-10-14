@@ -6,8 +6,13 @@
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
 <script src="https://unpkg.com/leaflet@1.7.1/dist/leaflet.js"></script>
 <style>
+  .map-container {
+    max-width: 600px;
+    margin: 0 auto;
+  }
+
   #map {
-    height: 500px;
+    height: 300px;
     width: 100%;
     border: 1px solid #ddd;
   }
@@ -47,8 +52,9 @@
     <strong>Ubicación geográfica:</strong>
     <input type="text" id="lat" value="{{ lat }}" readonly>
     <input type="text" id="lon" value="{{ lon }}" readonly>
-    <div id="map" style="height: 300px;"></div>
-
+    <div class="map-container">
+      <div id="map" style="height: 300px;"></div>
+    </div>  
   </div>
 
   <div class="detalle-item">
@@ -86,6 +92,11 @@
 
   <div class="detalle-actions">
     <a href="{{ url_for('sitios-historicos.editar_sitio', id=sitio.id) }}" class="btn btn-primary">Editar</a>
+    <form action="{{ url_for('sitios-historicos.eliminar_sitio', id=sitio.id) }}" method="post" style="display:inline;">
+      <button type="submit" class="btn btn-danger btn-sm" onclick="return confirm('¿Estás seguro de que querés eliminar este sitio?');">
+          Eliminar
+      </button>
+    </form>
     <a href="#" class="btn btn-primary">Agregar imágen</a>
     <a href="{{ url_for('sitios-historicos.historial_sitio', site_id=sitio.id) }}" class="btn btn-primary">Historial de Cambios</a>
     <a href="{{ url_for('sitios-historicos.listar_sitios') }}" class="btn btn-secondary">Volver al listado</a>
@@ -98,15 +109,28 @@
     var lat = parseFloat(document.getElementById("lat").value);
     var lng = parseFloat(document.getElementById("lon").value);
 
-    var map = L.map('map').setView([lat, lng], 13);
+    var originalCenter = [lat, lng];
+    var map = L.map('map').setView(originalCenter, 13);
 
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
         maxZoom: 18,
         attribution: '© OpenStreetMap'
     }).addTo(map);
 
-    var marker = L.marker([lat, lng]).addTo(map);
+    var marker = L.marker(originalCenter).addTo(map);
+
+    // Si el usuario mueve el mapa, lo volvemos al centro original
+    map.on('moveend', function () {
+      var currentCenter = map.getCenter();
+      var distance = map.distance(currentCenter, originalCenter);
+
+      // Si se movió más de 50 metros, lo reubicamos
+      if (distance > 50) {
+        map.setView(originalCenter, map.getZoom());
+      }
+    });
   };
 </script>
+
 
 {% endblock %}

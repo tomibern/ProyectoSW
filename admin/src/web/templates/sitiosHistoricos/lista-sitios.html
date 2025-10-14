@@ -5,7 +5,9 @@
 {% block content %}
 <h1 style="text-align: center;">Sitios Históricos</h1>
 <div class="acciones" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
-    <a href="{{ url_for('sitios-historicos.busqueda_sitios') }}" class="btn btn-primary">Busqueda avanzada</a >
+    <a href="{{ url_for('sitios-historicos.busqueda_sitios') }}?{{ request.query_string.decode('utf-8') }}" class="btn btn-primary">
+        Búsqueda avanzada
+    </a>
     <div>
         <a href="{{ url_for('sitios-historicos.registrar_sitio') }}" class="btn">Registrar nuevo sitio</a>
         <a href="{{ url_for('sitios-historicos.exportar_csv', orden=orden, direccion=direccion) }}" class="btn">Exportar CSV</a>    

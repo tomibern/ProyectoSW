@@ -1,4 +1,5 @@
 from ...core.board.sitiosHistoricos import SitiosHistoricos
+from ...core.board.tag import Tag
 from ...core.database import db
 import math
 from datetime import datetime
@@ -10,7 +11,7 @@ from io import BytesIO
 from datetime import datetime
 from src.core.board.siteModifications.siteModifications import SiteModifications, ActionType
 from flask import session
-
+from sqlalchemy import or_
 
 CANTIDAD_POR_PAGINA = 25
 
@@ -82,7 +83,8 @@ class SitiosHistoricosService:
 
     # OBTENGO TODOS LOS SITIOS HISTORICOS
     def obtener_todos() -> list[SitiosHistoricos]:
-        return db.session.query(SitiosHistoricos).options(joinedload(SitiosHistoricos.tags)).all()
+        # return db.session.query(SitiosHistoricos).filter(SitiosHistoricos.isVisible.is_(True)).options(joinedload(SitiosHistoricos.tags)).all()
+        return db.session.query(SitiosHistoricos).filter(SitiosHistoricos.borrado.is_(False)).options(joinedload(SitiosHistoricos.tags)).all()
 
 
     # OBTENER POR ID
@@ -109,7 +111,7 @@ class SitiosHistoricosService:
 
     # ELIMINAR UN SITIO HISTORICO
     def eliminar(id: int) -> bool:
-        sitio = SitiosHistoricos.query.get_or_404(id)
+        sitio = SitiosHistoricosService.obtener_por_id(id)
 
         # Registrar modificación antes de borrar
         modificacion = SiteModifications(
@@ -120,13 +122,13 @@ class SitiosHistoricosService:
         db.session.add(modificacion)
         db.session.commit()
 
-        db.session.delete(sitio)
+        sitio.borrado = True
         db.session.commit()
         return True
 
     # BUSQUEDA CON FILTROS Y PAGINACION
     def buscar_sitios(filtros, orden="fechaDeRegistro", direccion="asc", pagina=1, cant_por_pagina=CANTIDAD_POR_PAGINA):
-        query = db.session.query(SitiosHistoricos)
+        query = db.session.query(SitiosHistoricos).filter(SitiosHistoricos.borrado.is_(False))
 
         # Filtros combinables, si tienen un valor se agregan a la query.
         if filtros.get("ciudad"):
@@ -137,20 +139,24 @@ class SitiosHistoricosService:
             query = query.filter(SitiosHistoricos.estadoConservacion == filtros["estadoConservacion"])
         if filtros.get("isVisible") == "true":
             query = query.filter(SitiosHistoricos.isVisible == True)
-        # if filtros.get("texto"):
-        #     texto = filtros["texto"]
-        #     query = query.filter((
-        #         SitiosHistoricos.name.contains(f"%{texto}%"),
-        #         SitiosHistoricos.descripcionBreve.contains(f"%{texto}%")
-        #     ))
+        if filtros.get("texto"):
+            texto = filtros["texto"]
+            query = query.filter(
+            or_(
+                SitiosHistoricos.name.ilike(f"%{texto}%"),
+                SitiosHistoricos.descripcionBreve.ilike(f"%{texto}%")
+            )
+        )
         if filtros.get("fechaDesde"):
             query = query.filter(SitiosHistoricos.fechaDeRegistro >= filtros["fechaDesde"])
         if filtros.get("fechaHasta"):
             query = query.filter(SitiosHistoricos.fechaDeRegistro <= filtros["fechaHasta"])
-        # if filtros.get("tags"):
-        #     query = query.join(SitiosHistoricos.tags).filter(
-        #         SitiosHistoricos.tags.any(Tag.id.in_(filtros["tags"]))
-        #     )
+        if filtros.get("tags"):
+            tag_id = filtros["tags"]
+            if isinstance(tag_id, list):
+                tag_id = tag_id[0]  # Si viene como lista, tomamos el primero
+            query = query.join(SitiosHistoricos.tags).filter(Tag.id == int(tag_id))
+
 
         # Orden
         columna = getattr(SitiosHistoricos, orden, SitiosHistoricos.fechaDeRegistro)
