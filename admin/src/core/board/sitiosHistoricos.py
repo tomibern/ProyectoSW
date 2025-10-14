@@ -8,7 +8,7 @@ from ..database import Base, db
 from typing import List
 
 # Import the association table from a dedicated module to avoid circular imports
-from .association_tables import sitio_tag_association
+from .tag_sitio import tag_sitio
 
 import enum
 
@@ -34,10 +34,9 @@ class SitiosHistoricos(Base):
     fechaDeRegistro: Mapped[datetime]= mapped_column(DateTime, default=datetime.now, nullable=False)
     isVisible: Mapped[bool]= mapped_column(nullable=False)
     
-    from typing import Any
-    tags: Mapped[Any] = relationship(
-        "Tag", 
-        secondary=sitio_tag_association, 
+    tags: Mapped[List["Tag"]] = relationship(
+        "Tag",
+        secondary=tag_sitio, 
         back_populates="sitios"
     )
 
@@ -57,27 +56,4 @@ class SitiosHistoricos(Base):
             return punto.x  # longitud
         return None
     
-    # def to_dict(self) -> dict:
-    # return {
-    #     "id": self.id,
-    #     "email": self.email,
-    #     "title": self.title,
-    #     "description": self.description,
-    #     "status": self.status,
-    #     "reason": self.reason,
-    #     "inserted_at": self.inserted_at.isoformat() if self.inserted_at else None,
-    #     "updated_at": self.updated_at.isoformat() if self.updated_at else None
-    # }
-    
-    # def to_dict(self) -> dict:
-    # return {
-    #     "id": self.id,
-    #     "email": self.email,
-    #     "title": self.title,
-    #     "description": self.description,
-    #     "status": self.status,
-    #     "reason": self.reason,
-    #     "inserted_at": self.inserted_at.isoformat() if self.inserted_at else None,
-    #     "updated_at": self.updated_at.isoformat() if self.updated_at else None
-    # }
 
