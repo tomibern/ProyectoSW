@@ -19,7 +19,7 @@
         {% for mod in historial %}
         <tr>
             <td>{{ mod.user.email }}</td>
-            <td>{{ mod.action.value }}</td>
+            <td>{{ mod.action}}</td>
             <td>{{ mod.date.strftime("%Y-%m-%d %H:%M:%S") }}</td>
         </tr>
         {% endfor %}
