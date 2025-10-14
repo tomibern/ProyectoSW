@@ -1,13 +1,11 @@
 from sqlalchemy.orm import Mapped, mapped_column, relationship
-from sqlalchemy import String, DateTime, Table, Column, ForeignKey
+from sqlalchemy import String, DateTime
 from sqlalchemy.exc import IntegrityError
 from ..database import Base, db
 from typing import Self, Optional, List
 from datetime import datetime
 import re
-
-# Import the association table from a dedicated module to avoid circular imports
-from .association_tables import sitio_tag_association
+from .sitio_tag import sitio_tag
 
 class Tag(Base):
     __tablename__ = "tags"
@@ -16,12 +14,10 @@ class Tag(Base):
     nombre: Mapped[str] = mapped_column(String(50), unique=True, nullable=False)
     slug: Mapped[str] = mapped_column(String(60), unique=True, nullable=False)
     fecha_creacion: Mapped[datetime] = mapped_column(DateTime, default=datetime.now, nullable=False)
-    
-    # Relación many-to-many con sitios históricos
-    from typing import Any
-    sitios: Mapped[Any] = relationship(
+
+    sitios: Mapped[List['SitiosHistoricos']] = relationship(
         "SitiosHistoricos", 
-        secondary=sitio_tag_association, 
+        secondary=sitio_tag, 
         back_populates="tags"
     )
     

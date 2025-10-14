@@ -166,30 +166,25 @@ def actualizar_sitio(id):
 @login_required
 @check(PermissionEnum.SITE_CREATE)
 def guardar_sitio():
- 
-    datos = {
-        "name": request.form.get("name"),
-        "descripcionBreve": request.form.get("descripcionBreve"),
-        "descripcionCompleta": request.form.get("descripcionCompleta"),
-        "ciudad": request.form.get("ciudad"),
-        "provincia": request.form.get("provincia"),
-        # "lat" : request.form.get("lat"),
-        # "lon" : request.form.get("lon"),
-        "ubicacionGeo": request.form.get("ubicacionGeo"),
-        "estadoConservacion": request.form.get("estadoConservacion"),
-        "añoInaguracion": int(request.form.get("añoInaguracion")),
-        "categoria": request.form.get("categoria"),
-        "isVisible": request.form.get("isVisible") == "true"
-    }
-
     try:
         # Obtener tags seleccionados
         tag_ids = request.form.getlist("tags")
         
-        datos = request.form.to_dict()
-        datos["añoInaguracion"] = int(datos.get("añoInaguracion", 0))
-        datos["isVisible"] = datos.get("isVisible") == "true"
+        # Crear diccionario de datos SIN incluir los tags
+        datos = {
+            "name": request.form.get("name"),
+            "descripcionBreve": request.form.get("descripcionBreve"),
+            "descripcionCompleta": request.form.get("descripcionCompleta"),
+            "ciudad": request.form.get("ciudad"),
+            "provincia": request.form.get("provincia"),
+            "ubicacionGeo": request.form.get("ubicacionGeo"),
+            "estadoConservacion": request.form.get("estadoConservacion"),
+            "añoInaguracion": int(request.form.get("añoInaguracion")),
+            "categoria": request.form.get("categoria"),
+            "isVisible": request.form.get("isVisible") == "true"
+        }
 
+        # Crear el sitio
         sitio = SitiosHistoricosService.crear(datos)
         
         # Asociar tags al sitio creado
