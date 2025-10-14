@@ -5,7 +5,7 @@ from ..database import Base, db
 from typing import Self, Optional, List
 from datetime import datetime
 import re
-from .tag_sitio import tag_sitio
+from .sitio_tag import sitio_tag
 
 class Tag(Base):
     __tablename__ = "tags"
@@ -17,7 +17,7 @@ class Tag(Base):
 
     sitios: Mapped[List['SitiosHistoricos']] = relationship(
         "SitiosHistoricos", 
-        secondary=tag_sitio, 
+        secondary=sitio_tag, 
         back_populates="tags"
     )
     

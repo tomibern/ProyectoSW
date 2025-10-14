@@ -7,8 +7,7 @@ from geoalchemy2.shape import to_shape
 from ..database import Base, db
 from typing import List
 
-# Import the association table from a dedicated module to avoid circular imports
-from .tag_sitio import tag_sitio
+from .sitio_tag import sitio_tag
 
 import enum
 
@@ -36,7 +35,7 @@ class SitiosHistoricos(Base):
     
     tags: Mapped[List["Tag"]] = relationship(
         "Tag",
-        secondary=tag_sitio, 
+        secondary=sitio_tag, 
         back_populates="sitios"
     )
 
