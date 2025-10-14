@@ -12,6 +12,7 @@
             <th>Estado</th>
             <th>Última modificación</th>
             <th>Modificado por</th>
+            <th>Mensaje</th>
             <th>Acciones</th>
         </tr>
     </thead>
@@ -39,6 +40,12 @@
                 {% else %}
                     —
                 {% endif %}
+            </td>
+            <td>
+                <form method="POST" action="{{ url_for('admin.update_message', flag_name=flag.name) }}">
+                    <textarea name="mensaje" rows="2" cols="30">{{ flag.message or '' }}</textarea><br>
+                    <button type="submit">Guardar mensaje</button>
+                </form>
             </td>
             <td>
                 <form method="POST" action="{{ url_for('admin.toggle_flag', flag_name=flag.name) }}">
