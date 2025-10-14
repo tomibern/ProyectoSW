@@ -69,7 +69,7 @@ class SitiosHistoricosService:
             modificacion = SiteModifications(
                 site_id=sitio.id,
                 user_id=session.get("user_id"),
-                action=ActionType.CREACION
+                action=ActionType.CREACION.value
             )
             db.session.add(modificacion)
             db.session.commit()
@@ -99,9 +99,9 @@ class SitiosHistoricosService:
 
         # Registrar modificación automática
         modificacion = SiteModifications(
-            site_id=sitio.id,
+            site_id=id,
             user_id=session.get("user_id"),
-            action=ActionType.EDICION
+            action=ActionType.EDICION.value
         )
         db.session.add(modificacion)
         db.session.commit()
@@ -113,9 +113,9 @@ class SitiosHistoricosService:
 
         # Registrar modificación antes de borrar
         modificacion = SiteModifications(
-            site_id=sitio.id,
+            site_id=id,
             user_id=session.get("user_id"),
-            action=ActionType.ELIMINACION
+            action=ActionType.ELIMINACION.value
         )
         db.session.add(modificacion)
         db.session.commit()

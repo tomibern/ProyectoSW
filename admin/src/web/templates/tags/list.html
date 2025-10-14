@@ -64,9 +64,16 @@
                     </div>
                 </div>
                 <div class="tag-stats">
+                     <span class="tag-usage">{{ tag.sitios|length }} sitio(s) asignado(s)</span>
                     <div class="tag-actions">
                         <a href="{{ url_for('tag.edit_tag', tag_id=tag.id) }}" 
                            class="btn btn-edit btn-small">Editar</a>
+                        {% if tag.sitios %}
+                            <span class="btn btn-delete btn-small disabled-btn" 
+                                  title="No se puede eliminar: está asignado a {{ tag.sitios|length }} sitio(s)">
+                                Eliminar
+                            </span>
+                        {% else %}
                             <form method="POST" 
                                   action="{{ url_for('tag.delete_tag', tag_id=tag.id) }}" 
                                   style="display: inline;">
@@ -74,6 +81,7 @@
                                         class="btn btn-delete btn-small"
                                         title="Eliminar tag">Eliminar</button>
                             </form>
+                        {% endif %}
                     </div>
                 </div>
             </div>
