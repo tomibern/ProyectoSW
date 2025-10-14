@@ -5,12 +5,10 @@ from src.core.database import Base
 from src.core.board.user import User
 from src.core.board.sitiosHistoricos import SitiosHistoricos
 import enum
-import pytz
-
-ARG_TIMEZONE = pytz.timezone("America/Argentina/Buenos_Aires")
+from zoneinfo import ZoneInfo
 
 def now_argentina():
-    return datetime.now(ARG_TIMEZONE)
+    return datetime.now(ZoneInfo("America/Argentina/Buenos_Aires"))
 
 # Tipos de acciones que se pueden registrar sobre un sitio histórico
 class ActionType(enum.Enum):
