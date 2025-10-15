@@ -2,10 +2,6 @@
 
 {% block title %}Detalles del Tag: {{ tag.nombre }}{% endblock %}
 
-{% block head %}
-<link rel="stylesheet" href="{{ url_for('static', filename='tags.css') }}">
-{% endblock %}
-
 {% block content %}
 <div class="tags-container">
     <div class="tags-header">
@@ -26,7 +22,6 @@
                 <span class="tag-badge tag-badge-large">{{ tag.nombre }}</span>
             </h2>
             <div class="tag-metadata">
-                <p><strong>ID:</strong> {{ tag.id }}</p>
                 <p><strong>Slug:</strong> <code>{{ tag.slug }}</code></p>
                 <p><strong>Fecha de creación:</strong> {{ tag.fecha_creacion.strftime('%d/%m/%Y %H:%M') }}</p>
             </div>
