@@ -699,21 +699,7 @@ td .tag-placeholder {
   box-shadow: 0 4px 12px var(--tag-shadow);
 }
 
-.stat-number {
-  display: block;
-  font-size: 2.5rem;
-  font-weight: 700;
-  line-height: 1;
-  margin-bottom: var(--tag-spacing-xs);
-}
 
-.stat-label {
-  display: block;
-  font-size: 0.9rem;
-  opacity: 0.9;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-}
 
 /* Sección de sitios asociados */
 .associated-sites {
