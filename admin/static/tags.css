@@ -143,13 +143,13 @@
 .stat-number {
   font-size: 2.5rem;
   font-weight: 700;
-  color: var(--tag-primary);
+  color: white;
   margin: 0 0 var(--tag-spacing-sm) 0;
   line-height: 1;
 }
 
 .stat-label {
-  color: #6c757d;
+  color: #111111;
   margin: 0;
   font-size: 1rem;
   font-weight: 500;
@@ -699,21 +699,7 @@ td .tag-placeholder {
   box-shadow: 0 4px 12px var(--tag-shadow);
 }
 
-.stat-number {
-  display: block;
-  font-size: 2.5rem;
-  font-weight: 700;
-  line-height: 1;
-  margin-bottom: var(--tag-spacing-xs);
-}
 
-.stat-label {
-  display: block;
-  font-size: 0.9rem;
-  opacity: 0.9;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-}
 
 /* Sección de sitios asociados */
 .associated-sites {
