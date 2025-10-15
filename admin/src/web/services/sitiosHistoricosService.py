@@ -113,6 +113,9 @@ class SitiosHistoricosService:
     def eliminar(id: int) -> bool:
         sitio = SitiosHistoricosService.obtener_por_id(id)
 
+        if not sitio:
+            return False
+
         # Registrar modificación antes de borrar
         modificacion = SiteModifications(
             site_id=id,
@@ -120,11 +123,16 @@ class SitiosHistoricosService:
             action=ActionType.ELIMINACION.value
         )
         db.session.add(modificacion)
-        db.session.commit()
 
+        # Limpiar referencias a tags
+        sitio.tags.clear()
+
+        # Marcar como borrado
         sitio.borrado = True
+
         db.session.commit()
         return True
+
 
     # BUSQUEDA CON FILTROS Y PAGINACION
     def buscar_sitios(filtros, orden="fechaDeRegistro", direccion="asc", pagina=1, cant_por_pagina=CANTIDAD_POR_PAGINA):
