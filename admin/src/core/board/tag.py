@@ -1,18 +1,11 @@
 from sqlalchemy.orm import Mapped, mapped_column, relationship
-from sqlalchemy import String, DateTime, Table, Column, ForeignKey
+from sqlalchemy import String, DateTime
 from sqlalchemy.exc import IntegrityError
 from ..database import Base, db
 from typing import Self, Optional, List
 from datetime import datetime
 import re
-
-# Tabla de asociación para la relación many-to-many entre sitios y tags
-sitio_tag_association = Table(
-    'sitio_tags',
-    Base.metadata,
-    Column('sitio_id', ForeignKey('sitiosHistoricos.id'), primary_key=True),
-    Column('tag_id', ForeignKey('tags.id'), primary_key=True)
-)
+from .sitio_tag import sitio_tag
 
 class Tag(Base):
     __tablename__ = "tags"
@@ -21,11 +14,10 @@ class Tag(Base):
     nombre: Mapped[str] = mapped_column(String(50), unique=True, nullable=False)
     slug: Mapped[str] = mapped_column(String(60), unique=True, nullable=False)
     fecha_creacion: Mapped[datetime] = mapped_column(DateTime, default=datetime.now, nullable=False)
-    
-    # Relación many-to-many con sitios históricos
-    sitios: Mapped[List["SitiosHistoricos"]] = relationship(
+
+    sitios: Mapped[List['SitiosHistoricos']] = relationship(
         "SitiosHistoricos", 
-        secondary="sitio_tags", 
+        secondary=sitio_tag, 
         back_populates="tags"
     )
     

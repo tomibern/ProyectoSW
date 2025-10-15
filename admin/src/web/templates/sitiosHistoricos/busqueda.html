@@ -80,9 +80,9 @@
     </div>
 
     <!-- Acciones -->
-    <d iv class="form-actions">
+    <div class="form-actions">
         <button type="submit" class="btn btn-primary">Buscar</button>
-        <button type="button" class="btn btn-secondary" onclick="document.querySelector('form').reset()">Limpiar filtros</button>
+        <a href="{{ url_for('sitios-historicos.busqueda_sitios') }}" class="btn btn-secondary">Limpiar filtros</a>
     </div>
   </form>
 

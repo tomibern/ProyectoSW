@@ -61,6 +61,7 @@ def create_app(env='development', static_folder="../../static"):
         #Para cierre de sesion
         return render_template('')
     
+    @maintenance_required
     @app.route('/perfil')
     def perfil():
         return render_template('user/profile.html')

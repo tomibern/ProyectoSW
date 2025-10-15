@@ -56,7 +56,11 @@
             <div class="tag-card">
                 <div class="tag-header">
                     <div class="tag-info">
-                        <h3 class="tag-name">{{ tag.nombre }}</h3>
+                        <h3 class="tag-name">
+                            <a href="{{ url_for('tag.detail_tag', tag_id=tag.id) }}" class="tag-name-link">
+                                {{ tag.nombre }}
+                            </a>
+                        </h3>
                         <p class="tag-slug">{{ tag.slug }}</p>
                         {% if tag.descripcion %}
                             <p class="tag-description">{{ tag.descripcion }}</p>
@@ -64,8 +68,10 @@
                     </div>
                 </div>
                 <div class="tag-stats">
-                    <span class="tag-usage">{{ tag.sitios|length }} sitio(s) asignado(s)</span>
+                     <span class="tag-usage">{{ tag.sitios|length }} sitio(s) asignado(s)</span>
                     <div class="tag-actions">
+                        <a href="{{ url_for('tag.detail_tag', tag_id=tag.id) }}" 
+                           class="btn btn-info btn-small">Ver detalles</a>
                         <a href="{{ url_for('tag.edit_tag', tag_id=tag.id) }}" 
                            class="btn btn-edit btn-small">Editar</a>
                         {% if tag.sitios %}
