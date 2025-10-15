@@ -10,7 +10,7 @@
     </a>
     <div>
         <a href="{{ url_for('sitios-historicos.registrar_sitio') }}" class="btn">Registrar nuevo sitio</a>
-        <a href="{{ url_for('sitios-historicos.exportar_csv', orden=orden, direccion=direccion) }}" class="btn">Exportar CSV</a>    
+        <a href="{{ url_for('sitios-historicos.exportar_csv') }}?{{ request.query_string.decode('utf-8') }}" class="btn">Exportar CSV</a>
     </div>
 </div>
 

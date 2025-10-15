@@ -35,6 +35,8 @@ def registrar_sitio():
 def exportar_csv():
 
     filtros = request.args.to_dict()
+    # print("Filtros recibidos para exportar:", filtros)
+
     orden = request.args.get("orden", "fechaDeRegistro")
     direccion = request.args.get("direccion", "asc")
 
@@ -51,7 +53,8 @@ def exportar_csv():
         )
     except ValueError as e:
         flash(str(e), "warning")
-        return redirect(url_for('sitios-historicos.listar_sitios'))
+        return redirect(request.referrer or url_for('sitios-historicos.listar_sitios'))
+
 
 
 
@@ -87,6 +90,7 @@ def listar_sitios():
 @bp.route('/buscar', methods=['GET'])
 def buscar():
     filtros = request.args.to_dict(flat=False)
+    # print("Filtros recibidos para exportar:", filtros)
     filtros["page"] = [str(int(request.args.get("page", 1)) - 1)]
     query_string = urlencode(filtros, doseq=True)
     filtros = request.args.to_dict()

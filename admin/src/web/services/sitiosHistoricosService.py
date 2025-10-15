@@ -162,7 +162,7 @@ class SitiosHistoricosService:
         if filtros.get("tags"):
             tag_id = filtros["tags"]
             if isinstance(tag_id, list):
-                tag_id = tag_id[0]  # Si viene como lista, tomamos el primero
+                tag_id = tag_id[0] 
             query = query.join(SitiosHistoricos.tags).filter(Tag.id == int(tag_id))
 
 
@@ -182,11 +182,10 @@ class SitiosHistoricosService:
     # EXPORTAR A CSV
     def exportar_a_csv(filtros: dict, orden: str, direccion: str) -> BytesIO:
         sitios, total, _ = SitiosHistoricosService.buscar_sitios(filtros, orden, direccion)
-
-        if not sitios:
+        print(total)
+        if not sitios or total == 0:
             raise ValueError("No hay datos para exportar.")
 
-        # Preparar datos para pandas
         data = []
         for sitio in sitios:
             # tags = ", ".join([tag.nombre for tag in sitio.tags]) if hasattr(sitio, "tags") else ""
@@ -203,6 +202,7 @@ class SitiosHistoricosService:
                 "Estado de conservación": sitio.estadoConservacion,
                 "Fecha de registro": sitio.fechaDeRegistro.strftime("%Y-%m-%d %H:%M:%S"),
                 "Ubicación geográfica": f"({lat} ; {lon})",
+                "Tags": [tag.nombre for tag in sitio.tags] if sitio.tags else []
                 # "Tags": tags
             })
 
