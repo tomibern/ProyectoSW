@@ -1,0 +1,111 @@
+{% extends "layout.html" %}
+
+{% block title %}Detalles del Tag: {{ tag.nombre }}{% endblock %}
+
+{% block head %}
+<link rel="stylesheet" href="{{ url_for('static', filename='tags.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="tags-container">
+    <div class="tags-header">
+        <h1>Detalles del Tag</h1>
+        <div class="tags-actions">
+            <a href="{{ url_for('tag.list_tags') }}" class="btn btn-secondary">
+                <i class="fas fa-arrow-left"></i> Volver a la lista
+            </a>
+            <a href="{{ url_for('tag.edit_tag', tag_id=tag.id) }}" class="btn btn-primary">
+                <i class="fas fa-edit"></i> Editar
+            </a>
+        </div>
+    </div>
+
+    <div class="tag-detail-card">
+        <div class="tag-info">
+            <h2>
+                <span class="tag-badge tag-badge-large">{{ tag.nombre }}</span>
+            </h2>
+            <div class="tag-metadata">
+                <p><strong>ID:</strong> {{ tag.id }}</p>
+                <p><strong>Slug:</strong> <code>{{ tag.slug }}</code></p>
+                <p><strong>Fecha de creación:</strong> {{ tag.fecha_creacion.strftime('%d/%m/%Y %H:%M') }}</p>
+            </div>
+        </div>
+
+        <div class="tag-stats">
+            <h3>Estadísticas</h3>
+            <div class="stats-grid">
+                <div class="stat-item">
+                    <span class="stat-number">{{ tag.sitios|length }}</span>
+                    <span class="stat-label">Sitios asociados</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="associated-sites">
+        <h3>Sitios Históricos Asociados</h3>
+        
+        {% if tag.sitios %}
+            <div class="sites-grid">
+                {% for sitio in tag.sitios %}
+                    <div class="site-card">
+                        <div class="site-header">
+                            <h4>
+                                <a href="{{ url_for('sitios-historicos.detalle_sitio', id=sitio.id) }}" class="site-link">
+                                    {{ sitio.name }}
+                                </a>
+                            </h4>
+                            <span class="site-status {% if sitio.isVisible %}visible{% else %}hidden{% endif %}">
+                                {% if sitio.isVisible %}
+                                    <i class="fas fa-eye"></i> Visible
+                                {% else %}
+                                    <i class="fas fa-eye-slash"></i> Oculto
+                                {% endif %}
+                            </span>
+                        </div>
+                        
+                        <div class="site-info">
+                            <p class="site-description">{{ sitio.descripcionBreve }}</p>
+                            <div class="site-metadata">
+                                <span class="site-location">
+                                    <i class="fas fa-map-marker-alt"></i>
+                                    {{ sitio.ciudad }}, {{ sitio.provincia }}
+                                </span>
+                                <span class="site-category">
+                                    <i class="fas fa-tags"></i>
+                                    {{ sitio.categoria }}
+                                </span>
+                                <span class="site-year">
+                                    <i class="fas fa-calendar"></i>
+                                    {{ sitio.añoInaguracion }}
+                                </span>
+                            </div>
+                        </div>
+                        
+                        <div class="site-actions">
+                            <a href="{{ url_for('sitios-historicos.detalle_sitio', id=sitio.id) }}" class="btn btn-sm btn-primary">
+                                <i class="fas fa-eye"></i> Ver detalles
+                            </a>
+                            <a href="{{ url_for('sitios-historicos.editar_sitio', id=sitio.id) }}" class="btn btn-sm btn-secondary">
+                                <i class="fas fa-edit"></i> Editar
+                            </a>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="no-sites-message">
+                <div class="no-sites-icon">
+                    <i class="fas fa-map-marker-alt"></i>
+                </div>
+                <h4>No hay sitios asociados</h4>
+                <p>Este tag no está asociado a ningún sitio histórico todavía.</p>
+                <a href="{{ url_for('sitios-historicos.registrar_sitio') }}" class="btn btn-primary">
+                    <i class="fas fa-plus"></i> Registrar nuevo sitio
+                </a>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

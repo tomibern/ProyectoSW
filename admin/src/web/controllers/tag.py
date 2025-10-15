@@ -10,6 +10,7 @@ bp = Blueprint('tag', __name__, url_prefix='/tags')
 TAG_LIST_TEMPLATE = 'tags/list.html'
 TAG_CREATE_TEMPLATE = 'tags/create.html'
 TAG_EDIT_TEMPLATE = 'tags/edit.html'
+TAG_DETAIL_TEMPLATE = 'tags/detail.html'
 TAG_LIST_ROUTE = 'tag.list_tags'
 TAG_NOT_FOUND_MSG = 'Tag no encontrado'
 
@@ -172,3 +173,28 @@ def delete_tag(tag_id):
         flash(f'Error al eliminar tag: {str(e)}', 'error')
     
     return redirect(url_for(TAG_LIST_ROUTE))
+
+@bp.route('/<int:tag_id>', methods=['GET'])
+@login_required
+@check(PermissionEnum.TAG_READ)
+def detail_tag(tag_id):
+    """
+    Muestra los detalles de un tag y los sitios asociados.
+    """
+    try:
+        from sqlalchemy.orm import joinedload
+        from src.core.database import db
+        from src.core.board.tag import Tag
+        
+        # Obtener el tag con sus sitios cargados
+        tag = db.session.query(Tag).options(joinedload(Tag.sitios)).filter(Tag.id == tag_id).first()
+        
+        if not tag:
+            flash(TAG_NOT_FOUND_MSG, 'error')
+            return redirect(url_for(TAG_LIST_ROUTE))
+        
+        return render_template(TAG_DETAIL_TEMPLATE, tag=tag)
+        
+    except Exception as e:
+        flash(f'Error al cargar detalles del tag: {str(e)}', 'error')
+        return redirect(url_for(TAG_LIST_ROUTE))
