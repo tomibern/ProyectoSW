@@ -29,6 +29,11 @@ class PermissionEnum(str, Enum):
     TAG_UPDATE = "tag_update"
     TAG_DELETE = "tag_delete"
 
+    # --- Reseñas ---
+    REVIEW_READ = "review_read"
+    REVIEW_UPDATE = "review_update"   # aprobar/rechazar
+    REVIEW_DELETE = "review_delete"
+
     # --- Exportaciones ---
     EXPORT_READ = "export_read"     # permiso para generar/leer exportaciones
 

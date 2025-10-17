@@ -1,0 +1,211 @@
+{% extends "layout.html" %}
+
+{% block title %}Detalle de Reseña #{{ resena.id }}{% endblock %}
+
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='resenas.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="resenas-container">
+    <!-- Encabezado -->
+    <div class="resenas-header">
+        <div class="header-info">
+            <h1>Detalle de Reseña #{{ resena.id }}</h1>
+            <a href="{{ url_for('resenas.listar_resenas') }}" class="btn btn-secondary">
+                ← Volver al listado
+            </a>
+        </div>
+    </div>
+
+    <!-- Detalle de la reseña -->
+    <div class="resena-detail-card">
+        <!-- Estado y acciones principales -->
+        <div class="detail-header">
+            <div class="estado-section">
+                {% if resena.estado == EstadoResena.PENDIENTE.value %}
+                <span class="estado-chip estado-pendiente">Pendiente</span>
+                {% elif resena.estado == EstadoResena.APROBADA.value %}
+                <span class="estado-chip estado-aprobada">Aprobada</span>
+                {% elif resena.estado == EstadoResena.RECHAZADA.value %}
+                <span class="estado-chip estado-rechazada">Rechazada</span>
+                {% endif %}
+            </div>
+            
+            <div class="acciones-principales">
+                {% if resena.estado == EstadoResena.PENDIENTE.value %}
+                <form method="POST" 
+                      action="{{ url_for('resenas.aprobar_resena', resena_id=resena.id, from='detail') }}" 
+                      style="display: inline;">
+                    <button type="submit" class="btn btn-success">
+                        <span class="icon">✓</span> Aprobar
+                    </button>
+                </form>
+                
+                <a href="#modal-rechazo" class="btn btn-warning">
+                    <span class="icon">✗</span> Rechazar
+                </a>
+                {% endif %}
+                
+                <a href="#modal-eliminar" class="btn btn-danger">
+                    <span class="icon">🗑</span> Eliminar
+                </a>
+            </div>
+        </div>
+
+        <!-- Información del sitio -->
+        <div class="detail-section">
+            <h3>Sitio histórico</h3>
+            <div class="info-grid">
+                <div class="info-item">
+                    <span class="info-label">Nombre:</span>
+                    <span class="info-value">
+                        <strong>{{ resena.sitio.name }}</strong>
+                    </span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Ubicación:</span>
+                    <span class="info-value">{{ resena.sitio.ciudad }}, {{ resena.sitio.provincia }}</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Categoría:</span>
+                    <span class="info-value">{{ resena.sitio.categoria }}</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Información del usuario -->
+        <div class="detail-section">
+            <h3>Usuario</h3>
+            <div class="info-grid">
+                <div class="info-item">
+                    <span class="info-label">Alias:</span>
+                    <span class="info-value"><strong>{{ resena.usuario_alias }}</strong></span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Email:</span>
+                    <span class="info-value">{{ resena.usuario_email }}</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Calificación -->
+        <div class="detail-section">
+            <h3>Calificación</h3>
+            <div class="calificacion-display">
+                <div class="stars-large">
+                    {% for i in range(resena.calificacion) %}
+                    <span class="star filled">★</span>
+                    {% endfor %}
+                    {% for i in range(5 - resena.calificacion) %}
+                    <span class="star">★</span>
+                    {% endfor %}
+                </div>
+                <span class="rating-number-large">{{ resena.calificacion }}/5</span>
+            </div>
+        </div>
+
+        <!-- Contenido de la reseña -->
+        <div class="detail-section">
+            <h3>Contenido de la reseña</h3>
+            <div class="contenido-completo">
+                {{ resena.contenido }}
+            </div>
+        </div>
+
+        <!-- Información de moderación -->
+        {% if resena.estado != EstadoResena.PENDIENTE.value %}
+        <div class="detail-section moderacion-info">
+            <h3>Información de moderación</h3>
+            <div class="info-grid">
+                <div class="info-item">
+                    <span class="info-label">Moderado por:</span>
+                    <span class="info-value">
+                        {% if resena.moderador %}
+                        {{ resena.moderador.email }}
+                        {% else %}
+                        Sistema
+                        {% endif %}
+                    </span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Fecha de moderación:</span>
+                    <span class="info-value">
+                        {% if resena.fecha_moderacion %}
+                        {{ resena.fecha_moderacion.strftime('%d/%m/%Y %H:%M') }}
+                        {% else %}
+                        -
+                        {% endif %}
+                    </span>
+                </div>
+            </div>
+            
+            {% if resena.estado == EstadoResena.RECHAZADA.value and resena.motivo_rechazo %}
+            <div class="motivo-rechazo">
+                <strong>Motivo de rechazo:</strong>
+                <p>{{ resena.motivo_rechazo }}</p>
+            </div>
+            {% endif %}
+        </div>
+        {% endif %}
+
+        <!-- Metadatos -->
+        <div class="detail-section metadata">
+            <h3>Información adicional</h3>
+            <div class="info-grid">
+                <div class="info-item">
+                    <span class="info-label">ID de reseña:</span>
+                    <span class="info-value">#{{ resena.id }}</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Fecha de creación:</span>
+                    <span class="info-value">{{ resena.fecha_creacion.strftime('%d/%m/%Y %H:%M') }}</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal para rechazar reseña -->
+<div id="modal-rechazo" class="modal-overlay">
+    <div class="modal-content">
+        <a href="#" class="modal-close">×</a>
+        <h3>Rechazar Reseña #{{ resena.id }}</h3>
+        <form method="POST" action="{{ url_for('resenas.rechazar_resena', resena_id=resena.id, from='detail') }}">
+            <div class="form-group">
+                <label for="motivo">Motivo del rechazo (obligatorio, máx. 200 caracteres):</label>
+                <textarea name="motivo" 
+                          id="motivo" 
+                          rows="4" 
+                          maxlength="200" 
+                          required 
+                          placeholder="Explica el motivo del rechazo..."
+                          class="form-input"></textarea>
+                <small class="char-info">Máximo 200 caracteres</small>
+            </div>
+            <div class="modal-actions">
+                <a href="#" class="btn btn-secondary">Cancelar</a>
+                <button type="submit" class="btn btn-danger">Rechazar reseña</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Modal para confirmar eliminación -->
+<div id="modal-eliminar" class="modal-overlay">
+    <div class="modal-content">
+        <a href="#" class="modal-close">×</a>
+        <h3>Confirmar eliminación</h3>
+        <p>¿Estás seguro de que deseas eliminar la reseña #{{ resena.id }}?</p>
+        <p class="warning-text">Esta acción es permanente y no se puede deshacer.</p>
+        <form method="POST" action="{{ url_for('resenas.eliminar_resena', resena_id=resena.id) }}">
+            <div class="modal-actions">
+                <a href="#" class="btn btn-secondary">Cancelar</a>
+                <button type="submit" class="btn btn-danger">Eliminar reseña</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+{% endblock %}
+{% endblock %}

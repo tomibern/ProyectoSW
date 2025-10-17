@@ -6,13 +6,16 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <!-- Estilos globales -->
         <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
-        <link rel="stylesheet" href="{{ url_for('static', filename='tags.css') }}">
         <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css" />
+        {% block styles %}
+        {% endblock %}
         <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
 
             {% set can_sites = has_permission('site_read') %}
             {% set can_tags = has_permission('tag_read') %}
             {% set can_users = has_permission('user_index') %}
+
+</head>
 <body>
     <header class="topbar">
         <div class="logo">
@@ -45,8 +48,9 @@
                 {% set can_sites = has_permission('site_read') %}
                 {% set can_tags = has_permission('tag_read') %}
                 {% set can_users = has_permission('user_index') %}
+                {% set can_reviews = has_permission('review_read') %}
                 {% set can_admin = session.get('system_admin') %}
-                {% if can_sites or can_tags or can_users or can_admin %}
+                {% if can_sites or can_tags or can_users or can_reviews or can_admin %}
                     <ul>
                         <!-- Link de inicio (no se muestra si ya estás en home) -->
                         {% if request.endpoint != 'home' %}
@@ -62,6 +66,7 @@
                             </a>
                         </li>
                         {% endif %}
+                        
                         {% if can_tags %}
                         <li>
                             <a href="{{ url_for('tag.list_tags') }}" 
@@ -70,6 +75,16 @@
                             </a>
                         </li>
                         {% endif %}
+                        
+                        {% if can_reviews %}
+                        <li>
+                            <a href="{{ url_for('resenas.listar_resenas') }}" 
+                               {% if request.endpoint and 'resenas' in request.endpoint %}class="active"{% endif %}>
+                               Moderación de reseñas
+                            </a>
+                        </li>
+                        {% endif %}
+                        
                         {% if can_users %}
                         <li>
                             <a href="{{ url_for('user.user') }}" 

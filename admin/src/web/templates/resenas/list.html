@@ -1,0 +1,307 @@
+{% extends "layout.html" %}
+
+{% block title %}Moderación de Reseñas{% endblock %}
+
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='resenas.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="resenas-container">
+    <!-- Encabezado -->
+    <div class="resenas-header">
+        <div class="header-info">
+            <h1>Moderación de Reseñas</h1>
+            <p class="subtitle">Revisa, aprueba o rechaza las reseñas de usuarios</p>
+        </div>
+        <div class="header-stats">
+            <span class="stat-badge">{{ total }} reseña(s)</span>
+        </div>
+    </div>
+
+    <!-- Filtros -->
+    <div class="filters-container">
+        <form method="GET" class="filters-form">
+            <div class="filters-grid">
+                <!-- Estado -->
+                <div class="filter-group">
+                    <label for="estado">Estado</label>
+                    <select name="estado" id="estado" class="filter-input">
+                        <option value="">Todos los estados</option>
+                        <option value="{{ EstadoResena.PENDIENTE.value }}" 
+                                {% if filtros.get('estado') == EstadoResena.PENDIENTE.value %}selected{% endif %}>
+                            Pendiente
+                        </option>
+                        <option value="{{ EstadoResena.APROBADA.value }}" 
+                                {% if filtros.get('estado') == EstadoResena.APROBADA.value %}selected{% endif %}>
+                            Aprobada
+                        </option>
+                        <option value="{{ EstadoResena.RECHAZADA.value }}" 
+                                {% if filtros.get('estado') == EstadoResena.RECHAZADA.value %}selected{% endif %}>
+                            Rechazada
+                        </option>
+                    </select>
+                </div>
+
+                <!-- Sitio -->
+                <div class="filter-group">
+                    <label for="sitio_id">Sitio</label>
+                    <select name="sitio_id" id="sitio_id" class="filter-input">
+                        <option value="">Todos los sitios</option>
+                        {% for sitio in sitios %}
+                        <option value="{{ sitio.id }}" 
+                                {% if filtros.get('sitio_id') == sitio.id %}selected{% endif %}>
+                            {{ sitio.name }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <!-- Calificación mínima -->
+                <div class="filter-group">
+                    <label for="calificacion_min">Calificación mín.</label>
+                    <select name="calificacion_min" id="calificacion_min" class="filter-input">
+                        <option value="">Cualquiera</option>
+                        {% for i in range(1, 6) %}
+                        <option value="{{ i }}" 
+                                {% if filtros.get('calificacion_min') == i %}selected{% endif %}>
+                            {{ i }} ★
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <!-- Calificación máxima -->
+                <div class="filter-group">
+                    <label for="calificacion_max">Calificación máx.</label>
+                    <select name="calificacion_max" id="calificacion_max" class="filter-input">
+                        <option value="">Cualquiera</option>
+                        {% for i in range(1, 6) %}
+                        <option value="{{ i }}" 
+                                {% if filtros.get('calificacion_max') == i %}selected{% endif %}>
+                            {{ i }} ★
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <!-- Fecha desde -->
+                <div class="filter-group">
+                    <label for="fecha_desde">Fecha desde</label>
+                    <input type="date" name="fecha_desde" id="fecha_desde" 
+                           value="{{ request.args.get('fecha_desde', '') }}" 
+                           class="filter-input">
+                </div>
+
+                <!-- Fecha hasta -->
+                <div class="filter-group">
+                    <label for="fecha_hasta">Fecha hasta</label>
+                    <input type="date" name="fecha_hasta" id="fecha_hasta" 
+                           value="{{ request.args.get('fecha_hasta', '') }}" 
+                           class="filter-input">
+                </div>
+
+                <!-- Usuario email -->
+                <div class="filter-group filter-group-wide">
+                    <label for="usuario_email">Email de usuario</label>
+                    <input type="text" name="usuario_email" id="usuario_email" 
+                           value="{{ filtros.get('usuario_email', '') }}" 
+                           placeholder="Buscar por email..."
+                           class="filter-input">
+                </div>
+
+                <!-- Ordenamiento -->
+                <div class="filter-group">
+                    <label for="orden">Ordenar por</label>
+                    <select name="orden" id="orden" class="filter-input">
+                        <option value="fecha_creacion" {% if orden == 'fecha_creacion' %}selected{% endif %}>
+                            Fecha
+                        </option>
+                        <option value="calificacion" {% if orden == 'calificacion' %}selected{% endif %}>
+                            Calificación
+                        </option>
+                    </select>
+                </div>
+
+                <!-- Dirección -->
+                <div class="filter-group">
+                    <label for="direccion">Orden</label>
+                    <select name="direccion" id="direccion" class="filter-input">
+                        <option value="desc" {% if direccion == 'desc' %}selected{% endif %}>
+                            Descendente
+                        </option>
+                        <option value="asc" {% if direccion == 'asc' %}selected{% endif %}>
+                            Ascendente
+                        </option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="filters-actions">
+                <button type="submit" class="btn btn-primary">Aplicar filtros</button>
+                <a href="{{ url_for('resenas.listar_resenas') }}" class="btn btn-secondary">Limpiar filtros</a>
+            </div>
+        </form>
+    </div>
+
+    <!-- Tabla de reseñas -->
+    <div class="table-container">
+        {% if resenas %}
+        <table class="resenas-table">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Sitio</th>
+                    <th>Usuario</th>
+                    <th>Calificación</th>
+                    <th>Contenido</th>
+                    <th>Estado</th>
+                    <th>Fecha</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for resena in resenas %}
+                <tr class="resena-row resena-{{ resena.estado.lower() }}">
+                    <td class="resena-id">#{{ resena.id }}</td>
+                    <td class="resena-sitio">
+                        <strong>{{ resena.sitio.name }}</strong>
+                    </td>
+                    <td class="resena-usuario">
+                        <div class="usuario-info">
+                            <span class="usuario-alias">{{ resena.usuario_alias }}</span>
+                            <span class="usuario-email">{{ resena.usuario_email }}</span>
+                        </div>
+                    </td>
+                    <td class="resena-calificacion">
+                        <div class="stars">
+                            {% for i in range(resena.calificacion) %}
+                            <span class="star filled">★</span>
+                            {% endfor %}
+                            {% for i in range(5 - resena.calificacion) %}
+                            <span class="star">★</span>
+                            {% endfor %}
+                        </div>
+                        <span class="rating-number">({{ resena.calificacion }}/5)</span>
+                    </td>
+                    <td class="resena-contenido">
+                        <div class="contenido-preview">
+                            {{ resena.contenido[:100] }}{% if resena.contenido|length > 100 %}...{% endif %}
+                        </div>
+                    </td>
+                    <td class="resena-estado">
+                        {% if resena.estado == EstadoResena.PENDIENTE.value %}
+                        <span class="estado-chip estado-pendiente">Pendiente</span>
+                        {% elif resena.estado == EstadoResena.APROBADA.value %}
+                        <span class="estado-chip estado-aprobada">Aprobada</span>
+                        {% elif resena.estado == EstadoResena.RECHAZADA.value %}
+                        <span class="estado-chip estado-rechazada">Rechazada</span>
+                        {% endif %}
+                    </td>
+                    <td class="resena-fecha">
+                        {{ resena.fecha_creacion.strftime('%d/%m/%Y') }}<br>
+                        <small>{{ resena.fecha_creacion.strftime('%H:%M') }}</small>
+                    </td>
+                    <td class="resena-acciones">
+                        <div class="acciones-group">
+                            <a href="{{ url_for('resenas.detalle_resena', resena_id=resena.id) }}" 
+                               class="btn-action btn-ver" title="Ver detalles">
+                                <span class="icon">👁</span>
+                            </a>
+                            
+                            {% if resena.estado == EstadoResena.PENDIENTE.value %}
+                            <form method="POST" 
+                                  action="{{ url_for('resenas.aprobar_resena', resena_id=resena.id) }}" 
+                                  style="display: inline;">
+                                <button type="submit" class="btn-action btn-aprobar" title="Aprobar">
+                                    <span class="icon">✓</span>
+                                </button>
+                            </form>
+                            
+                            <a href="#modal-rechazo-{{ resena.id }}" 
+                               class="btn-action btn-rechazar" 
+                               title="Rechazar">
+                                <span class="icon">✗</span>
+                            </a>
+                            {% endif %}
+                            
+                            <a href="#modal-eliminar-{{ resena.id }}" 
+                               class="btn-action btn-eliminar" 
+                               title="Eliminar">
+                                <span class="icon">🗑</span>
+                            </a>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <div class="no-results">
+            <p>No se encontraron reseñas con los filtros aplicados.</p>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Paginación -->
+    {% if total_paginas > 1 %}
+    <div class="pagination">
+        {% if pagina > 1 %}
+        <a href="?page={{ pagina - 1 }}{% for key, value in request.args.items() if key != 'page' %}&{{ key }}={{ value }}{% endfor %}" 
+           class="page-link">← Anterior</a>
+        {% endif %}
+        
+        <span class="page-info">Página {{ pagina }} de {{ total_paginas }}</span>
+        
+        {% if pagina < total_paginas %}
+        <a href="?page={{ pagina + 1 }}{% for key, value in request.args.items() if key != 'page' %}&{{ key }}={{ value }}{% endfor %}" 
+           class="page-link">Siguiente →</a>
+        {% endif %}
+    </div>
+    {% endif %}
+</div>
+
+<!-- Modal para rechazar reseña (uno por cada reseña) -->
+{% for resena in resenas %}
+<div id="modal-rechazo-{{ resena.id }}" class="modal-overlay">
+    <div class="modal-content">
+        <a href="#" class="modal-close">×</a>
+        <h3>Rechazar Reseña #{{ resena.id }}</h3>
+        <form method="POST" action="{{ url_for('resenas.rechazar_resena', resena_id=resena.id) }}">
+            <div class="form-group">
+                <label for="motivo-{{ resena.id }}">Motivo del rechazo (obligatorio, máx. 200 caracteres):</label>
+                <textarea name="motivo" 
+                          id="motivo-{{ resena.id }}" 
+                          rows="4" 
+                          maxlength="200" 
+                          required 
+                          placeholder="Explica el motivo del rechazo..."
+                          class="form-input"></textarea>
+                <small class="char-info">Máximo 200 caracteres</small>
+            </div>
+            <div class="modal-actions">
+                <a href="#" class="btn btn-secondary">Cancelar</a>
+                <button type="submit" class="btn btn-danger">Rechazar reseña</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Modal para confirmar eliminación -->
+<div id="modal-eliminar-{{ resena.id }}" class="modal-overlay">
+    <div class="modal-content">
+        <a href="#" class="modal-close">×</a>
+        <h3>Confirmar eliminación</h3>
+        <p>¿Estás seguro de que deseas eliminar la reseña #{{ resena.id }}?</p>
+        <p class="warning-text">Esta acción es permanente y no se puede deshacer.</p>
+        <form method="POST" action="{{ url_for('resenas.eliminar_resena', resena_id=resena.id) }}">
+            <div class="modal-actions">
+                <a href="#" class="btn btn-secondary">Cancelar</a>
+                <button type="submit" class="btn btn-danger">Eliminar reseña</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endfor %}
+
+{% endblock %}
