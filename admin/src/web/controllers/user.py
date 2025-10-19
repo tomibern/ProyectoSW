@@ -222,7 +222,6 @@ def user_update(user_id):
         apellido = request.form.get('apellido')
         password = request.form.get('password')
         active = request.form.get('active') == 'on'
-        avatar = request.form.get('avatar')  
         
         # Validar email único (solo si cambió)
         if email != user.email and User.exists_by_email(email):
@@ -239,9 +238,7 @@ def user_update(user_id):
             'name': nombre,
             'lastname': apellido,
             'active': active,
-            'avatar': avatar
         }
-        
         # Solo actualizar contraseña si se proporcionó una nueva
         if password and password.strip():
             update_data['password'] = password
@@ -329,6 +326,7 @@ def perfil_editar():
         apellido = request.form.get('apellido')
         email = request.form.get('email')
         password = request.form.get('password')
+        avatar = request.form.get('avatar')  
         # Validar email único (solo si cambió)
         if email != user.email and User.exists_by_email(email):
             flash('El email ya está en uso por otro usuario.', 'error')
@@ -340,8 +338,10 @@ def perfil_editar():
         update_data = {
             'name': nombre,
             'lastname': apellido,
-            'email': email
+            'email': email,
+            'avatar': avatar
         }
+
         if password and password.strip():
             update_data['password'] = password
         user.update(**update_data)
