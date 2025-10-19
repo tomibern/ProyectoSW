@@ -34,6 +34,18 @@
             <input type="password" id="password" name="password" placeholder="Dejar en blanco para no cambiar" class="form-input">
             <small class="form-help">Deja en blanco para mantener la contraseña actual.</small>
         </div>
+        <div class="form-group">
+            <label for="avatar">Avatar:</label>
+            <div class="avatar-upload">
+                {% if user.avatar_url %}
+                    <img src="{{ user.avatar_url }}" alt="Avatar actual" id="avatarPreview" class="avatar-preview" style="max-width:120px; max-height:120px; display:block; margin-bottom:8px;">
+                {% else %}
+                    <div class="form-help">No tienes avatar</div>
+                {% endif %}
+                <input type="file" id="avatar" name="avatar" accept="image/*" class="form-input">
+                <small class="form-help">Sube una imagen (jpg, png). Máx. ???MB.</small>
+            </div>
+        </div>
         <div class="form-actions">
             <button type="submit" class="btn btn-primary">Guardar cambios</button>
             <a href="{{ url_for('user.perfil') }}" class="btn btn-secondary">Cancelar</a>

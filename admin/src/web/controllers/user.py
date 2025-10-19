@@ -222,6 +222,7 @@ def user_update(user_id):
         apellido = request.form.get('apellido')
         password = request.form.get('password')
         active = request.form.get('active') == 'on'
+        avatar = request.form.get('avatar')  
         
         # Validar email único (solo si cambió)
         if email != user.email and User.exists_by_email(email):
@@ -237,7 +238,8 @@ def user_update(user_id):
             'email': email,
             'name': nombre,
             'lastname': apellido,
-            'active': active
+            'active': active,
+            'avatar': avatar
         }
         
         # Solo actualizar contraseña si se proporcionó una nueva
