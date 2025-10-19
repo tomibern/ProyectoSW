@@ -15,14 +15,18 @@ from src.web.controllers.adminController import bp as admin_bp
 from src.core.session import init_session
 from .handlers.maintenance import maintenance_required
 
+from .storage import storage    
+
 def create_app(env='development', static_folder="../../static"):
     app = Flask(__name__, static_folder=static_folder)
     app.config.from_object(config[env])
 
     #///// Initialize database /////
     database.init_app(app)
-
+    #///// Initialize session /////
     init_session(app)
+    #///// Initialize storage /////
+    storage.init_app(app)
 
     @app.route('/')
     @maintenance_required
