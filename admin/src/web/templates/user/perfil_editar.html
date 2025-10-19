@@ -16,7 +16,7 @@
         {% endif %}
     {% endwith %}
 
-    <form method="post" action="{{ url_for('user.perfil_editar') }}" class="tag-form perfil-form">
+    <form method="post" action="{{ url_for('user.perfil_editar') }}" enctype="multipart/form-data" class="tag-form perfil-form">
         <div class="form-group">
             <label for="nombre">Nombre:</label>
             <input type="text" id="nombre" name="nombre" value="{{ user.name }}" required class="form-input">

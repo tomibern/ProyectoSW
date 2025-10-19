@@ -1,5 +1,5 @@
 from sqlalchemy.orm import Mapped, mapped_column, relationship
-from sqlalchemy import ForeignKey, DateTime
+from sqlalchemy import ForeignKey, DateTime, String
 from ..database import Base, db
 from .role import Role
 from typing import Self, Optional
@@ -28,6 +28,7 @@ class User(Base):
     # role: Mapped["Role"] = relationship("Role")  # relación unidireccional
     role: Mapped[Role] = relationship(Role)
     block :Mapped[bool] = mapped_column(default=False, nullable=False)
+    avatar: Mapped[str] = mapped_column(String(255), nullable=True)
 
     def __repr__(self):
         role_name = self.role.name if self.role else None

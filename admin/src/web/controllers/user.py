@@ -1,4 +1,4 @@
-
+from os import fstat
 from flask import Blueprint, render_template, request, redirect, url_for, flash, session
 from src.core.board import User
 from src.core.board.user import UserRegistration
@@ -6,6 +6,7 @@ from src.core.board.role import RoleEnum
 from src.core.board.permissions import PermissionEnum
 from src.web.handlers.auth import login_required, check
 from src.web.handlers.maintenance import maintenance_required
+from flask import current_app
 
 bp = Blueprint('user', __name__, url_prefix='/user')
 
@@ -341,6 +342,23 @@ def perfil_editar():
             'email': email,
             'avatar': avatar
         }
+
+        if 'avatar' in request.files and request.files['avatar'].filename != '':
+            file = request.files['avatar']
+            size = fstat(file.fileno()).st_size
+            bucket_name = current_app.config['MINIO_BUCKET']
+            object_name = f'avatars/user_{user.id}-{file.filename}'
+
+            client = current_app.storage
+            client.put_object(
+                bucket_name= bucket_name,
+                object_name= object_name,
+                data= file,
+                length= size,
+                content_type= file.content_type,
+            )
+
+            update_data['avatar'] = object_name
 
         if password and password.strip():
             update_data['password'] = password
