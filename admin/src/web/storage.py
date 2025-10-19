@@ -9,7 +9,7 @@ class Storage:
     
     def init_app(self, app):
         self._client = Minio(
-            endpoint=app.config['MINIO_SERVER'],
+            app.config['MINIO_SERVER'],
             access_key=app.config['MINIO_ACCESS_KEY'],
             secret_key=app.config['MINIO_SECRET_KEY'],
             secure=app.config.get('MINIO_SECURE', False),
