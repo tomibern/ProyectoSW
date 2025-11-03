@@ -13,6 +13,9 @@ from src.web.handlers.auth import has_permission
 from src.web.controllers.adminController import bp as admin_bp
 from src.core.session import init_session
 from .handlers.maintenance import maintenance_required
+from flask_cors import CORS
+
+from src.web.api.sitios import sitios_api as sitios_api_bp
 
 def create_app(env='development', static_folder="../../static"):
     app = Flask(__name__, static_folder=static_folder)
@@ -22,6 +25,8 @@ def create_app(env='development', static_folder="../../static"):
     database.init_app(app)
 
     init_session(app)
+
+    CORS(app)
 
     @app.route('/')
     @maintenance_required
@@ -73,6 +78,9 @@ def create_app(env='development', static_folder="../../static"):
     app.register_blueprint(tag_bp)
 
     app.register_blueprint(admin_bp)
+
+    #API
+    app.register_blueprint(sitios_api_bp, url_prefix='/api')
 
     #///// manejo de errores /////
     app.register_error_handler(404, error.not_found)
