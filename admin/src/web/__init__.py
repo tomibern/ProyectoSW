@@ -10,6 +10,7 @@ from .controllers.sitiosHistoricosController import bp as sitios_bp
 from .controllers.resenas import bp as resenas_bp
 from src.core.session import init_session
 from src.web.handlers.auth import has_permission
+from src.web import helpers
 
 from src.web.controllers.adminController import bp as admin_bp
 from src.core.session import init_session
@@ -18,14 +19,18 @@ from flask_cors import CORS
 
 from src.web.api.sitios import sitios_api as sitios_api_bp
 
+from .storage import storage    
+
 def create_app(env='development', static_folder="../../static"):
     app = Flask(__name__, static_folder=static_folder)
     app.config.from_object(config[env])
 
     #///// Initialize database /////
     database.init_app(app)
-
+    #///// Initialize session /////
     init_session(app)
+    #///// Initialize storage /////
+    storage.init_app(app)
 
     CORS(app)
 
@@ -93,6 +98,7 @@ def create_app(env='development', static_folder="../../static"):
     #Registrar funciones globales#
     app.jinja_env.globals["is_authenticated"]=auth.is_authenticated
     app.jinja_env.globals["has_permission"]=auth.has_permission
+    app.jinja_env.globals["avatar_url"]=helpers.avatar_url
 
     #Register commands
     @app.cli.command("reset-db")
