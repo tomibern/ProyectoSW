@@ -4,6 +4,7 @@ from .user import UserRegistration
 from .role import RoleEnum, Role
 from .permissions import Permission, PermissionEnum
 from.flags.flags import Flag, FlagEnum, DEFAULT_MESSAGES
+from geoalchemy2 import functions as geofunctions
 
 from .tag import Tag
 from .sitiosHistoricos import SitiosHistoricos

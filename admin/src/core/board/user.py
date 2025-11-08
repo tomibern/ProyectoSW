@@ -49,6 +49,14 @@ class User(Base):
         db.session.add(self)
         db.session.commit()
         return self
+    
+    def to_dict(self):
+        return {
+        "id": self.id,
+        "name": self.name,
+        "email": self.email,
+        #Se necesitan los to_dict para que funcione en json
+    }
 
     @classmethod
     def from_registration(cls,user_data:UserRegistration,role:RoleEnum) -> Self:
