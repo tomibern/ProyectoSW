@@ -1,8 +1,7 @@
 // portal/src/api/sitios.js
 import axios from "axios";
+import { API_URL } from "../config";
 
-// URL base de tu backend Flask
-const API_URL = "http://localhost:5000/api";
 
 export async function getSitios() {
   const response = await axios.get(`${API_URL}/sitios`);
