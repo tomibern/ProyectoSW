@@ -56,4 +56,21 @@ class SitiosHistoricos(Base):
             return punto.x  # longitud
         return None
     
+    def to_dict(self):
+        return {
+            "id": self.id,
+            "name": self.name,
+            "descripcionBreve": self.descripcionBreve,
+            "descripcionCompleta": self.descripcionCompleta,
+            "ciudad": self.ciudad,
+            "provincia": self.provincia,
+            "ubicacionGeo": str(self.ubicacionGeo) if self.ubicacionGeo else None,
+            "estadoConservacion": self.estadoConservacion,
+            "añoInaguracion": self.añoInaguracion,
+            "categoria": self.categoria,
+            "fechaDeRegistro": self.fechaDeRegistro.isoformat() if self.fechaDeRegistro else None,
+            "isVisible": self.isVisible,
+            "borrado": self.borrado
+        }
+    
 

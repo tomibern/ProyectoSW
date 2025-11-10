@@ -17,7 +17,8 @@ from src.core.session import init_session
 from .handlers.maintenance import maintenance_required
 from flask_cors import CORS
 
-from src.web.api.sitios import sitios_api as sitios_api_bp
+#API Blueprints
+from src.web.api.sitios.sitios import sitios_api 
 
 from .storage import storage    
 
@@ -87,7 +88,7 @@ def create_app(env='development', static_folder="../../static"):
     app.register_blueprint(admin_bp)
 
     #API
-    app.register_blueprint(sitios_api_bp, url_prefix='/api')
+    app.register_blueprint(sitios_api, url_prefix='/api')
 
     #///// manejo de errores /////
     app.register_error_handler(404, error.not_found)
