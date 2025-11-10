@@ -1662,8 +1662,4 @@ watchdog = ["watchdog (>=2.3)"]
 [metadata]
 lock-version = "2.1"
 python-versions = ">=3.12.2,<4.0.0"
-<<<<<<< HEAD
-content-hash = "e4029955a0cb8bc2ee08f6a104e9f8c218a5edf26a2bb39643e26dd7e6dffc3a"
-=======
-content-hash = "1972453aebf2459e4b172c227cc70661d343248eb68bb88c05a7244fcca876f1"
->>>>>>> gestion_imagenes
+content-hash = "8f312e5a7d01e31de1b663f9ecbfe52201fa1b0b48a619abba6444da3ae2356c"
