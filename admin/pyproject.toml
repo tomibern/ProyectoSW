@@ -18,12 +18,9 @@ flask-session = "^0.8.0"
 shapely = "^2.1.2"
 geoalchemy2 = "^0.14.2"
 pandas = "^2.3.3"
-<<<<<<< HEAD
 marshmallow = "^4.1.0"
 flask-cors = "^6.0.1"
-=======
 minio = "^7.2.18"
->>>>>>> gestion_imagenes
 
 [tool.poetry.group.test.dependencies]
 pytest = "^8.4.2"
