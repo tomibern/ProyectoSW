@@ -7,8 +7,10 @@ from .controllers.user import bp as user_bp
 from .controllers.auth import bp as auth_bp
 from .controllers.tag import bp as tag_bp
 from .controllers.sitiosHistoricosController import bp as sitios_bp
+from .controllers.resenas import bp as resenas_bp
 from src.core.session import init_session
 from src.web.handlers.auth import has_permission
+from src.web import helpers
 
 from src.web.controllers.adminController import bp as admin_bp
 from src.core.session import init_session
@@ -18,6 +20,7 @@ from flask_cors import CORS
 #API Blueprints
 from src.web.api.sitios.sitios import sitios_api 
 
+from .storage import storage    
 
 def create_app(env='development', static_folder="../../static"):
     app = Flask(__name__, static_folder=static_folder)
@@ -25,8 +28,10 @@ def create_app(env='development', static_folder="../../static"):
 
     #///// Initialize database /////
     database.init_app(app)
-
+    #///// Initialize session /////
     init_session(app)
+    #///// Initialize storage /////
+    storage.init_app(app)
 
     CORS(app)
 
@@ -78,6 +83,7 @@ def create_app(env='development', static_folder="../../static"):
     app.register_blueprint(sitios_bp)
     app.register_blueprint(auth_bp)
     app.register_blueprint(tag_bp)
+    app.register_blueprint(resenas_bp)
 
     app.register_blueprint(admin_bp)
 
@@ -93,6 +99,7 @@ def create_app(env='development', static_folder="../../static"):
     #Registrar funciones globales#
     app.jinja_env.globals["is_authenticated"]=auth.is_authenticated
     app.jinja_env.globals["has_permission"]=auth.has_permission
+    app.jinja_env.globals["avatar_url"]=helpers.avatar_url
 
     #Register commands
     @app.cli.command("reset-db")
@@ -104,7 +111,14 @@ def create_app(env='development', static_folder="../../static"):
     def create_default():
         from ..core.board import create_default_roles
         create_default_roles()
-        print("Default roles created successfully!")
+        print("✓ Roles creados exitosamente")
+        
+        # 2. Sincronizar permisos del sistema
+        from ..core.board.permissions import Permission
+        Permission.sync_permissions(database.db.session)
+        print("✓ Permisos sincronizados exitosamente")
+        
+        # 3. Crear flags por defecto
         from ..core.board import create_default_flags
         create_default_flags()
         print("Default flags created successfully!")
