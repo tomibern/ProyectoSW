@@ -16,7 +16,7 @@
         {% endif %}
     {% endwith %}
 
-    <form method="post" action="{{ url_for('user.perfil_editar') }}" class="tag-form perfil-form">
+    <form method="post" action="{{ url_for('user.perfil_editar') }}" enctype="multipart/form-data" class="tag-form perfil-form">
         <div class="form-group">
             <label for="nombre">Nombre:</label>
             <input type="text" id="nombre" name="nombre" value="{{ user.name }}" required class="form-input">
@@ -33,6 +33,18 @@
             <label for="password">Nueva contraseña:</label>
             <input type="password" id="password" name="password" placeholder="Dejar en blanco para no cambiar" class="form-input">
             <small class="form-help">Deja en blanco para mantener la contraseña actual.</small>
+        </div>
+        <div class="form-group">
+            <label for="avatar">Avatar:</label>
+            <div class="avatar-upload">
+                {% if user.avatar_url %}
+                    <img src="{{ user.avatar_url }}" alt="Avatar actual" id="avatarPreview" class="avatar-preview" style="max-width:120px; max-height:120px; display:block; margin-bottom:8px;">
+                {% else %}
+                    <div class="form-help">No tienes avatar</div>
+                {% endif %}
+                <input type="file" id="avatar" name="avatar" accept="image/*" class="form-input">
+                <small class="form-help">Sube una imagen (jpg, png). Máx. ???MB.</small>
+            </div>
         </div>
         <div class="form-actions">
             <button type="submit" class="btn btn-primary">Guardar cambios</button>

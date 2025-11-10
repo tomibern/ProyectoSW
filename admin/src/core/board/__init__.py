@@ -8,6 +8,7 @@ from geoalchemy2 import functions as geofunctions
 
 from .tag import Tag
 from .sitiosHistoricos import SitiosHistoricos
+from .resena import Resena, EstadoResena
 
 def list_users():
     users = db.session.query(User).all()

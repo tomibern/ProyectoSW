@@ -1,7 +1,9 @@
 {% extends "layout.html" %}
 
 {% block title %}Crear Tag{% endblock %}
-
+{% block styles %}
+    {{ super() }} <link rel="stylesheet" href="{{ url_for('static', filename='tags.css') }}">
+{% endblock %}
 {% block content %}
 <div class="tag-form-container">
     <h1>Crear Nuevo Tag</h1>

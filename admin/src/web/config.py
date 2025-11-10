@@ -13,13 +13,24 @@ class Config:
     }
 
 
-class ProductionConfig(Config):      
+class ProductionConfig(Config):   
+       MINIO_SERVER = environ.get("MINIO_SERVER")
+       MINIO_ACCESS_KEY = environ.get("MINIO_ACCESS_KEY")
+       MINIO_SECRET_KEY = environ.get("MINIO_SECRET_KEY")
+       MINIO_SECURE = True
+       MINIO_BUCKET = "grupo42" 
        SQLALCHEMY_ENGINES = {
            "default": environ.get("DATABASE_URL")
        }
 
 
 class DevelopmentConfig(Config):
+    MINIO_SERVER = "minio.localhost:9000"
+    MINIO_ACCESS_KEY = "jyGEK6btxDtKLG6yP5PN"
+    MINIO_SECRET_KEY = "pWOcDo64gbQgoH9UyjoGfgMAFOh7pDcqkIuIKkkR"
+    MINIO_SECURE = False
+    MINIO_BUCKET = "grupo42"
+
     DB_USERS = environ.get("DB_USER", "postgres")       
     DB_PASSWORD = environ.get("DB_PASSWORD") 
     DB_HOST = environ.get("DB_HOST", "localhost")      
