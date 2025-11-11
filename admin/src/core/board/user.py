@@ -1,11 +1,12 @@
 from sqlalchemy.orm import Mapped, mapped_column, relationship
-from sqlalchemy import ForeignKey, DateTime, String
+from sqlalchemy import ForeignKey, DateTime, String, Table
 from ..database import Base, db
 from .role import Role
 from typing import Self, Optional
 from .role import RoleEnum
 from datetime import datetime
 from ..utils import hash_password, verify_password
+from .sitiosHistoricos import SitiosHistoricos
 
 class UserRegistration():
     email: str
@@ -13,6 +14,12 @@ class UserRegistration():
     lastaname: str
     password: str
 
+user_favorites = Table(
+    "user_favorites",
+    Base.metadata,
+    mapped_column("user_id", ForeignKey("users.id"), primary_key=True),
+    mapped_column("sitio_id", ForeignKey("sitiosHistoricos.id"), primary_key=True)
+)
 class User(Base):
     __tablename__ = "users"
 
