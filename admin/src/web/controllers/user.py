@@ -7,7 +7,7 @@ from src.core.board.permissions import PermissionEnum
 from src.web.handlers.auth import login_required, check
 from src.web.handlers.maintenance import maintenance_required
 from flask import current_app
-
+from src.core.board.local_user import LocalUser
 bp = Blueprint('user', __name__, url_prefix='/user')
 
 # Constantes para evitar duplicación
@@ -129,7 +129,7 @@ def user_add():
         user_data = _create_user_registration(data['email'], data['nombre'], data['apellido'], data['password'])
         
         # Crear usuario con rol seleccionado
-        User.from_registration(user_data, role_enum)
+        LocalUser.create_user_with_password(user_data, role_enum)
         
         # Redireccionar con mensaje de éxito
         flash('Usuario creado exitosamente', 'success')
@@ -171,7 +171,7 @@ def user_register_post():
         user_data = _create_user_registration(data['email'], data['nombre'], data['apellido'], data['password'])
         
         # Crear usuario con rol público por defecto
-        User.from_registration(user_data, RoleEnum.PUBLIC_USER)
+        LocalUser.create_user_with_password(user_data, RoleEnum.PUBLIC_USER)
         
         # Redireccionar con mensaje de éxito
         flash('Registro exitoso. Ya puedes iniciar sesión', 'success')

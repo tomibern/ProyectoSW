@@ -11,13 +11,14 @@ class LocalUser(Base):
     Tabla de autenticación local (por contraseña).
     Un usuario puede tener o no esta forma de autenticación.
     """
-    __tablename__ = "local_auth"
+    __tablename__ = "local_user"
     
-    id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), primary_key=True,unique=True, nullable=False)
+    id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), primary_key=True)
+    email: Mapped[str] = mapped_column(unique=True, nullable=False)
     password_hash: Mapped[str] = mapped_column(String(255), nullable=False)
     
-    # Relación con User
-    user: Mapped[User] = relationship(User, backref="local_auth")
+    # Relación con User - especificar foreign_keys para evitar ambigüedad
+    user: Mapped[User] = relationship(User, backref="local_user", foreign_keys=[id])
 
     def __repr__(self):
         return f"<LocalAuth(id={self.id})>"
@@ -33,24 +34,30 @@ class LocalUser(Base):
         return self
     
     @classmethod
-    def create(cls, id: int, password: str) -> Self:
+    def find_by_email(cls,email:str) -> Optional[Self]:
+        return db.session.query(cls).filter_by(email=email).first()
+    
+    @classmethod
+    def create(cls, id: int, email: str, password: str) -> Self:
         """
         Crea autenticación local para un usuario.
         
         Args:
             id: ID del usuario
+            email: Email del usuario
             password: Contraseña en texto plano
         
         Returns:
             LocalAuth: Objeto de autenticación creado
         """
-        local_auth = cls(
+        local_user = cls(
             id=id,
+            email=email,
             password_hash=hash_password(password)
         )
-        db.session.add(local_auth)
+        db.session.add(local_user)
         db.session.commit()
-        return local_auth
+        return local_user
     
     @classmethod
     def exists_for_user(cls, id: int) -> bool:
@@ -65,31 +72,32 @@ class LocalUser(Base):
     @classmethod
     def delete_for_user(cls, id: int) -> bool:
         """Elimina la autenticación local de un usuario"""
-        local_auth = cls.get_by_user_id(id)
-        if local_auth:
-            db.session.delete(local_auth)
+        local_user = cls.get_by_user_id(id)
+        if local_user:
+            db.session.delete(local_user)
             db.session.commit()
             return True
         return False
 
-
-# Funciones auxiliares para mantener compatibilidad
-def create_user_with_password(user_data: UserRegistration, role: RoleEnum) -> User:
-    """
-    Crea un usuario con autenticación local (contraseña).
-    
-    Args:
-        user_data: Datos del usuario (email, name, lastname, password)
-        role: Rol a asignar
-    
-    Returns:
-        User: Usuario creado con autenticación local
-    """
-    # Crear usuario base
-    user = User.from_registration(user_data, role)
-    
-    # Agregar autenticación local
-    LocalUser.create(user.id, user_data.password)
-    
-    return user
+    @classmethod
+    # Funciones auxiliares para mantener compatibilidad
+    def create_user_with_password(cls,user_data: UserRegistration, role: RoleEnum) -> User:
+        """
+        Crea un usuario con autenticación local (contraseña).
+        
+        Args:
+            user_data: Datos del usuario (email, name, lastname, password)
+            role: Rol a asignar
+        
+        Returns:
+            User: Usuario creado con autenticación local
+        """
+        # Crear usuario base
+        user = User.from_registration(user_data, role)
+        
+        print('telas edjava')
+        # Agregar autenticación local
+        LocalUser.create(user.id, user.email, user_data.password)
+        
+        return user
 

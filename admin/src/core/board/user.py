@@ -5,7 +5,7 @@ from .role import Role
 from typing import Self, Optional
 from .role import RoleEnum
 from datetime import datetime
-from ..utils import hash_password, verify_password
+from ..utils import hash_password
 
 class UserRegistration():
     email: str
@@ -63,7 +63,6 @@ class User(Base):
             active=True,
             system_admin=False
         )
-        
         return user.save()
     @classmethod
     def from_oauth(cls, user_data) -> Self:
