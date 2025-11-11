@@ -14,12 +14,6 @@ class UserRegistration():
     lastaname: str
     password: str
 
-user_favorites = Table(
-    "user_favorites",
-    Base.metadata,
-    mapped_column("user_id", ForeignKey("users.id"), primary_key=True),
-    mapped_column("sitio_id", ForeignKey("sitiosHistoricos.id"), primary_key=True)
-)
 class User(Base):
     __tablename__ = "users"
 
@@ -36,6 +30,9 @@ class User(Base):
     role: Mapped[Role] = relationship(Role)
     block :Mapped[bool] = mapped_column(default=False, nullable=False)
     avatar: Mapped[str] = mapped_column(String(255), nullable=True)
+
+    favoritos_usuario: Mapped[list["Favorito"]] = relationship("Favorito", back_populates="usuario")
+
 
     def __repr__(self):
         role_name = self.role.name if self.role else None

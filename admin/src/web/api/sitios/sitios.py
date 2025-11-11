@@ -7,6 +7,10 @@ from src.core.board.resena import Resena
 
 sitios_api = Blueprint('sitios_api', __name__)
 
+def get_current_user():
+    # FIXME: reemplazar con el usuario logueado real
+    return db.session.query(User).first()
+
 # Obtener todos los sitios
 @sitios_api.route('/sites', methods=['GET'])
 def obtener_sitios():
@@ -45,39 +49,46 @@ def obtener_sitio_por_id(sitio_id):
     return jsonify(sitio.to_dict())
 
 
+# Listar favoritos
 @sitios_api.route("/sites/favorites", methods=["GET"])
 def listar_favoritos():
-    usuario = get_current_user() 
+    usuario = get_current_user()
     if not usuario:
         return jsonify({"error": "No autenticado"}), 401
 
-    favoritos = [s.to_dict() for s in usuario.favoritos]
+    favoritos = [f.sitio.to_dict() for f in usuario.favoritos_usuario]
     return jsonify(favoritos)
 
 
+from src.core.board.favorito import Favorito
+
 @sitios_api.route("/sites/<int:sitio_id>/favorite", methods=["POST"])
 def agregar_favorito(sitio_id):
-    usuario = get_current_user() #Deberia ser el metodo que obtiene el usuario logueado
+    usuario = get_current_user()
     if not usuario:
         return jsonify({"error": "No autenticado"}), 401
 
     sitio = db.session.get(Sitio, sitio_id)
-    if sitio not in usuario.favoritos:
-        usuario.favoritos.append(sitio)
+    # Revisar si ya existe
+    existe = db.session.query(Favorito).filter_by(user_id=usuario.id, sitio_id=sitio.id).first()
+    if not existe:
+        fav = Favorito(user_id=usuario.id, sitio_id=sitio.id)
+        db.session.add(fav)
         db.session.commit()
-    return jsonify({"message": "Agregado a favoritos"}), 201
 
+    return jsonify({"message": "Agregado a favoritos"}), 201
 
 @sitios_api.route("/sites/<int:sitio_id>/favorite", methods=["DELETE"])
 def quitar_favorito(sitio_id):
-    usuario = get_current_user() 
+    usuario = get_current_user()
     if not usuario:
         return jsonify({"error": "No autenticado"}), 401
 
-    sitio = db.session.get(Sitio, sitio_id)
-    if sitio in usuario.favoritos:
-        usuario.favoritos.remove(sitio)
+    fav = db.session.query(Favorito).filter_by(user_id=usuario.id, sitio_id=sitio_id).first()
+    if fav:
+        db.session.delete(fav)
         db.session.commit()
+
     return jsonify({"message": "Eliminado de favoritos"}), 200
 
 
