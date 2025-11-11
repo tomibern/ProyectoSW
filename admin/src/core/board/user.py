@@ -20,12 +20,10 @@ class User(Base):
     name: Mapped[str] = mapped_column(nullable=False)
     lastname: Mapped[str] = mapped_column(nullable=False)
     email: Mapped[str] = mapped_column(unique=True, nullable=False)
-    password_hash: Mapped[str] = mapped_column(nullable=False)
     active: Mapped[bool] = mapped_column(default=True, nullable=False)
     system_admin: Mapped[bool] = mapped_column(default=False, nullable=False)
     fecha_creacion: Mapped[datetime] = mapped_column(DateTime, default=datetime.now(), nullable=False)
     role_id: Mapped[int] = mapped_column(ForeignKey("roles.id"), nullable=False)
-    # role: Mapped["Role"] = relationship("Role")  # relación unidireccional
     role: Mapped[Role] = relationship(Role)
     block :Mapped[bool] = mapped_column(default=False, nullable=False)
     avatar: Mapped[str] = mapped_column(String(255), nullable=True)
@@ -34,17 +32,6 @@ class User(Base):
         role_name = self.role.name if self.role else None
         return f"<User(id={self.id}, name='{self.name}', email='{self.email}', role={role_name})>"
 
-    def check_password(self, password: str) -> bool:
-        """
-        Verifica si la contraseña proporcionada coincide con el hash almacenado.
-        
-        Args:
-            password (str): La contraseña en texto plano a verificar
-            
-        Returns:
-            bool: True si la contraseña es correcta, False en caso contrario
-        """
-        return verify_password(password, self.password_hash)
 
     def save(self) -> Self:
         db.session.add(self)
@@ -61,6 +48,10 @@ class User(Base):
 
     @classmethod
     def from_registration(cls,user_data:UserRegistration,role:RoleEnum) -> Self:
+        """
+        Crea un usuario base desde datos de registro.
+        Luego usar LocalAuth.create() para agregar autenticación local.
+        """
         role_id = Role.find_by_name(role).id
         cls.check_not_exists_mail(user_data.email)
 
@@ -68,13 +59,24 @@ class User(Base):
             email=user_data.email,
             name=user_data.name,
             lastname=user_data.lastaname,
-            password_hash=hash_password(user_data.password),  # Ahora hashea la contraseña
             role_id=role_id,
             active=True,
             system_admin=False
         )
         
         return user.save()
+    
+    def has_local_auth(self) -> bool:
+        """Verifica si el usuario tiene autenticación local (contraseña)"""
+        from .local_user import LocalAuth
+        return LocalAuth.exists_for_user(self.id)
+    
+    def has_oauth_auth(self, provider: str = None) -> bool:
+        """Verifica si el usuario tiene autenticación OAuth"""
+        from .ouath_user import OAuthAuth
+        if provider:
+            return OAuthAuth.exists_for_user(self.id, provider)
+        return OAuthAuth.exists_for_user(self.id)
     
     @classmethod
     def find_by_active(cls,active:bool) -> list[Self]:
