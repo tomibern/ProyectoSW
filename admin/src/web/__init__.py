@@ -3,9 +3,11 @@ from .handlers import error
 from .handlers import auth
 from .config import config
 from ..core import database
+from ..core.google_client import google_client
 from .controllers.user import bp as user_bp
 from .controllers.auth import bp as auth_bp
 from .controllers.tag import bp as tag_bp
+from .api.auth.authGoogleController import bp as google_auth_bp
 from .controllers.sitiosHistoricosController import bp as sitios_bp
 from .controllers.resenas import bp as resenas_bp
 from src.core.session import init_session
@@ -17,10 +19,7 @@ from src.core.session import init_session
 from .handlers.maintenance import maintenance_required
 from flask_cors import CORS
 
-#API Blueprints
-from src.web.api.sitios.sitios import sitios_api 
-
-from .storage import storage    
+from .api.sitios.sitios import sitios_api
 
 def create_app(env='development', static_folder="../../static"):
     app = Flask(__name__, static_folder=static_folder)
@@ -28,10 +27,9 @@ def create_app(env='development', static_folder="../../static"):
 
     #///// Initialize database /////
     database.init_app(app)
-    #///// Initialize session /////
+    google_client.init_app(app)
     init_session(app)
-    #///// Initialize storage /////
-    storage.init_app(app)
+
 
     CORS(app)
 
@@ -84,7 +82,7 @@ def create_app(env='development', static_folder="../../static"):
     app.register_blueprint(auth_bp)
     app.register_blueprint(tag_bp)
     app.register_blueprint(resenas_bp)
-
+    app.register_blueprint(google_auth_bp)
     app.register_blueprint(admin_bp)
 
     #API

@@ -1,10 +1,11 @@
-from ..board.user import User
+from ..board.local_user import LocalUser
 from flask import session
-def check_user(user:User,password: str) -> bool:
+from ..board.user import User
+def check_user(user:LocalUser,password: str) -> bool:
     return user.check_password(password)
 
-def get_user_by_email(email: str) -> User | None:
-    return User.find_by_email(email)
+def get_user_by_email(email: str) -> LocalUser | None:
+    return LocalUser.find_by_email(email)
 
 def create_session(user: User):
     session["user_id"] = user.id
