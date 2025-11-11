@@ -3,6 +3,7 @@ from .handlers import error
 from .handlers import auth
 from .config import config
 from ..core import database
+from ..core.google_client import google_client
 from .controllers.user import bp as user_bp
 from .controllers.auth import bp as auth_bp
 from .controllers.tag import bp as tag_bp
@@ -23,6 +24,8 @@ def create_app(env='development', static_folder="../../static"):
 
     #///// Initialize database /////
     database.init_app(app)
+    # Inicializar cliente de google
+    google_client.init_app(app)
 
     init_session(app)
 

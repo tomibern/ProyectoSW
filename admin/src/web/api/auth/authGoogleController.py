@@ -1,68 +1,40 @@
 # src/web/controllers/auth_google.py
-from flask import Blueprint, redirect, request, session, url_for
-from google_auth_oauthlib.flow import Flow
-from googleapiclient.discovery import build
+from flask import Blueprint, redirect, request, session, url_for, app
+from src.core.google_client import google_client
 import os
 
 bp = Blueprint('auth_google', __name__, url_prefix='/auth/google')
 
 
-SCOPES = [
-    'openid',
-    'https://www.googleapis.com/auth/userinfo.email',
-    'https://www.googleapis.com/auth/userinfo.profile'
-]
-
-def create_flow():
-    return Flow.from_client_secrets_file(
-        'client_secret.json', 
-        scopes=SCOPES,
-        redirect_uri='http://localhost:5000/auth/google/callback',
-    )
-
-def create_flow_with_state(state):
-    return Flow.from_client_secrets_file(
-        'client_secret.json',
-        scopes=SCOPES,
-        state=state
-    )
-
 @bp.route('/login')
 def login():
     """Inicia el flujo OAuth - Redirige a Google"""
-    flow = create_flow()
-    authorization_url, state = flow.authorization_url(
-        access_type='offline',
-        include_granted_scopes='true'
-    )
-    
-    # Guardar state para validar callback
-    session['oauth_state'] = state
-    
-    return redirect(authorization_url)
+    try:
+        authorization_url, state = google_client.get_authorization_url()
+        
+        # Guardar state para validar callback
+        session['oauth_state'] = state
+        
+        return redirect(authorization_url)
+    except Exception:
+        return redirect('http://localhost:5173/#/login?error=config_error')
 
 @bp.route('/callback')
 def callback():
     """Google redirige aquí después de autorizar"""
+    frontend_url = 'http://localhost:5173'
+    
     try:
         # Validar state
         state = session.get('oauth_state')
+        if not state:
+            return redirect(f'{frontend_url}/#/login?error=invalid_state')
         
-        flow = create_flow_with_state(state)
+        # Intercambiar código por token
+        credentials = google_client.exchange_code_for_token(request.url, state)
         
-        flow.fetch_token(authorization_response=request.url)
-        
-        # Obtener credenciales
-        credentials = flow.credentials
-        
-        # Obtener info del usuario
-        from google.oauth2.credentials import Credentials
-        creds = Credentials(token=credentials.token)
-
-        creds = session['credentials']
-
-        service = build('oauth2', 'v2', credentials=creds)
-        user_info = service.userinfo().get().execute()
+        # Obtener información del usuario
+        user_info = google_client.get_user_info(credentials)
         
         # user_info contiene:
         # {
@@ -93,16 +65,17 @@ def callback():
         from src.core.board.user import User
         user = User.find_by_id(user_id)
         
-        
+        ##
         # O generar JWT para Vue
-        from flask_jwt_extended import create_access_token
-        access_token = create_access_token(identity=user.id)
+        # from flask_jwt_extended import create_access_token
+        # access_token = create_access_token(identity=user.id)
         
         # Redirigir a Vue con token
         frontend_url = 'http://localhost:5173'
-        return redirect(f'{frontend_url}/#/auth/callback?token={access_token}')
+        # return redirect(f'{frontend_url}/#/auth/callback?token={access_token}')
+        ##
         
-    except Exception as e:
+    except Exception:
         return redirect(f'{frontend_url}/#/login?error=auth_failed')
 
 @bp.route('/logout')
