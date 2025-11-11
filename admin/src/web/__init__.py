@@ -16,7 +16,7 @@ from src.core.session import init_session
 from .handlers.maintenance import maintenance_required
 from flask_cors import CORS
 
-from web.api.sitios.sitios import sitios_api as sitios_api_bp
+from .api.sitios.sitios import sitios_api as sitios_api_bp
 
 def create_app(env='development', static_folder="../../static"):
     app = Flask(__name__, static_folder=static_folder)
