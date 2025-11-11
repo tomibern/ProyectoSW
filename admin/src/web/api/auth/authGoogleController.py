@@ -3,7 +3,7 @@ from flask import Blueprint, redirect, request, session, url_for, app
 from src.core.google_client import google_client
 import os
 
-bp = Blueprint('auth_google', __name__, url_prefix='/auth/google')
+bp = Blueprint('auth_google', __name__, url_prefix='api/auth/google')
 
 
 @bp.route('/login')
@@ -61,9 +61,6 @@ def callback():
         # Guardar o actualizar usuario OAuth (maneja usuarios existentes automáticamente)
         user_id = OauthUser.save_or_update_oauth_user(user_info, credentials_data)
         
-        # Obtener el usuario para la sesión
-        from src.core.board.user import User
-        user = User.find_by_id(user_id)
         
         ##
         # O generar JWT para Vue
