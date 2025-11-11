@@ -88,7 +88,7 @@ class OauthUser(Base):
         db.session.add(new_cred)
         db.session.commit()
         
-        return new_cred
+        return user.id
 
     @classmethod
     def get_credentials(cls, user_id: int):

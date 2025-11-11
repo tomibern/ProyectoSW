@@ -93,9 +93,6 @@ def callback():
         from src.core.board.user import User
         user = User.find_by_id(user_id)
         
-        # Crear sesión Flask
-        session['user_id'] = user.id
-        session['email'] = user.email
         
         # O generar JWT para Vue
         from flask_jwt_extended import create_access_token
