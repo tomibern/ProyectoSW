@@ -1,6 +1,6 @@
 from flask import Blueprint, render_template, request, redirect, url_for, flash
 from src.core.auth import check_user, get_user_by_email, create_session,clear_session
-
+from .user import User
 bp = Blueprint("auth", __name__, url_prefix="/auth")
 
 # Constante para evitar duplicación de literales
@@ -20,11 +20,14 @@ def authenticate():
             flash("Por favor, complete todos los campos.", "error")
             return render_template("login.html")
         
-        user = get_user_by_email(email)
+        user_local = get_user_by_email(email)
         
-        if (user is None) or (not check_user(user, password)):
+        if (user_local is None) or (not check_user(user_local, password)):
             flash("Email o contraseña incorrectos.", "error")
             return render_template("login.html")
+        
+        user = User.find_by_email(email)
+        
         if(not user.active):
             flash("La cuenta esta desactivada.", "error")
             return render_template("login.html")

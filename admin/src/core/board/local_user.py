@@ -6,23 +6,22 @@ from .role import Role, RoleEnum
 from ..utils import hash_password, verify_password
 from typing import Self, Optional
 
-class LocalAuth(Base):
+class LocalUser(Base):
     """
     Tabla de autenticación local (por contraseña).
     Un usuario puede tener o no esta forma de autenticación.
     """
     __tablename__ = "local_auth"
     
-    id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
-    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), unique=True, nullable=False)
+    id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), primary_key=True,unique=True, nullable=False)
     password_hash: Mapped[str] = mapped_column(String(255), nullable=False)
     
     # Relación con User
     user: Mapped[User] = relationship(User, backref="local_auth")
 
     def __repr__(self):
-        return f"<LocalAuth(user_id={self.user_id})>"
-
+        return f"<LocalAuth(id={self.id})>"
+    
     def check_password(self, password: str) -> bool:
         """Verifica si la contraseña es correcta"""
         return verify_password(password, self.password_hash)
@@ -34,19 +33,19 @@ class LocalAuth(Base):
         return self
     
     @classmethod
-    def create(cls, user_id: int, password: str) -> Self:
+    def create(cls, id: int, password: str) -> Self:
         """
         Crea autenticación local para un usuario.
         
         Args:
-            user_id: ID del usuario
+            id: ID del usuario
             password: Contraseña en texto plano
         
         Returns:
             LocalAuth: Objeto de autenticación creado
         """
         local_auth = cls(
-            user_id=user_id,
+            id=id,
             password_hash=hash_password(password)
         )
         db.session.add(local_auth)
@@ -54,25 +53,27 @@ class LocalAuth(Base):
         return local_auth
     
     @classmethod
-    def exists_for_user(cls, user_id: int) -> bool:
+    def exists_for_user(cls, id: int) -> bool:
         """Verifica si existe autenticación local para un usuario"""
-        return db.session.query(cls).filter_by(user_id=user_id).first() is not None
+        return db.session.query(cls).filter_by(id=id).first() is not None
     
     @classmethod
-    def get_by_user_id(cls, user_id: int) -> Optional[Self]:
+    def get_by_user_id(cls, id: int) -> Optional[Self]:
         """Obtiene la autenticación local de un usuario"""
-        return db.session.query(cls).filter_by(user_id=user_id).first()
+        return db.session.query(cls).filter_by(id=id).first()
     
     @classmethod
-    def delete_for_user(cls, user_id: int) -> bool:
+    def delete_for_user(cls, id: int) -> bool:
         """Elimina la autenticación local de un usuario"""
-        local_auth = cls.get_by_user_id(user_id)
+        local_auth = cls.get_by_user_id(id)
         if local_auth:
             db.session.delete(local_auth)
             db.session.commit()
             return True
         return False
 
+
+# Funciones auxiliares para mantener compatibilidad
 def create_user_with_password(user_data: UserRegistration, role: RoleEnum) -> User:
     """
     Crea un usuario con autenticación local (contraseña).
@@ -88,31 +89,7 @@ def create_user_with_password(user_data: UserRegistration, role: RoleEnum) -> Us
     user = User.from_registration(user_data, role)
     
     # Agregar autenticación local
-    LocalAuth.create(user.id, user_data.password)
+    LocalUser.create(user.id, user_data.password)
     
     return user
 
-
-def authenticate_local_user(email: str, password: str) -> Optional[User]:
-    """
-    Autentica un usuario por email y contraseña.
-    
-    Args:
-        email: Email del usuario
-        password: Contraseña en texto plano
-    
-    Returns:
-        User si las credenciales son correctas, None en caso contrario
-    """
-    user = User.find_by_email(email)
-    if not user:
-        return None
-    
-    local_auth = LocalAuth.get_by_user_id(user.id)
-    if not local_auth:
-        return None
-    
-    if local_auth.check_password(password):
-        return user
-    
-    return None

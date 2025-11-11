@@ -65,7 +65,33 @@ class User(Base):
         )
         
         return user.save()
-    
+    @classmethod
+    def from_oauth(cls, user_data) -> Self:
+        """
+        Crea un usuario desde datos OAuth o retorna el usuario existente.
+        No lanza excepción si el email ya existe, retorna el usuario existente.
+        """
+        email = user_data['email']
+        
+        # Verificar si el usuario ya existe
+        existing_user = cls.find_by_email(email)
+        if existing_user:
+            # Usuario ya existe, retornarlo
+            return existing_user
+        
+        # Usuario no existe, crear uno nuevo
+        role_id = Role.find_by_name(RoleEnum.PUBLIC_USER).id
+        user = cls(
+            email=email,
+            name=user_data.get('given_name', ''),
+            avatar=user_data.get('picture', ''),
+            lastname=user_data.get('family_name', ''),
+            role_id=role_id,
+            active=True,
+            system_admin=False
+        )
+        
+        return user.save()
     def has_local_auth(self) -> bool:
         """Verifica si el usuario tiene autenticación local (contraseña)"""
         from .local_user import LocalAuth

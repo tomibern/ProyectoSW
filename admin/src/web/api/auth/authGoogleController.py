@@ -76,21 +76,22 @@ def callback():
         # }
         
         # Crear o actualizar OAuthUser
-        from src.core.board.ouath_user import OAuthUser
-
+        from src.core.board.ouath_user import OauthUser
         
-        user = OAuthUser.from_oauth(user_info, provider='google')
+        # Preparar datos de credenciales
+        credentials_data = {
+            'token': credentials.token,
+            'refresh_token': credentials.refresh_token,
+            'expiry': credentials.expiry,
+            'scopes': credentials.granted_scopes
+        }
         
-        # Guardar credenciales OAuth en la base de datos
-        OAuthUser.save_credentials(
-            user_id=user.id,
-            new_credentials={
-                'token': credentials.token,
-                'refresh_token': credentials.refresh_token,
-                'expiry': credentials.expiry,
-                'scopes': credentials.granted_scopes
-            }
-        )
+        # Guardar o actualizar usuario OAuth (maneja usuarios existentes automáticamente)
+        user_id = OauthUser.save_or_update_oauth_user(user_info, credentials_data)
+        
+        # Obtener el usuario para la sesión
+        from src.core.board.user import User
+        user = User.find_by_id(user_id)
         
         # Crear sesión Flask
         session['user_id'] = user.id
