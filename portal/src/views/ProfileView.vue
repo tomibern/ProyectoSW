@@ -1,6 +1,5 @@
 <template>
   <div class="profile-root">
-    <div class="max-w-6xl mx-auto px-4 py-8">
     <header class="profile-header">
       <img v-if="profilePicture" :src="profilePicture" alt="avatar" class="avatar" />
       <div class="profile-info">
@@ -68,7 +67,6 @@
     </main>
 
     <div v-if="loading" class="loading">Cargando...</div>
-    </div>
   </div>
 </template>
 
@@ -173,9 +171,11 @@ export default {
 
 <style scoped>
 .profile-root {
-  padding: 16px;
-  max-width: 900px;
-  margin: 0 auto;
+  padding: 18px;
+  width: 100%;
+  box-sizing: border-box;
+  background: #f9fafb;
+  min-height: calc(100vh - 160px);
 }
 .profile-header {
   display: flex;
