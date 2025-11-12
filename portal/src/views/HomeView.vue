@@ -1,7 +1,7 @@
 <template>
   <div class="home-container">
-    <!-- USER HEADER -->
-    <header class="user-header">
+    <!-- USER HEADER - Solo mostrar si hay token -->
+    <header class="user-header" v-if="isAuthenticated">
       <div class="user-info">
         <span class="welcome">Bienvenido, <strong>{{ 'Usuario' }}</strong></span>
         <span class="user-email">{{ userEmail }}</span>
@@ -39,7 +39,8 @@
 </template>
 
 <script>
-import { ref, onMounted } from 'vue'
+import { onMounted } from 'vue'
+import { useRouter } from 'vue-router'
 import { useAuth } from '@/composables/useAuth'
 import "@/assets/home.css";
 import { getSitios } from "@/api/sitios/sitios";
@@ -47,12 +48,14 @@ import { getSitios } from "@/api/sitios/sitios";
 export default {
   name: "HomeView",
   setup() {
-    const { logout, userEmail, getCurrentUser } = useAuth()
+    const router = useRouter()
+    const { logout, userEmail, getCurrentUser, isAuthenticated } = useAuth()
     
     onMounted(async () => {
       try {
-        // Obtener información del usuario si no está cargada
-        if (!userEmail.value) {
+        // Obtener información del usuario si hay token y no está cargada
+        const token = localStorage.getItem('access_token')
+        if (token && !userEmail.value) {
           await getCurrentUser()
         }
       } catch (error) {
@@ -64,9 +67,15 @@ export default {
       logout()
     }
 
+    const goToLogin = () => {
+      router.push('/login')
+    }
+
     return {
       userEmail,
       handleLogout,
+      goToLogin,
+      isAuthenticated,
     }
   },
   data() {
