@@ -3,7 +3,7 @@ from flask import Blueprint, redirect, request, session, url_for, app
 from src.core.google_client import google_client
 import os
 
-bp = Blueprint('auth_google', __name__, url_prefix='api/auth/google')
+bp = Blueprint('auth_google', __name__, url_prefix='/api/auth/google')
 
 
 @bp.route('/login')
