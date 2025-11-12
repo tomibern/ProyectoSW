@@ -15,6 +15,7 @@ class Config:
 
 class ProductionConfig(Config):   
        MINIO_SERVER = environ.get("MINIO_SERVER")
+       MINIO_UPLOAD_FOLDER = "public"
        MINIO_ACCESS_KEY = environ.get("MINIO_ACCESS_KEY")
        MINIO_SECRET_KEY = environ.get("MINIO_SECRET_KEY")
        MINIO_SECURE = True
@@ -25,7 +26,8 @@ class ProductionConfig(Config):
 
 
 class DevelopmentConfig(Config):
-    MINIO_SERVER = "minio.localhost:9000"
+    MINIO_SERVER = "localhost:9000"
+    MINIO_UPLOAD_FOLDER = "public"
     MINIO_ACCESS_KEY = "jyGEK6btxDtKLG6yP5PN"
     MINIO_SECRET_KEY = "pWOcDo64gbQgoH9UyjoGfgMAFOh7pDcqkIuIKkkR"
     MINIO_SECURE = False
