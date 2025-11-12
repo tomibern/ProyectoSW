@@ -227,3 +227,25 @@ def eliminar_sitio(id):
     except Exception as e:
         flash(f"Error al eliminar el sitio: {str(e)}", "danger")
     return redirect(url_for('sitios-historicos.listar_sitios'))
+
+@bp.route('/agregar_imagen/<int:id>', methods=['GET', 'POST'])
+@login_required
+@check(PermissionEnum.SITE_UPDATE)
+def agregar_imagen(id):
+    sitio = SitiosHistoricosService.obtener_por_id(id)
+    if not sitio:
+        flash("Sitio no encontrado", "danger")
+        return redirect(url_for('sitios-historicos.listar_sitios'))
+    if request.method == 'GET':
+        return render_template('sitiosHistoricos/agregar_imagen.html', sitio=sitio)
+    elif request.method == 'POST':
+        descripcion = request.form.get("descripcion")
+        imagen = request.files.get("imagen")
+
+        if not imagen:
+            flash("Debes seleccionar una imagen.", "warning")
+            return redirect(url_for('sitios-historicos.agregar_imagen', id=id))
+
+        flash(f"Imagen '{imagen.filename}' cargada correctamente (simulado).", "success")
+        return redirect(url_for('sitios-historicos.detalle_sitio', id=id))
+
