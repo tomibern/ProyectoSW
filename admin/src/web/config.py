@@ -16,6 +16,8 @@ class Config:
 
 class ProductionConfig(Config):   
     GOOGLE_REDIRECT_URI = environ.get("GOOGLE_REDIRECT_URI")
+    JWT_SECRET_KEY = environ.get("JWT_SECRET_KEY")
+    FRONT_END_URL = environ.get("FRONTEND_URL")
     MINIO_SERVER = environ.get("MINIO_SERVER")
     MINIO_ACCESS_KEY = environ.get("MINIO_ACCESS_KEY")
     MINIO_SECRET_KEY = environ.get("MINIO_SECRET_KEY")
@@ -28,11 +30,13 @@ class ProductionConfig(Config):
 
 class DevelopmentConfig(Config):
     MINIO_SERVER = "minio.localhost:9000"
+    JWT_SECRET_KEY = "default_key_dev"
+    FRONTEND_URL = "http://localhost:5173"
     MINIO_ACCESS_KEY = "jyGEK6btxDtKLG6yP5PN"
     MINIO_SECRET_KEY = "pWOcDo64gbQgoH9UyjoGfgMAFOh7pDcqkIuIKkkR"
     MINIO_SECURE = False
     MINIO_BUCKET = "grupo42"
-    GOOGLE_REDIRECT_URI = "http://localhost:5000/auth/google/callback"
+    GOOGLE_REDIRECT_URI = "http://localhost:5000/api/auth/google/callback"
     DB_USERS = environ.get("DB_USER", "postgres")       
     DB_PASSWORD = environ.get("DB_PASSWORD") 
     DB_HOST = environ.get("DB_HOST", "localhost")      
