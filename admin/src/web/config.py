@@ -2,7 +2,8 @@ import os
 from os import environ
 
 class Config:
-
+    GOOGLE_CLIENT_ID = environ.get("GOOGLE_CLIENT_ID") 
+    GOOGLE_CLIENT_SECRET = environ.get("GOOGLE_CLIENT_SECRET")
     TESTING = False
     SECRET_KEY = 'clave_super_secreta'
     SESSION_TYPE = 'filesystem'
@@ -14,25 +15,33 @@ class Config:
 
 
 class ProductionConfig(Config):   
-       MINIO_SERVER = environ.get("MINIO_SERVER")
-       MINIO_UPLOAD_FOLDER = "public"
-       MINIO_ACCESS_KEY = environ.get("MINIO_ACCESS_KEY")
-       MINIO_SECRET_KEY = environ.get("MINIO_SECRET_KEY")
-       MINIO_SECURE = True
-       MINIO_BUCKET = "grupo42" 
-       SQLALCHEMY_ENGINES = {
-           "default": environ.get("DATABASE_URL")
-       }
+    GOOGLE_REDIRECT_URI = environ.get("GOOGLE_REDIRECT_URI")
+    JWT_SECRET_KEY = environ.get("JWT_SECRET_KEY")
+    FRONT_END_URL = environ.get("FRONTEND_URL")
+
+    MINIO_SERVER = environ.get("MINIO_SERVER")
+    MINIO_UPLOAD_FOLDER = "public"
+    MINIO_ACCESS_KEY = environ.get("MINIO_ACCESS_KEY")
+    MINIO_SECRET_KEY = environ.get("MINIO_SECRET_KEY")
+    MINIO_SECURE = True
+    MINIO_BUCKET = "grupo42" 
+    SQLALCHEMY_ENGINES = {
+        "default": environ.get("DATABASE_URL")
+    }
 
 
 class DevelopmentConfig(Config):
+    JWT_SECRET_KEY = "default_key_dev"
+    FRONTEND_URL = "http://localhost:5173"
+
     MINIO_SERVER = "localhost:9000"
     MINIO_UPLOAD_FOLDER = "public"
     MINIO_ACCESS_KEY = "jyGEK6btxDtKLG6yP5PN"
     MINIO_SECRET_KEY = "pWOcDo64gbQgoH9UyjoGfgMAFOh7pDcqkIuIKkkR"
     MINIO_SECURE = False
     MINIO_BUCKET = "grupo42"
-
+    
+    GOOGLE_REDIRECT_URI = "http://localhost:5000/api/auth/google/callback"
     DB_USERS = environ.get("DB_USER", "postgres")       
     DB_PASSWORD = environ.get("DB_PASSWORD") 
     DB_HOST = environ.get("DB_HOST", "localhost")      
@@ -42,6 +51,7 @@ class DevelopmentConfig(Config):
     SQLALCHEMY_ENGINES = {
            "default": f"{DB_SCHEME}://{DB_USERS}:{DB_PASSWORD}@{DB_HOST}:{DB_PORT}/{DB_NAME}"
     }
+    
 
 
 

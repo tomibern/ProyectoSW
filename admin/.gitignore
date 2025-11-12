@@ -59,6 +59,10 @@ Pipfile.lock
 .env
 .env.*
 
+# Google OAuth credentials
+client_secret*.json
+credentials.json
+
 # SQLite database files
 *.sqlite3
 
