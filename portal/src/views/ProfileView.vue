@@ -1,7 +1,7 @@
 <template>
   <div class="profile-root">
     <header class="profile-header">
-      <img v-if="profilePicture" :src="profilePicture" :alt="profileName" class="avatar" />
+  <img :src="avatarSrc" :alt="profileName" class="avatar" @error="onAvatarError" />
       <div class="profile-info">
         <h1 class="name">{{ profileName }}</h1>
         <p v-if="profileEmail" class="email">{{ profileEmail }}</p>
@@ -72,6 +72,7 @@
 
 <script>
 import { getPerfil, getReviews, getFavorites } from '@/api/perfil';
+import placeholderAvatar from '@/assets/logo.svg';
 
 export default {
   name: 'ProfileView',
@@ -87,7 +88,7 @@ export default {
       return this.profile?.email || '';
     },
     profilePicture() {
-      // backend field is `avatar`
+      // backend field is `avatar` (remote link). Fallback handled via avatarSrc.
       return this.profile?.avatar || '';
     }
   },
@@ -96,9 +97,10 @@ export default {
       profile: {},
       activeTab: 'reviews',
       order: 'desc',
-      loading: false,
-      reviews: { items: [], page: 1, totalPages: 1 },
-      favorites: { items: [], page: 1, totalPages: 1 }
+  loading: false,
+  avatarSrc: placeholderAvatar,
+  reviews: { items: [], page: 1, totalPages: 1, total: 0 },
+  favorites: { items: [], page: 1, totalPages: 1, total: 0 }
     };
   },
   async mounted() {
@@ -112,6 +114,13 @@ export default {
         const data = await getPerfil();
         // backend returns { id, name, lastname, email, avatar }
         this.profile = data || {};
+        // validate avatar is a http(s) URL before using it; otherwise use placeholder
+        const avatarVal = this.profile && this.profile.avatar;
+        if (typeof avatarVal === 'string' && /^https?:\/\//.test(avatarVal)) {
+          this.avatarSrc = avatarVal;
+        } else {
+          this.avatarSrc = placeholderAvatar;
+        }
       } catch (err) {
         // Log error; route is expected to be protected so unauthenticated responses shouldn't reach the UI
         console.error('Error loading profile:', err);
@@ -119,6 +128,9 @@ export default {
       } finally {
         this.loading = false;
       }
+    },
+    onAvatarError() {
+      this.avatarSrc = placeholderAvatar;
     },
     switchTab(tab) {
       this.activeTab = tab;
@@ -140,12 +152,18 @@ export default {
     async loadReviews(page = 1) {
       try {
         this.loading = true;
-        const data = await getReviews({ page, limit: 25, order: this.order });
-        // assume API returns { items: [], page, totalPages }
+        // API espera 'page'|'pagina', 'limit'|'por_pagina', 'orden'|'sort' y 'direccion'|'order'
+        const params = { page, limit: 25, orden: 'fecha_creacion', direccion: this.order };
+        const res = await getReviews(params);
+        // backend devuelve { data: [...], total: N, total_paginas: M }
+        const items = (res && res.data) ? res.data : [];
+        const total = (res && typeof res.total !== 'undefined') ? res.total : (items.length || 0);
+        const totalPages = (res && typeof res.total_paginas !== 'undefined') ? res.total_paginas : Math.max(1, Math.ceil(total / 25));
         this.reviews = {
-          items: data.items || [],
-          page: data.page || page,
-          totalPages: data.totalPages || 1
+          items: items || [],
+          page: page,
+          totalPages: totalPages,
+          total: total
         };
       } finally {
         this.loading = false;
@@ -154,11 +172,16 @@ export default {
     async loadFavorites(page = 1) {
       try {
         this.loading = true;
-        const data = await getFavorites({ page, limit: 25, order: this.order });
+        const params = { page, limit: 25, orden: 'fecha_creacion', direccion: this.order };
+        const res = await getFavorites(params);
+        const items = (res && res.data) ? res.data : [];
+        const total = (res && typeof res.total !== 'undefined') ? res.total : (items.length || 0);
+        const totalPages = (res && typeof res.total_paginas !== 'undefined') ? res.total_paginas : Math.max(1, Math.ceil(total / 25));
         this.favorites = {
-          items: data.items || [],
-          page: data.page || page,
-          totalPages: data.totalPages || 1
+          items: items || [],
+          page: page,
+          totalPages: totalPages,
+          total: total
         };
       } finally {
         this.loading = false;
