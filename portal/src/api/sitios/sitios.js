@@ -4,11 +4,11 @@ import { API_URL } from "../config";
 
 
 export async function getSitios() {
-  const response = await axios.get(`${API_URL}/sitios`);
+  const response = await axios.get(`${API_URL}/sites`);
   return response.data;
 }
 
 export async function getSitioPorId(id) {
-  const response = await axios.get(`${API_URL}/sitios/${id}`);
+  const response = await axios.get(`${API_URL}/sites/${id}`);
   return response.data;
 }

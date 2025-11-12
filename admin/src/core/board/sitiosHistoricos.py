@@ -72,5 +72,113 @@ class SitiosHistoricos(Base):
             "isVisible": self.isVisible,
             "borrado": self.borrado
         }
+
+    # Model convenience methods to avoid using db.session in controllers/blueprints
+    @classmethod
+    def get_all(cls):
+        """Return all sitios (use with caution for large datasets)."""
+        return db.session.query(cls).all()
+
+    @classmethod
+    def get_by_id(cls, sitio_id: int):
+        """Return a sitio by its ID or None if not found."""
+        return db.session.get(cls, sitio_id)
+
+    @classmethod
+    def create_from_dict(cls, data: dict):
+        """Create a SitiosHistoricos instance from a dict and commit it.
+
+        Expected keys: name, short_description/descripcionBreve, description/descripcionCompleta,
+        city/ciudad, province/provincia, lat, long or ubicacionGeo, state_of_conservation/estadoConservacion,
+        category/categoria, isVisible (optional).
+        """
+        # Map incoming keys to model fields (accept both english/spanish keys)
+        name = data.get("name") or data.get("nombre")
+        descripcionBreve = data.get("short_description") or data.get("descripcionBreve")
+        descripcionCompleta = data.get("description") or data.get("descripcionCompleta")
+        ciudad = data.get("city") or data.get("ciudad")
+        provincia = data.get("province") or data.get("provincia")
+        # ubicacion: either provided as WKT string in 'ubicacionGeo' or as lat/long
+        ubicacionGeo = data.get("ubicacionGeo")
+        if not ubicacionGeo and (data.get("lat") is not None and data.get("long") is not None):
+            ubicacionGeo = f'POINT({data.get("long")} {data.get("lat")})'
+
+        estadoConservacion = data.get("state_of_conservation") or data.get("estadoConservacion")
+        categoria = data.get("category") or data.get("categoria") or "general"
+        añoInaguracion = data.get("añoInaguracion") or data.get("anioInaguracion") or data.get("year") or 0
+        isVisible = data.get("isVisible") if data.get("isVisible") is not None else True
+
+        sitio = cls(
+            name=name,
+            descripcionBreve=descripcionBreve,
+            descripcionCompleta=descripcionCompleta,
+            ciudad=ciudad,
+            provincia=provincia,
+            ubicacionGeo=ubicacionGeo,
+            estadoConservacion=estadoConservacion,
+            categoria=categoria,
+            añoInaguracion=añoInaguracion,
+            isVisible=isVisible,
+            borrado=False
+        )
+        db.session.add(sitio)
+        db.session.commit()
+        return sitio
+
+    @classmethod
+    def add_favorite(cls, sitio_id: int, user_id: int):
+        """Add a favorite for a user to a sitio. Returns the Favorito instance or None if sitio not found."""
+        from src.core.board.favorito import Favorito
+
+        sitio = cls.get_by_id(sitio_id)
+        if not sitio:
+            return None
+
+        existe = db.session.query(Favorito).filter_by(user_id=user_id, sitio_id=sitio.id).first()
+        if not existe:
+            fav = Favorito(user_id=user_id, sitio_id=sitio.id)
+            db.session.add(fav)
+            db.session.commit()
+            return fav
+        return existe
+
+    @classmethod
+    def remove_favorite(cls, sitio_id: int, user_id: int) -> bool:
+        """Remove a user's favorite for a sitio. Returns True if removed, False otherwise."""
+        from src.core.board.favorito import Favorito
+
+        fav = db.session.query(Favorito).filter_by(user_id=user_id, sitio_id=sitio_id).first()
+        if fav:
+            db.session.delete(fav)
+            db.session.commit()
+            return True
+        return False
+
+    @classmethod
+    def favorites_for_user(cls, user_id: int, pagina: int = 1, por_pagina: int = 25, orden: str = "fecha_creacion", direccion: str = "desc"):
+        """Return (sitios, total, total_paginas) favorited by a user, paginated.
+
+        orden puede ser 'fecha_creacion' (de favorito) o 'fechaDeRegistro' (del sitio).
+        """
+        from src.core.board.favorito import Favorito
+
+        query = db.session.query(cls).join(Favorito, Favorito.sitio_id == cls.id).filter(Favorito.user_id == user_id)
+
+        # ordenar por fecha del favorito si se solicita
+        if orden == "fecha_creacion":
+            orden_col = Favorito.fecha_creacion
+        else:
+            orden_col = cls.fechaDeRegistro
+
+        if direccion == "desc":
+            query = query.order_by(orden_col.desc())
+        else:
+            query = query.order_by(orden_col.asc())
+
+        total = query.count()
+        offset = (max(1, pagina) - 1) * por_pagina
+        sitios = query.limit(por_pagina).offset(offset).all()
+        total_paginas = (total + por_pagina - 1) // por_pagina
+        return sitios, total, total_paginas
     
 

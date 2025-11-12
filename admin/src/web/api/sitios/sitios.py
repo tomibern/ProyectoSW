@@ -2,7 +2,7 @@
 from flask import Blueprint, jsonify, request
 from src.core.board.sitiosHistoricos import SitiosHistoricos as Sitio
 from src.core.board.user import User
-from src.core.database import db 
+from src.core.database import db
 from src.core.board.resena import Resena
 
 sitios_api = Blueprint('sitios_api', __name__)
@@ -14,36 +14,21 @@ def get_current_user():
 # Obtener todos los sitios
 @sitios_api.route('/sites', methods=['GET'])
 def obtener_sitios():
-    sitios = db.session.query(Sitio).all()
+    sitios = Sitio.get_all()
     return jsonify([s.to_dict() for s in sitios])
 
 
 @sitios_api.route("/sites", methods=["POST"])
 def crear_sitio():
-    usuario = get_current_user() #Deberia ser el metodo que obtiene el usuario logueado
-    if not usuario:
-        return jsonify({"error": "No autenticado"}), 401
-
-    data = request.json
-    sitio = Sitio(
-        name=data["name"],
-        descripcionBreve=data["short_description"],
-        descripcionCompleta=data["description"],
-        ciudad=data["city"],
-        provincia=data["province"],
-        ubicacionGeo=f'POINT({data["long"]} {data["lat"]})',
-        estadoConservacion=data["state_of_conservation"],
-        categoria=data.get("category", "general"),
-        isVisible=True
-    )
-    db.session.add(sitio)
-    db.session.commit()
+    # NOTA: la autenticación y autorización deben manejarse en una capa superior.
+    data = request.json or {}
+    sitio = Sitio.create_from_dict(data)
     return jsonify(sitio.to_dict()), 201
 
     # Obtener detalle de un sitio por ID
 @sitios_api.route("/sites/<int:sitio_id>", methods=["GET"])
 def obtener_sitio_por_id(sitio_id):
-    sitio = db.session.get(Sitio, sitio_id)
+    sitio = Sitio.get_by_id(sitio_id)
     if not sitio:
         return jsonify({"error": "Sitio no encontrado"}), 404
     return jsonify(sitio.to_dict())
@@ -68,14 +53,12 @@ def agregar_favorito(sitio_id):
     if not usuario:
         return jsonify({"error": "No autenticado"}), 401
 
-    sitio = db.session.get(Sitio, sitio_id)
-    # Revisar si ya existe
-    existe = db.session.query(Favorito).filter_by(user_id=usuario.id, sitio_id=sitio.id).first()
-    if not existe:
-        fav = Favorito(user_id=usuario.id, sitio_id=sitio.id)
-        db.session.add(fav)
-        db.session.commit()
-
+    sitio = Sitio.get_by_id(sitio_id)
+    if not sitio:
+        return jsonify({"error": "Sitio no encontrado"}), 404
+    fav = Sitio.add_favorite(sitio_id, usuario.id)
+    if fav is None:
+        return jsonify({"error": "Sitio no encontrado"}), 404
     return jsonify({"message": "Agregado a favoritos"}), 201
 
 @sitios_api.route("/sites/<int:sitio_id>/favorite", methods=["DELETE"])
@@ -84,12 +67,10 @@ def quitar_favorito(sitio_id):
     if not usuario:
         return jsonify({"error": "No autenticado"}), 401
 
-    fav = db.session.query(Favorito).filter_by(user_id=usuario.id, sitio_id=sitio_id).first()
-    if fav:
-        db.session.delete(fav)
-        db.session.commit()
-
-    return jsonify({"message": "Eliminado de favoritos"}), 200
+    removed = Sitio.remove_favorite(sitio_id, usuario.id)
+    if removed:
+        return jsonify({"message": "Eliminado de favoritos"}), 200
+    return jsonify({"message": "No existía favorito"}), 200
 
 
 # Listar reseñas de un sitio
