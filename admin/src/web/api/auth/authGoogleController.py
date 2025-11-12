@@ -18,7 +18,10 @@ def login():
         
         return redirect(authorization_url)
     except Exception:
-        return redirect(url_for('home'))
+        import traceback
+        traceback.print_exc()
+        frontend_url = google_client.frontend_url
+        return redirect(f'{frontend_url}/login?error=config_error')
 
 @bp.route('/callback')
 def callback():
@@ -28,7 +31,8 @@ def callback():
         # Validar state
         state = session.get('oauth_state')
         if not state:
-            return redirect(url_for('home'))
+            frontend_url = google_client.frontend_url
+            return redirect(f'{frontend_url}/login?error=invalid_state')
         
         # Intercambiar código por token
         credentials = google_client.exchange_code_for_token(request.url, state)
@@ -60,25 +64,30 @@ def callback():
         print("ouath")
         # Guardar o actualizar usuario OAuth (maneja usuarios existentes automáticamente)
         user_id = OauthUser.save_or_update_oauth_user(user_info, credentials_data)
+        print(f"Usuario guardado con ID: {user_id}")
         
         # Crear JWT tokens
+        print("Creando JWT tokens...")
         access_token = jwt_manager.create_access_token(user_id)
         refresh_token = jwt_manager.create_refresh_token(user_id)
-        
-        # Guardar user_id en sesión (opcional, ahora usamos JWT)
-        session['user_id'] = user_id
-        
+        print("Tokens creados")
+
         frontend_url = google_client.frontend_url
+        redirect_url = f'{frontend_url}/auth/callback?access_token={access_token}&refresh_token={refresh_token}'
+        print(f"Redirigiendo a: {redirect_url[:80]}...")
+        
         # Devolver tokens al frontend (Vue)
-        return redirect(f'{frontend_url}/#/auth/callback?access_token={access_token}&refresh_token={refresh_token}')
+        return redirect(redirect_url)
         
     except Exception:
         import traceback
         traceback.print_exc()  # Para debugging
-        return redirect(url_for('home'))
+        frontend_url = google_client.frontend_url
+        return redirect(f'{frontend_url}/login?error=auth_failed')
 
 @bp.route('/logout')
 def logout():
     """Cerrar sesión"""
     session.clear()
-    return redirect('http://localhost:5173/#/login')
+    frontend_url = google_client.frontend_url
+    return redirect(f'{frontend_url}/login')

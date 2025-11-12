@@ -1,7 +1,7 @@
 """Controlador de autenticación general (no OAuth)"""
 from flask import Blueprint, request, jsonify
 from src.core.jwt_manager import jwt_manager
-from src.web.helpers.jwt_helpers import jwt_required
+from src.web.handlers.jwt_helpers import jwt_required
 
 bp = Blueprint('auth_api', __name__, url_prefix='/api/auth')
 
@@ -102,9 +102,11 @@ def get_current_user(current_user_id):
         return jsonify({
             'id': user.id,
             'email': user.email,
-            'alias': user.alias,
-            'created_at': user.created_at.isoformat() if user.created_at else None,
-            'updated_at': user.updated_at.isoformat() if user.updated_at else None
+            'name': user.name,
+            'lastname': user.lastname,
+            'avatar': user.avatar,
+            'active': user.active,
+            'created_at': user.fecha_creacion.isoformat() if user.fecha_creacion else None
         }), 200
         
     except Exception as e:
