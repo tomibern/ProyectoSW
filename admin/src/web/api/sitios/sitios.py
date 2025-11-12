@@ -1,4 +1,6 @@
 # admin/web/api/sitios.py
+from flask import Blueprint, jsonify
+from src.core.board.sitiosHistoricos import SitiosHistoricos
 from flask import Blueprint, jsonify, request
 from src.core.board.sitiosHistoricos import SitiosHistoricos as Sitio
 from src.core.board.user import User
