@@ -2,14 +2,8 @@
   <div class="min-h-screen flex flex-col bg-gray-50 text-gray-800">
     <!-- Header -->
     <header class="main-header bg-white shadow-md">
-        <h1 class="text-2xl font-bold text-blue-700">Portal de Sitios</h1>
+        <h1 @click="goToHome" class="text-2xl font-bold text-blue-700 logo-title">Portal de Sitios</h1>
         <nav class="header-nav space-x-6 text-gray-600 flex items-center">
-          <RouterLink
-            to="/"
-            class="hover:text-blue-700 transition-colors"
-            active-class="font-semibold text-blue-700"
-            >Inicio</RouterLink
-          >
           <RouterLink
             to="/about"
             class="hover:text-blue-700 transition-colors"
@@ -66,6 +60,10 @@ import { useAuth } from '@/composables/useAuth'
 const router = useRouter()
 const { isAuthenticated, logout } = useAuth()
 
+const goToHome = () => {
+  router.push('/')
+}
+
 const goToLogin = () => {
   router.push('/login')
 }
@@ -83,6 +81,17 @@ const handleLogout = () => {
   padding-top: 10px;
   justify-content: space-between;
 }
+
+.logo-title {
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.logo-title:hover {
+  opacity: 0.8;
+  transform: scale(1.02);
+}
+
 .header-nav{
   display: flex;
   gap: 10px;
