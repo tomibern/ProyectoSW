@@ -281,7 +281,6 @@ def agregar_imagen(id):
         db.session.commit()
 
 
-        flash("Imagen subida correctamente")
         return redirect(url_for("sitios-historicos.detalle_sitio", id=id))
 
     return render_template("sitiosHistoricos/agregar_imagen.html", sitio=sitio)
