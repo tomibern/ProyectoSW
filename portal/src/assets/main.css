@@ -1,5 +1,10 @@
 @import './base.css';
-
+main{
+  display: flex;
+  flex-direction: column;
+  min-height: 80vh;
+  height: 100%;
+}
 /* MOBILE FIRST - Base styles */
 * {
   box-sizing: border-box;
