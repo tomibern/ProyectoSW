@@ -2,6 +2,7 @@ import { createRouter, createWebHistory } from 'vue-router'
 import HomeView from '../views/HomeView.vue'
 import MapView from '../views/MapView.vue'
 import SitiosView from '@/views/SitiosView.vue'
+import ProfileView from '@/views/ProfileView.vue'
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -26,6 +27,11 @@ const router = createRouter({
       name: 'sitios',
       component: SitiosView,
     },
+    {
+      path: '/perfil',
+      name: 'perfil',
+      component: ProfileView,
+    }
   ],
 })
 
