@@ -1,10 +1,10 @@
 <template>
   <div class="profile-root">
     <header class="profile-header">
-      <img v-if="profilePicture" :src="profilePicture" alt="avatar" class="avatar" />
+      <img v-if="profilePicture" :src="profilePicture" :alt="profileName" class="avatar" />
       <div class="profile-info">
         <h1 class="name">{{ profileName }}</h1>
-        <p class="email">{{ profileEmail }}</p>
+        <p v-if="profileEmail" class="email">{{ profileEmail }}</p>
       </div>
     </header>
 
@@ -76,15 +76,19 @@ import { getPerfil, getReviews, getFavorites } from '@/api/perfil';
 export default {
   name: 'ProfileView',
   computed: {
+    // Backend returns { id, name, lastname, email, avatar }
     profileName() {
-      // handle different shapes returned by Google or backend
-      return this.profile.name || this.profile.displayName || this.profile.given_name || (this.profile?.emails && this.profile.emails[0]?.value) || 'Usuario';
+      const name = this.profile?.name || '';
+      const lastname = this.profile?.lastname || '';
+      const full = [name, lastname].filter(Boolean).join(' ');
+      return full || 'Usuario';
     },
     profileEmail() {
-      return this.profile.email || (this.profile?.emails && this.profile.emails[0]?.value) || '';
+      return this.profile?.email || '';
     },
     profilePicture() {
-      return this.profile.picture || this.profile.image || this.profile.avatar || this.profile.photoUrl || '';
+      // backend field is `avatar`
+      return this.profile?.avatar || '';
     }
   },
   data() {
@@ -106,8 +110,12 @@ export default {
       try {
         this.loading = true;
         const data = await getPerfil();
-        // expecting google profile fields: name, email, picture
-        this.profile = data;
+        // backend returns { id, name, lastname, email, avatar }
+        this.profile = data || {};
+      } catch (err) {
+        // Log error; route is expected to be protected so unauthenticated responses shouldn't reach the UI
+        console.error('Error loading profile:', err);
+        this.profile = {};
       } finally {
         this.loading = false;
       }
