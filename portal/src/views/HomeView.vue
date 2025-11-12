@@ -42,7 +42,7 @@
 import { ref, onMounted } from 'vue'
 import { useAuth } from '@/composables/useAuth'
 import "@/assets/home.css";
-import { getSitios, getMasRecientes} from "@/api/sitios/sitios";
+import { getSitios } from "@/api/sitios/sitios";
 
 export default {
   name: "HomeView",
