@@ -23,6 +23,12 @@
             active-class="font-semibold text-blue-700"
             >Mapa</RouterLink
           >
+          <RouterLink
+            to="/sitios"
+            class="hover:text-blue-700 transition-colors"
+            active-class="font-semibold text-blue-700"
+            >Sitios Historicos</RouterLink
+          >
         </nav>
       </div>
     </header>

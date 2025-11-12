@@ -42,7 +42,7 @@
 import { ref, onMounted } from 'vue'
 import { useAuth } from '@/composables/useAuth'
 import "@/assets/home.css";
-import { getSitios } from "@/api/sitios/sitios";
+import { getSitios, getMasRecientes} from "@/api/sitios/sitios";
 
 export default {
   name: "HomeView",
@@ -82,6 +82,15 @@ export default {
   async mounted() {
     const sitios = await getSitios();
     this.sections[0].items = sitios.map(s => ({
+      id: s.id,
+      name: s.name,
+      ciudad: s.ciudad,
+      provincia: s.provincia,
+      image: s.image || "https://picsum.photos/300/200"
+    }));
+
+    const sitiosMasRecientes = await getMasRecientes();
+    this.sections[1].items = sitiosMasRecientes.map(s => ({
       id: s.id,
       name: s.name,
       ciudad: s.ciudad,
