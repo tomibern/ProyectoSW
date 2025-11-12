@@ -18,7 +18,7 @@ class GoogleOAuthClient:
         self.client_id = app.config["GOOGLE_CLIENT_ID"]
         self.client_secret = app.config["GOOGLE_CLIENT_SECRET"]
         self.redirect_uri = app.config["GOOGLE_REDIRECT_URI"]
-        
+        self.frontend_url = app.config["FRONTED_URL"]
         # Scopes de Google
         self.scopes = [
             'openid',

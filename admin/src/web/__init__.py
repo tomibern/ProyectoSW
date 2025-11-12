@@ -4,6 +4,7 @@ from .handlers import auth
 from .config import config
 from ..core import database
 from ..core.google_client import google_client
+from ..core.jwt_manager import jwt_manager
 from .controllers.user import bp as user_bp
 from .controllers.auth import bp as auth_bp
 from .controllers.tag import bp as tag_bp
@@ -18,6 +19,7 @@ from flask_cors import CORS
 
 from .api.sitios.sitios import sitios_api as sitios_api_bp
 from .api.auth.authGoogleController import bp as google_auth_bp
+from .api.auth.authController import bp as auth_api_bp
 
 def create_app(env='development', static_folder="../../static"):
     app = Flask(__name__, static_folder=static_folder)
@@ -27,6 +29,8 @@ def create_app(env='development', static_folder="../../static"):
     database.init_app(app)
     # Inicializar cliente de google
     google_client.init_app(app)
+    # Inicializar JWT manager
+    jwt_manager.init_app(app)
 
     init_session(app)
 
@@ -86,6 +90,7 @@ def create_app(env='development', static_folder="../../static"):
     #API
     app.register_blueprint(sitios_api_bp, url_prefix='/api')
     app.register_blueprint(google_auth_bp)
+    app.register_blueprint(auth_api_bp)
 
     #///// manejo de errores /////
     app.register_error_handler(404, error.not_found)

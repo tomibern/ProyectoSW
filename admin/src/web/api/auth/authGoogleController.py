@@ -1,6 +1,7 @@
 # src/web/controllers/auth_google.py
-from flask import Blueprint, redirect, request, session, url_for, app
+from flask import Blueprint, redirect, request, session, url_for, jsonify
 from src.core.google_client import google_client
+from src.core.jwt_manager import jwt_manager
 import os
 
 bp = Blueprint('auth_google', __name__, url_prefix='/api/auth/google')
@@ -60,11 +61,16 @@ def callback():
         # Guardar o actualizar usuario OAuth (maneja usuarios existentes automáticamente)
         user_id = OauthUser.save_or_update_oauth_user(user_info, credentials_data)
         
-        # Guardar user_id en sesión
+        # Crear JWT tokens
+        access_token = jwt_manager.create_access_token(user_id)
+        refresh_token = jwt_manager.create_refresh_token(user_id)
+        
+        # Guardar user_id en sesión (opcional, ahora usamos JWT)
         session['user_id'] = user_id
         
-        # Redirigir al home de Flask
-        return redirect(url_for('home'))
+        frontend_url = google_client.frontend_url
+        # Devolver tokens al frontend (Vue)
+        return redirect(f'{frontend_url}/#/auth/callback?access_token={access_token}&refresh_token={refresh_token}')
         
     except Exception:
         import traceback
