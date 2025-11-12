@@ -17,18 +17,17 @@ def login():
         
         return redirect(authorization_url)
     except Exception:
-        return redirect('http://localhost:5173/#/login?error=config_error')
+        return redirect(url_for('home'))
 
 @bp.route('/callback')
 def callback():
     """Google redirige aquí después de autorizar"""
-    frontend_url = 'http://localhost:5173'
     
     try:
         # Validar state
         state = session.get('oauth_state')
         if not state:
-            return redirect(f'{frontend_url}/#/login?error=invalid_state')
+            return redirect(url_for('home'))
         
         # Intercambiar código por token
         credentials = google_client.exchange_code_for_token(request.url, state)
@@ -57,23 +56,20 @@ def callback():
             'expiry': credentials.expiry,
             'scopes': credentials.granted_scopes
         }
-        
+        print("ouath")
         # Guardar o actualizar usuario OAuth (maneja usuarios existentes automáticamente)
         user_id = OauthUser.save_or_update_oauth_user(user_info, credentials_data)
         
+        # Guardar user_id en sesión
+        session['user_id'] = user_id
         
-        ##
-        # O generar JWT para Vue
-        # from flask_jwt_extended import create_access_token
-        # access_token = create_access_token(identity=user.id)
-        
-        # Redirigir a Vue con token
-        frontend_url = 'http://localhost:5173'
-        # return redirect(f'{frontend_url}/#/auth/callback?token={access_token}')
-        ##
+        # Redirigir al home de Flask
+        return redirect(url_for('home'))
         
     except Exception:
-        return redirect(f'{frontend_url}/#/login?error=auth_failed')
+        import traceback
+        traceback.print_exc()  # Para debugging
+        return redirect(url_for('home'))
 
 @bp.route('/logout')
 def logout():

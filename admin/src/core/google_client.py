@@ -12,7 +12,9 @@ class GoogleOAuthClient:
             self.init_app(app)
     
     def init_app(self, app):
-       
+        # Permitir HTTP en desarrollo (solo para testing local)
+        os.environ['OAUTHLIB_INSECURE_TRANSPORT'] = '1'
+        
         self.client_id = app.config["GOOGLE_CLIENT_ID"]
         self.client_secret = app.config["GOOGLE_CLIENT_SECRET"]
         self.redirect_uri = app.config["GOOGLE_REDIRECT_URI"]
