@@ -1,11 +1,12 @@
 from sqlalchemy.orm import Mapped, mapped_column, relationship
-from sqlalchemy import ForeignKey, DateTime, String
+from sqlalchemy import ForeignKey, DateTime, String, Table
 from ..database import Base, db
 from .role import Role
 from typing import Self, Optional
 from .role import RoleEnum
 from datetime import datetime
 from ..utils import hash_password, verify_password
+from .sitiosHistoricos import SitiosHistoricos
 
 class UserRegistration():
     email: str
@@ -29,6 +30,9 @@ class User(Base):
     role: Mapped[Role] = relationship(Role)
     block :Mapped[bool] = mapped_column(default=False, nullable=False)
     avatar: Mapped[str] = mapped_column(String(255), nullable=True)
+
+    favoritos_usuario: Mapped[list["Favorito"]] = relationship("Favorito", back_populates="usuario")
+
 
     def __repr__(self):
         role_name = self.role.name if self.role else None
