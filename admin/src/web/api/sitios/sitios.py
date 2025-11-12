@@ -17,6 +17,11 @@ def obtener_sitios():
     sitios = db.session.query(Sitio).all()
     return jsonify([s.to_dict() for s in sitios])
 
+@sitios_api.route('/sites/recent', methods=['GET'])
+def obtener_sitios_recientes():
+    sitios = Sitio.masRecientes()
+    return jsonify([s.to_dict() for s in sitios])
+
 
 @sitios_api.route("/sites", methods=["POST"])
 def crear_sitio():

@@ -1,0 +1,15 @@
+from sqlalchemy import ForeignKey, DateTime
+from sqlalchemy.orm import Mapped, mapped_column, relationship
+from ..database import Base, db
+from datetime import datetime
+
+class imagenes_sitio(Base):
+    __tablename__ = "imagenes_sitio"
+
+    id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
+    sitio_id: Mapped[int] = mapped_column(ForeignKey("sitiosHistoricos.id"), nullable=False)
+    url_imagen: Mapped[str] = mapped_column(nullable=False)
+    descripcion: Mapped[str] = mapped_column(nullable=True)
+    fecha_subida: Mapped[DateTime] = mapped_column(DateTime, default=datetime.now(), nullable=False)
+
+   

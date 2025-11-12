@@ -7,6 +7,7 @@ from geoalchemy2.shape import to_shape
 from ..database import Base, db
 from typing import List
 
+
 from .sitio_tag import sitio_tag
 
 import enum
@@ -72,5 +73,8 @@ class SitiosHistoricos(Base):
             "isVisible": self.isVisible,
             "borrado": self.borrado
         }
+    
+    def masRecientes(limit: int = 5):
+        return db.session.query(SitiosHistoricos).filter_by(borrado=False).order_by(SitiosHistoricos.fechaDeRegistro.desc()).limit(limit).all()
     
 
