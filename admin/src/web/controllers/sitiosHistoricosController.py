@@ -9,6 +9,11 @@ import pandas as pd
 from datetime import datetime
 from src.core.board.permissions import PermissionEnum
 from src.web.handlers.auth  import login_required, check
+from src.web.extensions.minio_client import get_minio_client
+from src.core.board.imagenes_sitio import imagenes_sitio as ImagenSitio
+from flask import current_app
+import uuid
+from src.core.database import db
 
 bp = Blueprint('sitios-historicos', __name__, url_prefix='/sitiosHistoricos')
 
@@ -227,3 +232,57 @@ def eliminar_sitio(id):
     except Exception as e:
         flash(f"Error al eliminar el sitio: {str(e)}", "danger")
     return redirect(url_for('sitios-historicos.listar_sitios'))
+
+@bp.route('/agregar_imagen/<int:id>', methods=['GET', 'POST'])
+@login_required
+@check(PermissionEnum.SITE_UPDATE)
+def agregar_imagen(id):
+    sitio = SitiosHistoricosService.obtener_por_id(id)
+    if not sitio:
+        flash("Sitio no encontrado", "danger")
+        return redirect(url_for('sitios-historicos.listar_sitios'))
+    if request.method == 'GET':
+        return render_template('sitiosHistoricos/agregar_imagen.html', sitio=sitio)
+    
+    if request.method == "POST":
+        file = request.files["imagen"]
+        descripcion = request.form.get("descripcion", "")
+
+        if not file:
+            flash("Debes seleccionar una imagen")
+            return redirect(request.url)
+
+        minio_client = get_minio_client()
+        bucket = current_app.config["MINIO_BUCKET"]
+
+        # Nombre único para evitar conflictos
+        folder = current_app.config.get("MINIO_UPLOAD_FOLDER", "")
+        nombre_archivo = f"{folder}/{uuid.uuid4()}_{file.filename}"
+
+        # Subir a MinIO
+        minio_client.put_object(
+            bucket_name=bucket,
+            object_name=nombre_archivo,
+            data=file.stream,
+            length=-1,
+            part_size=10 * 1024 * 1024,
+            content_type=file.content_type
+        )
+
+        # Construir la URL pública 
+        url_imagen = f"http://{current_app.config['MINIO_SERVER']}/{bucket}/public/{nombre_archivo}"
+
+        nueva_imagen = ImagenSitio(
+            sitio_id=id,
+            url_imagen=url_imagen,
+            descripcion=descripcion
+        )
+        db.session.add(nueva_imagen)
+        db.session.commit()
+
+
+        flash("Imagen subida correctamente")
+        return redirect(url_for("sitios-historicos.detalle_sitio", id=id))
+
+    return render_template("sitiosHistoricos/agregar_imagen.html", sitio=sitio)
+
