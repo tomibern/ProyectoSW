@@ -55,6 +55,10 @@ class OauthUser(Base):
         return db.session.query(cls).filter_by(email=email).first()
     
     @classmethod
+    def find_by_id(cls, id: int) -> Optional[Self]:
+        return db.session.query(cls).filter_by(id=id).first()
+    
+    @classmethod
     def has_oauth_credentials(cls, email: str) -> bool:
         """Verificar si un usuario tiene credenciales OAuth por email"""
         return cls.find_by_email(email) is not None

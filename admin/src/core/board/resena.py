@@ -3,6 +3,7 @@ from sqlalchemy import String, DateTime, Integer, Text, ForeignKey, Enum
 from datetime import datetime
 from ..database import Base, db
 from typing import Optional
+from src.core.board.user import User
 import enum
 
 class EstadoResena(enum.Enum):
@@ -15,8 +16,7 @@ class Resena(Base):
     
     id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
     sitio_id: Mapped[int] = mapped_column(ForeignKey("sitiosHistoricos.id"), nullable=False)
-    usuario_email: Mapped[str] = mapped_column(String(255), nullable=False)
-    usuario_alias: Mapped[str] = mapped_column(String(100), nullable=False)
+    usuario_id: Mapped[int] = mapped_column(ForeignKey("users.id"), nullable=False)
     calificacion: Mapped[int] = mapped_column(Integer, nullable=False)  # 1-5
     contenido: Mapped[str] = mapped_column(Text, nullable=False)
     estado: Mapped[str] = mapped_column(String(20), default=EstadoResena.PENDIENTE.value, nullable=False)
@@ -28,7 +28,8 @@ class Resena(Base):
     # Relaciones
     sitio: Mapped["SitiosHistoricos"] = relationship("SitiosHistoricos", backref="resenas")
     moderador: Mapped[Optional["User"]] = relationship("User", backref="resenas_moderadas")
-    
+    usuario: Mapped["User"] = relationship("User", backref="resenas")
+
     def __repr__(self):
         return f"<Resena(id={self.id}, sitio_id={self.sitio_id}, calificacion={self.calificacion}, estado='{self.estado}')>"
     
