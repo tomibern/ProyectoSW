@@ -49,7 +49,7 @@ def listar_favoritos():
 
 from src.core.board.favorito import Favorito
 
-@sitios_api.route("/favorite/<int:sitio_id>", methods=["POST"])
+@sitios_api.route("/<int:sitio_id>/favorite", methods=["POST"])
 @jwt_required
 def agregar_favorito(sitio_id):
     usuario = User.find_by_id(get_current_user_id())
@@ -62,7 +62,7 @@ def agregar_favorito(sitio_id):
         return jsonify({"error": "Sitio no encontrado"}), 404
     return jsonify({"message": "Agregado a favoritos"}), 201
 
-@sitios_api.route("/favorite/<int:sitio_id>", methods=["DELETE"])
+@sitios_api.route("/<int:sitio_id>/favorite", methods=["DELETE"])
 @jwt_required
 def quitar_favorito(sitio_id):
     usuario = User.find_by_id(get_current_user_id())
@@ -74,7 +74,7 @@ def quitar_favorito(sitio_id):
 
 
 # Listar reseñas de un sitio
-@sitios_api.route("/reviews/<int:sitio_id>", methods=["GET"])
+@sitios_api.route("/<int:sitio_id>/reviews", methods=["GET"])
 def listar_resenias(sitio_id):
     resenas, total, total_paginas = Resena.buscar_con_filtros({"sitio_id": sitio_id})
     return jsonify([{
@@ -88,7 +88,7 @@ def listar_resenias(sitio_id):
     } for r in resenas])
 
 # Crear reseña
-@sitios_api.route("/reviews/<int:sitio_id>", methods=["POST"])
+@sitios_api.route("/<int:sitio_id>/reviews", methods=["POST"])
 @jwt_required
 def crear_resenia(sitio_id):
     usuario = User.find_by_id(get_current_user_id())
