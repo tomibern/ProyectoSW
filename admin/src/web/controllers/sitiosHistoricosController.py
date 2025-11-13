@@ -345,3 +345,18 @@ def elegir_portada(id_sitio, id_imagen):
     flash("Portada actualizada correctamente")
     return redirect(url_for('sitios-historicos.listado_imagenes', id=id_sitio))
 
+@bp.route('/eliminar_imagen/<int:id_sitio>/<int:id_imagen>', methods=['POST'])
+@login_required
+@check(PermissionEnum.SITE_UPDATE)
+def eliminar_imagen(id_sitio, id_imagen):
+    imagen = db.session.query(ImagenSitio).filter_by(id=id_imagen, sitio_id=id_sitio).first()
+    if not imagen:
+        flash("Imagen no encontrada")
+        return redirect(url_for('sitios-historicos.listado_imagenes', id=id_sitio))
+
+    db.session.delete(imagen)
+    db.session.commit()
+    flash("Imagen eliminada correctamente")
+    return redirect(url_for('sitios-historicos.listado_imagenes', id=id_sitio))
+
+
