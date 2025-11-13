@@ -6,7 +6,6 @@ from typing import Self, Optional
 from .role import RoleEnum
 from datetime import datetime
 from ..utils import hash_password, verify_password
-from .sitiosHistoricos import SitiosHistoricos
 
 class UserRegistration():
     email: str
@@ -28,8 +27,20 @@ class User(Base):
     role: Mapped[Role] = relationship(Role)
     block :Mapped[bool] = mapped_column(default=False, nullable=False)
     avatar: Mapped[str] = mapped_column(String(255), nullable=True)
-
-    favoritos_usuario: Mapped[list["Favorito"]] = relationship("Favorito", back_populates="usuario")
+    
+    # Relaciones
+    oauth_user: Mapped[Optional["OauthUser"]] = relationship(
+        "OauthUser",
+        foreign_keys="OauthUser.id",
+        back_populates="usuario",
+        uselist=False
+    )
+    resenas_moderadas: Mapped[list["Resena"]] = relationship(
+        "Resena",
+        foreign_keys="Resena.moderador_id",
+        back_populates="moderador"
+    )
+    
 
 
     def __repr__(self):
