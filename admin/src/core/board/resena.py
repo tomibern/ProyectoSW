@@ -27,8 +27,8 @@ class Resena(Base):
     
     # Relaciones
     sitio: Mapped["SitiosHistoricos"] = relationship("SitiosHistoricos", backref="resenas")
-    moderador: Mapped[Optional["User"]] = relationship("User", backref="resenas_moderadas")
-    usuario: Mapped["User"] = relationship("User", backref="resenas")
+    moderador: Mapped[Optional["User"]] = relationship("User", foreign_keys=[moderador_id], backref="resenas_moderadas")
+    usuario: Mapped["User"] = relationship("User", foreign_keys=[usuario_id], backref="resenas")
 
     def __repr__(self):
         return f"<Resena(id={self.id}, sitio_id={self.sitio_id}, calificacion={self.calificacion}, estado='{self.estado}')>"

@@ -18,7 +18,8 @@ def jwt_required(f):
     def decorated_function(*args, **kwargs):
         # Obtener token del header Authorization
         auth_header = request.headers.get('Authorization')
-        
+        print(f"[jwt_required] Header recibido: {auth_header}")
+
         if not auth_header:
             return jsonify({'error': 'No authorization header'}), 401
         
