@@ -24,21 +24,27 @@
           >
         </nav>
         
-        <!-- Botón de autenticación -->
-        <button 
-          v-if="!isAuthenticated"
-          @click="goToLogin"
-          class="btn-login-header"
-        >
-          Iniciar sesión
-        </button>
-        <button 
-          v-else
-          @click="handleLogout"
-          class="btn-logout-header"
-        >
-          Cerrar sesión
-        </button>
+        <!-- Botón de autenticación / menú de usuario -->
+        <div class="auth-area">
+          <button
+            v-if="!isAuthenticated"
+            @click="goToLogin"
+            class="btn-login-header"
+          >
+            Iniciar sesión
+          </button>
+
+          <div v-else class="user-menu">
+            <button type="button" class="user-toggle" @click.stop="showMenu = !showMenu" aria-haspopup="true" :aria-expanded="showMenu">
+              Cuenta
+              <span class="caret">▾</span>
+            </button>
+            <div v-if="showMenu" class="user-dropdown" role="menu">
+              <button class="dropdown-item" @click="goToProfile">Ver perfil</button>
+              <button class="dropdown-item" @click="handleLogout">Cerrar sesión</button>
+            </div>
+          </div>
+        </div>
     </header>
 
     <!-- Main content -->
@@ -60,6 +66,10 @@ import { useAuth } from '@/composables/useAuth'
 const router = useRouter()
 const { isAuthenticated, logout } = useAuth()
 
+import { ref, onMounted } from 'vue'
+
+const showMenu = ref(false)
+
 const goToHome = () => {
   router.push('/')
 }
@@ -68,9 +78,25 @@ const goToLogin = () => {
   router.push('/login')
 }
 
-const handleLogout = () => {
-  logout()
+const goToProfile = () => {
+  showMenu.value = false
+  router.push('/perfil')
 }
+
+const handleLogout = async () => {
+  showMenu.value = false
+  await logout()
+  router.push('/')
+}
+
+// small directive replacement for click.outside used in template
+onMounted(() => {
+  document.addEventListener('click', (e) => {
+    const menu = document.querySelector('.user-menu')
+    if (!menu) return
+    if (!menu.contains(e.target)) showMenu.value = false
+  })
+})
 </script>
 
 <style scoped>
@@ -132,5 +158,13 @@ const handleLogout = () => {
   background: #dc2626;
   transform: translateY(-1px);
 }
+
+.auth-area { display:flex; align-items:center; }
+.user-menu { position: relative; }
+.user-toggle { padding: 8px 12px; border-radius:6px; background:#fff; border:1px solid #ddd; cursor:pointer }
+.user-toggle .caret { margin-left:8px }
+.user-dropdown { position:absolute; right:0; top:calc(100% + 6px); background:#fff; border:1px solid #ddd; box-shadow:0 4px 10px rgba(0,0,0,0.08); border-radius:6px; min-width:160px; z-index:50 }
+.dropdown-item { display:block; width:100%; padding:10px 12px; text-align:left; background:transparent; border:none; cursor:pointer }
+.dropdown-item:hover { background:#f3f4f6 }
 </style>
 
