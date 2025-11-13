@@ -16,29 +16,28 @@ def jwt_required(f):
     """
     @wraps(f)
     def decorated_function(*args, **kwargs):
-        # Obtener token del header Authorization
-        auth_header = request.headers.get('Authorization')
-        print(f"[jwt_required] Header recibido: {auth_header}")
-
-        if not auth_header:
-            return jsonify({'error': 'No authorization header'}), 401
-        
-        if not auth_header.startswith('Bearer '):
-            return jsonify({'error': 'Invalid authorization header format'}), 401
-        
         try:
+            # Obtener token del header Authorization
+            auth_header = request.headers.get('Authorization')
+            if not auth_header or not auth_header.startswith('Bearer '):
+                return jsonify({'error': 'No token provided'}), 401
+            
             token = auth_header.split(' ')[1]
+            
+            # Verificar token y obtener user_id
             user_id = jwt_manager.verify_access_token(token)
             
-            # Pasar el user_id como argumento a la función
-            return f(current_user_id=user_id, *args, **kwargs)
-            
+            # Pasar user_id como primer argumento a la función decorada
+            return f(user_id, *args, **kwargs)
+        
         except ValueError as e:
             return jsonify({'error': str(e)}), 401
+        
         except Exception as e:
             return jsonify({'error': 'Token verification failed'}), 401
     
     return decorated_function
+
 
 
 def get_current_user_id():
