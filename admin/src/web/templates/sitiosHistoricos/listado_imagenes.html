@@ -25,7 +25,7 @@
     <div class="card-body">
         <h5 class="card-title">Titulo: {{ img.titulo }}</h5>
         <p class="card-text">Descripción: {{ img.descripcion }}</p>
-
+        <img src="{{ img.url_imagen }}" class="card-img-top" >
         <div class="d-flex gap-2">
             {% if img.id != portada_id %}
             <form action="{{ url_for('sitios-historicos.elegir_portada', id_sitio=sitio.id, id_imagen=img.id) }}" method="POST" class="d-inline">

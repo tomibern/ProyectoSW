@@ -303,7 +303,7 @@ def agregar_imagen(id):
     )
 
     # Construir la URL pública 
-    url_imagen = f"http://{current_app.config['MINIO_SERVER']}/{bucket}/public/{nombre_archivo}"
+    url_imagen = f"http://{current_app.config['MINIO_SERVER']}/{bucket}/{nombre_archivo}"
 
     nueva_imagen = ImagenSitio(
         sitio_id=id,
