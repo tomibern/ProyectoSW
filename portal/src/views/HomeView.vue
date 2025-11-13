@@ -1,7 +1,7 @@
 <template>
   <div class="home-container">
-    <!-- USER HEADER -->
-    <header class="user-header">
+    <!-- USER HEADER - Solo mostrar si hay token -->
+    <header class="user-header" v-if="isAuthenticated">
       <div class="user-info">
         <span class="welcome">Bienvenido, <strong>{{ 'Usuario' }}</strong></span>
         <span class="user-email">{{ userEmail }}</span>
@@ -39,7 +39,8 @@
 </template>
 
 <script>
-import { ref, onMounted } from 'vue'
+import { onMounted } from 'vue'
+import { useRouter } from 'vue-router'
 import { useAuth } from '@/composables/useAuth'
 import "@/assets/home.css";
 import { getSitios } from "@/api/sitios/sitios";
@@ -47,12 +48,14 @@ import { getSitios } from "@/api/sitios/sitios";
 export default {
   name: "HomeView",
   setup() {
-    const { logout, userEmail, getCurrentUser } = useAuth()
+    const router = useRouter()
+    const { logout, userEmail, getCurrentUser, isAuthenticated } = useAuth()
     
     onMounted(async () => {
       try {
-        // Obtener información del usuario si no está cargada
-        if (!userEmail.value) {
+        // Obtener información del usuario si hay token y no está cargada
+        const token = localStorage.getItem('access_token')
+        if (token && !userEmail.value) {
           await getCurrentUser()
         }
       } catch (error) {
@@ -64,9 +67,15 @@ export default {
       logout()
     }
 
+    const goToLogin = () => {
+      router.push('/login')
+    }
+
     return {
       userEmail,
       handleLogout,
+      goToLogin,
+      isAuthenticated,
     }
   },
   data() {
@@ -89,8 +98,8 @@ export default {
       image: s.image || "https://picsum.photos/300/200"
     }));
 
-    const sitiosMasRecientes = await getMasRecientes();
-    this.sections[1].items = sitiosMasRecientes.map(s => ({
+    // Usar los mismos sitios para la sección de recientes (temporalmente)
+    this.sections[1].items = sitios.slice(0, 3).map(s => ({
       id: s.id,
       name: s.name,
       ciudad: s.ciudad,
@@ -102,46 +111,97 @@ export default {
 </script>
 
 <style scoped>
+/* MOBILE FIRST - User Header */
 .user-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 16px 24px;
+  padding: 12px 16px;
   background: white;
   border-bottom: 1px solid #e0e0e0;
-  margin-bottom: 24px;
+  margin-bottom: 16px;
+  gap: 12px;
+  flex-wrap: wrap;
 }
 
 .user-info {
   display: flex;
   flex-direction: column;
   gap: 4px;
+  min-width: 0;
+  flex: 1;
 }
 
 .welcome {
-  font-size: 16px;
+  font-size: 14px;
   color: #333;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .user-email {
-  font-size: 13px;
+  font-size: 12px;
   color: #666;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .btn-logout {
-  padding: 8px 20px;
+  padding: 8px 16px;
   background: #ef4444;
   color: white;
   border: none;
   border-radius: 6px;
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 500;
   cursor: pointer;
   transition: all 0.3s ease;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .btn-logout:hover {
   background: #dc2626;
   transform: translateY(-1px);
+}
+
+/* TABLET - 768px */
+@media (min-width: 768px) {
+  .user-header {
+    padding: 16px 24px;
+    margin-bottom: 20px;
+    flex-wrap: nowrap;
+  }
+
+  .welcome {
+    font-size: 16px;
+  }
+
+  .user-email {
+    font-size: 13px;
+  }
+
+  .btn-logout {
+    padding: 8px 20px;
+    font-size: 14px;
+  }
+}
+
+/* DESKTOP - 1024px and up */
+@media (min-width: 1024px) {
+  .user-header {
+    padding: 16px 32px;
+    margin-bottom: 24px;
+  }
+
+  .welcome {
+    font-size: 17px;
+  }
+
+  .user-email {
+    font-size: 14px;
+  }
 }
 </style>

@@ -83,4 +83,6 @@ body {
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  /* Forzar scrollbar siempre visible para evitar saltos de layout */
+  overflow-y: scroll;
 }

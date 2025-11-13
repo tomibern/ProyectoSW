@@ -1,9 +1,19 @@
 @import './base.css';
+main{
+  display: flex;
+  flex-direction: column;
+  min-height: 80vh;
+  height: 100%;
+}
+/* MOBILE FIRST - Base styles */
+* {
+  box-sizing: border-box;
+}
 
 #app {
-  max-width: 1280px;
+  width: 100%;
   margin: 0 auto;
-  padding: 2rem;
+  padding: 0;
   font-weight: normal;
 }
 
@@ -21,15 +31,16 @@ a,
   }
 }
 
-@media (min-width: 1024px) {
-  body {
-    display: flex;
-    place-items: center;
-  }
-
+/* TABLET - 768px and up */
+@media (min-width: 768px) {
   #app {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    padding: 0 2rem;
+    padding: 0;
+  }
+}
+
+/* DESKTOP - 1024px and up */
+@media (min-width: 1024px) {
+  #app {
+    max-width: 1400px;
   }
 }
