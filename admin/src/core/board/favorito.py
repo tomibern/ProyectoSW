@@ -13,5 +13,7 @@ class Favorito(Base):
     sitio_id: Mapped[int] = mapped_column(ForeignKey("sitiosHistoricos.id"), nullable=False)
     fecha_creacion: Mapped[datetime] = mapped_column(DateTime, default=datetime.now, nullable=False)
 
-    usuario: Mapped["OauthUser"] = relationship("OuathUser", back_populates="favoritos_usuario")
+    # Relaciones
+    usuario: Mapped["OauthUser"] = relationship("OauthUser", back_populates="favoritos")
+    sitio: Mapped["SitiosHistoricos"] = relationship("SitiosHistoricos", back_populates="favoritos")
 
