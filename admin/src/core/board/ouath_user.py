@@ -1,5 +1,6 @@
 from .user import User
 from .resena import Resena
+from .favorito import Favorito
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from sqlalchemy import String, DateTime, Integer, ForeignKey, Text
 from datetime import datetime
@@ -22,9 +23,20 @@ class OauthUser(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.now)
     updated_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.now, onupdate=datetime.now)
     
-    favoritos_usuario: Mapped[list["Favorito"]] = relationship("Favorito", back_populates="usuario")
-    usuario: Mapped["User"] = relationship("Usuario")
-    resenas: Mapped["Resena"] = relationship("Resena", back_populates="usuario")
+    # Relaciones
+    usuario: Mapped["User"] = relationship("User", foreign_keys=[id], back_populates="oauth_user")
+    favoritos: Mapped[list["Favorito"]] = relationship(
+        "Favorito",
+        foreign_keys="Favorito.user_id",
+        back_populates="usuario",
+        cascade="all, delete-orphan"
+    )
+    resenas: Mapped[list["Resena"]] = relationship(
+        "Resena",
+        foreign_keys="Resena.usuario_id",
+        back_populates="usuario",
+        cascade="all, delete-orphan"
+    )
     
     @classmethod
     def exist_user_id(cls, user_id: int) -> bool:
