@@ -9,11 +9,6 @@
       <button @click="handleLogout" class="btn-logout">Cerrar sesión</button>
     </header>
 
-    <!-- HERO -->
-    <section class="hero">
-      <h1 class="hero-title">Descubrí los mejores lugares</h1>
-      <input type="text" placeholder="Buscar sitios..." class="search-input" />
-    </section>
 
     <section v-for="section in sections" :key="section.title" class="section">
       <div class="section-header">
@@ -43,7 +38,7 @@ import { onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { useAuth } from '@/composables/useAuth'
 import "@/assets/home.css";
-import { getSitios } from "@/api/sitios/sitios";
+import { getSitios, getSitiosRecientes} from "@/api/sitios/sitios";
 
 export default {
   name: "HomeView",
@@ -90,16 +85,10 @@ export default {
 
   async mounted() {
     const sitios = await getSitios();
-    this.sections[0].items = sitios.map(s => ({
-      id: s.id,
-      name: s.name,
-      ciudad: s.ciudad,
-      provincia: s.provincia,
-      image: s.image || "https://picsum.photos/300/200"
-    }));
 
-    // Usar los mismos sitios para la sección de recientes (temporalmente)
-    this.sections[1].items = sitios.slice(0, 3).map(s => ({
+    //Solicito los sitios recientemente agre
+    const recientes = await getSitiosRecientes();
+    this.sections[1].items = recientes.slice(0, 10).map(s => ({
       id: s.id,
       name: s.name,
       ciudad: s.ciudad,

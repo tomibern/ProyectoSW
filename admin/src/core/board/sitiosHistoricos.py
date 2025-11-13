@@ -6,6 +6,7 @@ from geoalchemy2.types import Geography
 from geoalchemy2.shape import to_shape
 from ..database import Base, db
 from typing import List
+from src.core.board.imagenes_sitio import imagenes_sitio
 
 
 from .sitio_tag import sitio_tag
@@ -57,6 +58,15 @@ class SitiosHistoricos(Base):
             return punto.x  # longitud
         return None
     
+    def imagen_mas_vieja(self):
+        return (
+            db.session.query(imagenes_sitio)
+            .filter_by(sitio_id=self.id)
+            .order_by(imagenes_sitio.fecha_subida.asc())
+            .first()
+        )
+    
+
     def to_dict(self):
         return {
             "id": self.id,
@@ -71,7 +81,8 @@ class SitiosHistoricos(Base):
             "categoria": self.categoria,
             "fechaDeRegistro": self.fechaDeRegistro.isoformat() if self.fechaDeRegistro else None,
             "isVisible": self.isVisible,
-            "borrado": self.borrado
+            "borrado": self.borrado,
+            "image": self.imagen_mas_vieja().url_imagen if self.imagen_mas_vieja() else None
         }
 
     # Model convenience methods to avoid using db.session in controllers/blueprints
