@@ -20,8 +20,12 @@ from src.core.session import init_session
 from .handlers.maintenance import maintenance_required
 from flask_cors import CORS
 
+from .api.sitios.sitios import sitios_api as sitios_api_bp
 from .api.auth.authGoogleController import bp as google_auth_bp
 from .api.auth.authController import bp as auth_api_bp
+from .api.profile import profile_api as profile_api_bp
+
+from .storage import storage    
 from .api.sitios.sitios import sitios_api
 
 def create_app(env='development', static_folder="../../static"):
@@ -92,8 +96,10 @@ def create_app(env='development', static_folder="../../static"):
     app.register_blueprint(admin_bp)
 
     #API
+    app.register_blueprint(sitios_api_bp, url_prefix='/api')
+    app.register_blueprint(profile_api_bp, url_prefix='/api')
+    app.register_blueprint(google_auth_bp)
     app.register_blueprint(sitios_api, url_prefix='/api')
-    app.register_blueprint(auth_api_bp)
 
     #///// manejo de errores /////
     app.register_error_handler(404, error.not_found)
