@@ -315,3 +315,33 @@ def agregar_imagen(id):
     db.session.commit()
 
     return redirect(url_for("sitios-historicos.detalle_sitio", id=id))
+
+@bp.route('/listado_imagenes/<int:id>', methods=['GET'])
+@login_required
+@check(PermissionEnum.SITE_READ)
+def listado_imagenes(id):
+    imagenes = db.session.query(ImagenSitio).filter_by(sitio_id=id).all()
+    sitio = SitiosHistoricosService.obtener_por_id(id)
+    portada_id = sitio.portada_id if sitio else None
+    return render_template('sitiosHistoricos/listado_imagenes.html', imagenes=imagenes, sitio=sitio, portada_id=portada_id)
+
+@bp.route('/elegir_portada/<int:id_sitio>/<int:id_imagen>', methods=['POST'])
+@login_required
+@check(PermissionEnum.SITE_UPDATE)
+def elegir_portada(id_sitio, id_imagen):
+    sitio = SitiosHistoricosService.obtener_por_id(id_sitio)
+    if not sitio:
+        flash("Sitio no encontrado")
+        return redirect(url_for('sitios-historicos.listar_sitios'))
+
+    # Validar que la imagen pertenece al sitio
+    imagen = db.session.query(ImagenSitio).filter_by(id=id_imagen, sitio_id=id_sitio).first()
+    if not imagen:
+        flash("Imagen no válida para este sitio")
+        return redirect(url_for('sitios-historicos.listado_imagenes', id=id_sitio))
+
+    sitio.portada_id = imagen.id
+    db.session.commit()
+    flash("Portada actualizada correctamente")
+    return redirect(url_for('sitios-historicos.listado_imagenes', id=id_sitio))
+

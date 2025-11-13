@@ -15,7 +15,7 @@
     {% endif %}
   {% endwith %}
   <div>
-    <a href="{{ url_for('sitios-historicos.detalle_sitio',id=sitio.id)}}" class="btn btn-secondary volver-btn">Volver al detalle</a>
+        <a href="{{ url_for('sitios-historicos.listado_imagenes', id=sitio.id) }}" class="btn btn-outline-primary">Volver a Imagenes</a>
   </div>
   <h2>Agregar Imagen al sitio: {{ sitio.name }}</h2>
   <!-- Formulario -->
