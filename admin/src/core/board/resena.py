@@ -30,6 +30,7 @@ class Resena(Base):
     usuario: Mapped["OauthUser"] = relationship(
         "OauthUser",
         foreign_keys=[usuario_id],
+        primaryjoin="Resena.usuario_id==OauthUser.id",
         back_populates="resenas"
     )
     moderador: Mapped[Optional["User"]] = relationship(

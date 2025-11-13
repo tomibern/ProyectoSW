@@ -14,15 +14,17 @@ from .controllers.resenas import bp as resenas_bp
 from src.core.session import init_session
 from src.web.handlers.auth import has_permission
 from src.web import helpers
+from .api.sitios.sitios import sitios_api as sitios_api_bp
 
 from src.web.controllers.adminController import bp as admin_bp
 from src.core.session import init_session
 from .handlers.maintenance import maintenance_required
 from flask_cors import CORS
 
-from .api.auth.authGoogleController import bp as google_auth_bp
 from .api.auth.authController import bp as auth_api_bp
-from .api.sitios.sitios import sitios_api
+from .api.profile import profile_api as profile_api_bp
+
+from .storage import storage    
 
 def create_app(env='development', static_folder="../../static"):
     app = Flask(__name__, static_folder=static_folder)
@@ -88,12 +90,13 @@ def create_app(env='development', static_folder="../../static"):
     app.register_blueprint(auth_bp)
     app.register_blueprint(tag_bp)
     app.register_blueprint(resenas_bp)
-    app.register_blueprint(google_auth_bp)
     app.register_blueprint(admin_bp)
 
     #API
-    app.register_blueprint(sitios_api, url_prefix='/api')
-    app.register_blueprint(auth_api_bp)
+    app.register_blueprint(auth_api_bp, url_prefix='/api/auth')
+    app.register_blueprint(sitios_api_bp)
+    app.register_blueprint(profile_api_bp, url_prefix='/api')
+    app.register_blueprint(google_auth_bp, name='auth_google_api')
 
     #///// manejo de errores /////
     app.register_error_handler(404, error.not_found)

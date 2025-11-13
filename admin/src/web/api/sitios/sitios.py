@@ -6,7 +6,7 @@ from src.core.database import db
 from src.core.board.resena import Resena
 from src.web.handlers.jwt_helpers import get_current_user_id,jwt_required
 from src.core.board.user import User
-sitios_api = Blueprint('sitios_api', __name__, url_prefix='/api/sitios')
+sitios_api = Blueprint('sitios_api_bp', __name__, url_prefix='/api/sitios')
 
 
 # Obtener todos los sitios
