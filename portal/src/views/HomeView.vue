@@ -9,6 +9,11 @@
       <button @click="handleLogout" class="btn-logout">Cerrar sesión</button>
     </header>
 
+    <!-- HERO -->
+    <section class="hero">
+      <h1 class="hero-title">Descubrí los mejores lugares</h1>
+      <input type="text" placeholder="Buscar sitios..." class="search-input" />
+    </section>
 
     <section v-for="section in sections" :key="section.title" class="section">
       <div class="section-header">
