@@ -36,8 +36,8 @@ class DevelopmentConfig(Config):
 
     MINIO_SERVER = "localhost:9000"
     MINIO_UPLOAD_FOLDER = "public"
-    MINIO_ACCESS_KEY = "jyGEK6btxDtKLG6yP5PN"
-    MINIO_SECRET_KEY = "pWOcDo64gbQgoH9UyjoGfgMAFOh7pDcqkIuIKkkR"
+    MINIO_ACCESS_KEY = "minioadmin"
+    MINIO_SECRET_KEY = "minioadmin"
     MINIO_SECURE = False
     MINIO_BUCKET = "grupo42"
     

@@ -252,6 +252,11 @@ def agregar_imagen(id):
             flash("Debes seleccionar una imagen")
             return redirect(request.url)
 
+        titulo = request.form.get("titulo", "").strip()
+        if not titulo:
+            flash("Debes ingresar un título para la imagen")
+            return redirect(request.url)
+
         minio_client = get_minio_client()
         bucket = current_app.config["MINIO_BUCKET"]
 
@@ -274,6 +279,7 @@ def agregar_imagen(id):
 
         nueva_imagen = ImagenSitio(
             sitio_id=id,
+            titulo=titulo,
             url_imagen=url_imagen,
             descripcion=descripcion
         )

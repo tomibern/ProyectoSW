@@ -43,6 +43,18 @@ class SitiosHistoricos(Base):
         back_populates="sitios"
     )
 
+        # Relaciones con favoritos y reseñas
+    favoritos: Mapped[List["Favorito"]] = relationship(
+        "Favorito",
+        back_populates="sitio",
+        cascade="all, delete-orphan"
+    )
+    resenas: Mapped[List["Resena"]] = relationship(
+        "Resena",
+        back_populates="sitio",
+        cascade="all, delete-orphan"
+    )
+
     @property
     def lat(self) -> float:
         """Devuelve la latitud del punto"""
