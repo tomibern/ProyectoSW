@@ -4,7 +4,7 @@ from sqlalchemy import ForeignKey, DateTime
 from datetime import datetime
 from ..database import Base
 from .sitiosHistoricos import SitiosHistoricos
-from .ouath_user import OauthUser
+
 class Favorito(Base):
     __tablename__ = "favoritos"
 
@@ -14,6 +14,11 @@ class Favorito(Base):
     fecha_creacion: Mapped[datetime] = mapped_column(DateTime, default=datetime.now, nullable=False)
 
     # Relaciones
-    usuario: Mapped["OauthUser"] = relationship("OauthUser", back_populates="favoritos")
+    usuario: Mapped["OauthUser"] = relationship(
+        "OauthUser",
+        foreign_keys=[user_id],
+        primaryjoin="Favorito.user_id==OauthUser.id",
+        back_populates="favoritos"
+    )
     sitio: Mapped["SitiosHistoricos"] = relationship("SitiosHistoricos", back_populates="favoritos")
 

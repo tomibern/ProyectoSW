@@ -1,13 +1,10 @@
-from .user import User
-from .resena import Resena
-from .favorito import Favorito
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from sqlalchemy import String, DateTime, Integer, ForeignKey, Text
 from datetime import datetime
 from ..database import Base, db
 from typing import Optional, Self
 import json
-
+from .user import User
 class OauthUser(Base):
     __tablename__ = "oauth_users"
     id: Mapped[int] = mapped_column(ForeignKey("users.id"), primary_key=True)
@@ -28,12 +25,14 @@ class OauthUser(Base):
     favoritos: Mapped[list["Favorito"]] = relationship(
         "Favorito",
         foreign_keys="Favorito.user_id",
+        primaryjoin="OauthUser.id==Favorito.user_id",
         back_populates="usuario",
         cascade="all, delete-orphan"
     )
     resenas: Mapped[list["Resena"]] = relationship(
         "Resena",
         foreign_keys="Resena.usuario_id",
+        primaryjoin="OauthUser.id==Resena.usuario_id",
         back_populates="usuario",
         cascade="all, delete-orphan"
     )
