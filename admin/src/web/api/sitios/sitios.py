@@ -47,8 +47,6 @@ def listar_favoritos():
     return jsonify(favoritos)
 
 
-from src.core.board.favorito import Favorito
-
 @sitios_api.route("/<int:sitio_id>/favorite", methods=["POST"])
 @jwt_required
 def agregar_favorito(sitio_id):
