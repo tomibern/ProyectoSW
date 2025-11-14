@@ -94,7 +94,7 @@ def create_app(env='development', static_folder="../../static"):
 
     #API
     app.register_blueprint(auth_api_bp, url_prefix='/api/auth')
-    app.register_blueprint(sitios_api_bp)
+    app.register_blueprint(sitios_api_bp, url_prefix='/api')
     app.register_blueprint(profile_api_bp, url_prefix='/api')
     app.register_blueprint(google_auth_bp, name='auth_google_api')
 

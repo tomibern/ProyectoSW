@@ -43,7 +43,7 @@ import { onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { useAuth } from '@/composables/useAuth'
 import "@/assets/home.css";
-import { getSitios, getMasRecientes} from "@/api/sitios/sitios";
+import { getSitios, getMasRecientes, getFavoritos} from "@/api/sitios/sitios";
 
 export default {
   name: "HomeView",
@@ -94,6 +94,16 @@ export default {
     //Solicito los sitios recientemente agre
     const recientes = await getMasRecientes();
     this.sections[1].items = recientes.slice(0, 10).map(s => ({
+      id: s.id,
+      name: s.name,
+      ciudad: s.ciudad,
+      provincia: s.provincia,
+      image: s.image || "https://picsum.photos/300/200"
+    }));
+
+      //Solicito los sitios recientemente agre
+    const favoritos = await getFavoritos();
+    this.sections[2].items = favoritos.slice(0, 10).map(s => ({
       id: s.id,
       name: s.name,
       ciudad: s.ciudad,
