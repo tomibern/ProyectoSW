@@ -43,7 +43,13 @@ const router = createRouter({
       path: '/perfil',
       name: 'perfil',
       component: ProfileView,
+    },
+    {
+      path: "/ver-todos",
+      name: "show-all",
+      component: () => import("@/views/VerTodos.vue")
     }
+
   ],
 })
 
