@@ -38,7 +38,7 @@ import { onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { useAuth } from '@/composables/useAuth'
 import "@/assets/home.css";
-import { getSitios, getSitiosRecientes} from "@/api/sitios/sitios";
+import { getSitios, getMasRecientes} from "@/api/sitios/sitios";
 
 export default {
   name: "HomeView",
@@ -87,7 +87,7 @@ export default {
     const sitios = await getSitios();
 
     //Solicito los sitios recientemente agre
-    const recientes = await getSitiosRecientes();
+    const recientes = await getMasRecientes();
     this.sections[1].items = recientes.slice(0, 10).map(s => ({
       id: s.id,
       name: s.name,
