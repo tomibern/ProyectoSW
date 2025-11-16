@@ -3,7 +3,7 @@ import HomeView from '../views/HomeView.vue'
 import MapView from '../views/MapView.vue'
 import LoginView from '../views/LoginView.vue'
 import AuthCallbackView from '../views/AuthCallbackView.vue'
-import SitiosView from '@/views/SitiosView.vue'
+import SiteDetailView from '@/views/SiteDetailView.vue'
 import ProfileView from '@/views/ProfileView.vue'
 
 const router = createRouter({
@@ -35,9 +35,9 @@ const router = createRouter({
       component: () => import('../views/AboutView.vue'),
     },
     {
-      path: '/sitios',
+      path: '/sitios/:id',
       name: 'sitios',
-      component: SitiosView,
+      component: SiteDetailView,
     },
     {
       path: '/perfil',

@@ -49,25 +49,14 @@ export default {
   setup() {
     const router = useRouter()
     const { logout, userEmail, getCurrentUser, isAuthenticated } = useAuth()
-    
-    onMounted(async () => {
-      try {
-        // Obtener información del usuario si hay token y no está cargada
-        const token = localStorage.getItem('access_token')
-        if (token && !userEmail.value) {
-          await getCurrentUser()
-        }
-      } catch (error) {
-        console.error('Error loading user:', error)
-      }
-    })
+  
 
     const handleLogout = () => {
       logout()
     }
 
     const openSite = (id) => {
-      router.push({ name: 'site-detail', params: { id } })
+      router.push({ name: 'sitios', params: { id } })
     }
 
     const goToLogin = () => {
