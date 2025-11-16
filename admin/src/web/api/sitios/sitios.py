@@ -99,3 +99,22 @@ def crear_resenia(sitio_id):
     }
     resena = Resena.crear(datos)
     return jsonify({"message": "Reseña creada", "id": resena.id}), 201
+
+
+# Comprobar si un sitio es favorito del usuario actual
+@sitios_api.route("/<int:sitio_id>/is_favorite", methods=["GET"])
+@jwt_required
+def is_favorite(sitio_id):
+    """Devuelve si el sitio es favorito del usuario autenticado.
+
+    Respuesta: { "is_favorite": true|false }
+    """
+    usuario = User.find_by_id(get_current_user_id())
+    if not usuario:
+        return jsonify({"error": "Usuario no autenticado"}), 401
+
+    # Método de instancia
+    is_fav = usuario.is_favourite(sitio_id)
+
+    return jsonify({"is_favorite": is_fav})
+

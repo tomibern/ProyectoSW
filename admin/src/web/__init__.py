@@ -39,7 +39,7 @@ def create_app(env='development', static_folder="../../static"):
     init_session(app)
 
 
-    CORS(app)
+    CORS(app, supports_credentials=True)
 
     @app.route('/')
     @maintenance_required

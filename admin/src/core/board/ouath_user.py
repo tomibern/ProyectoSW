@@ -36,7 +36,16 @@ class OauthUser(Base):
         back_populates="usuario",
         cascade="all, delete-orphan"
     )
+
+    @property
+    def name(self) -> str:
+        return self.usuario.name
     
+    @property
+    def lastname(self) -> str:
+        return self.usuario.lastname
+    
+
     @classmethod
     def exist_user_id(cls, user_id: int) -> bool:
         """Verificar si existen credenciales para un usuario"""
