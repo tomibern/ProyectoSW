@@ -33,6 +33,7 @@
             </div>
             <div class="meta">{{ formatDate(r.created_at) }}</div>
             <p class="excerpt">{{ r.excerpt }}</p>
+            <button @click="goToSite(r.site.id)" class="btn-detail">Ver sitio</button>
           </li>
         </ul>
 
@@ -53,6 +54,7 @@
               <div class="meta small">{{ s.ciudad }}, {{ s.provincia }}</div>
             </div>
             <p class="excerpt">{{ s.description }}</p>
+            <button @click="goToSite(s.id)" class="btn-detail">Ver detalle</button>
           </li>
         </ul>
 
@@ -195,6 +197,9 @@ export default {
       if (!iso) return '';
       const d = new Date(iso);
       return d.toLocaleDateString();
+    },
+    goToSite(siteId) {
+      this.$router.push({ name: 'sitios', params: { id: siteId } });
     }
   }
 };
@@ -237,6 +242,21 @@ export default {
 .meta { color: #777; font-size: 0.85rem; margin-top:6px }
 .excerpt { margin-top: 8px; color: #333 }
 .empty { text-align: center; color: #777; padding: 18px }
+
+.btn-detail {
+  margin-top: 10px;
+  padding: 6px 14px;
+  background: #0b5fff;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 0.9rem;
+  transition: background 0.2s;
+}
+.btn-detail:hover {
+  background: #0947cc;
+}
 
 .pager { display:flex; gap:8px; justify-content:center; margin-top:12px }
 .pager button { padding: 6px 10px }

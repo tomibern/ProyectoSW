@@ -12,10 +12,10 @@
             >Mapa</RouterLink
           >
           <RouterLink
-            to="/sitios"
+            to="/ver-todos"
             class="hover:text-blue-700 transition-colors"
             active-class="font-semibold text-blue-700"
-            >Sitios Historicos</RouterLink
+            >Sitios Históricos</RouterLink
           >
         </nav>
         

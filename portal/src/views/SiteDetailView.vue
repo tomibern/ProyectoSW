@@ -52,7 +52,7 @@
             </div>
           </div>
 
-          <div v-if="reviews.items.length">
+          <div v-if="reviews.items && reviews.items.length">
             <ul class="review-list">
               <li v-for="r in reviews.items" :key="r.id" class="review-item">
                 <div class="review-head">
@@ -118,7 +118,17 @@ async function loadSite() {
       if (data.image) images.value.push(data.image)
       if (data.images && Array.isArray(data.images)) images.value.push(...data.images)
     }
-    isFavorite.value = await isFavorito(site.id)
+    
+    // Solo verificar favorito si hay usuario autenticado
+    const token = localStorage.getItem('access_token')
+    if (token && site.id) {
+      try {
+        isFavorite.value = await isFavorito(site.id)
+      } catch (favErr) {
+        console.warn('Could not load favorite status:', favErr)
+        isFavorite.value = false
+      }
+    }
 
   } catch (err) {
     console.error('Error loading site', err)
@@ -150,13 +160,19 @@ function changeReviewsPage(page) {
 async function loadReviews() {
   const page = reviews.page
   const per_page = 5
+  
+  // Asegurar que site.id existe antes de llamar
+  if (!site.id) {
+    console.warn("No site ID available yet")
+    return
+  }
 
   try {
     const data = await getReviewsDeSitio(site.id, page, per_page)
 
-    reviews.items = data.items
-    reviews.total = data.total
-    reviews.totalPages = data.total_paginas
+    reviews.items = data.items || []
+    reviews.total = data.total || 0
+    reviews.totalPages = data.total_paginas || 1
   } catch (err) {
     console.error("Error cargando reseñas:", err)
     reviews.items = []
