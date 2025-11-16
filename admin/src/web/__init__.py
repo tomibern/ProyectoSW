@@ -40,7 +40,13 @@ def create_app(env='development', static_folder="../../static"):
     init_session(app)
 
 
-    CORS(app, supports_credentials=True)
+    CORS(app, 
+         supports_credentials=True,
+         resources={r"/api/*": {
+             "origins": ["http://localhost:5173", "http://localhost:3000"],
+             "methods": ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
+             "allow_headers": ["Content-Type", "Authorization"]
+         }})
 
     @app.route('/')
     @maintenance_required

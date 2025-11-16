@@ -9,12 +9,12 @@ sitios_api = Blueprint('sitios_api_bp', __name__)
 
 
 # Obtener todos los sitios
-@sitios_api.route('sites', methods=['GET'])
+@sitios_api.route('', methods=['GET'])
 def obtener_sitios():
     sitios = Sitio.get_all()
     return jsonify([s.to_dict() for s in sitios])
 
-@sitios_api.route('sites/recent', methods=['GET'])
+@sitios_api.route('/recent', methods=['GET'])
 def obtener_sitios_recientes():
     sitios = Sitio.masRecientes()
     return jsonify([s.to_dict() for s in sitios])
@@ -70,3 +70,12 @@ def quitar_favorito(current_user_id, sitio_id):
         return jsonify({"message": "Eliminado de favoritos"}), 200
     return jsonify({"message": "No existía favorito"}), 200
 
+@sitios_api.route("/<int:sitio_id>/is_favorite", methods=["GET"])
+@jwt_required
+def es_favorito(current_user_id, sitio_id):
+    usuario = User.find_by_id(current_user_id)
+    if not usuario:
+        return jsonify({"error": "Usuario no encontrado"}), 404
+    
+    is_fav = usuario.is_favorite(sitio_id)
+    return jsonify({"is_favorite": is_fav}), 200

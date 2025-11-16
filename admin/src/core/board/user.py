@@ -228,7 +228,8 @@ class User(Base):
     def is_system_admin(self) -> bool:
         return self.system_admin
     
-    def is_favourite(self, sitio_id: int) -> bool:
+    def is_favorite(self, sitio_id: int) -> bool:
+        """Verifica si el sitio es favorito del usuario."""
         from .favorito import Favorito
         return db.session.query(Favorito).filter_by(
             user_id=self.id,
