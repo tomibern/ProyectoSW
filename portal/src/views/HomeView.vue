@@ -1,14 +1,5 @@
 <template>
   <div class="home-container">
-    <!-- USER HEADER - Solo mostrar si hay token -->
-    <header class="user-header" v-if="isAuthenticated">
-      <div class="user-info">
-        <span class="welcome">Bienvenido, <strong>{{ 'Usuario' }}</strong></span>
-        <span class="user-email">{{ userEmail }}</span>
-      </div>
-      <button @click="handleLogout" class="btn-logout">Cerrar sesión</button>
-    </header>
-
     <section v-for="section in sections" :key="section.title" class="section">
       <div class="section-header">
         <h2>{{ section.title }}</h2>
