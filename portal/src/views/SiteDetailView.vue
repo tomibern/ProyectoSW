@@ -1,93 +1,147 @@
 <template>
   <div class="site-detail-root">
-    <div class="top">
-      <button class="btn-link" @click="$router.back()">← Volver</button>
-      <div class="title-area">
-        <h1 class="site-title">{{ site.name || 'Sitio' }}</h1>
-        <div class="meta">
-          <span class="location">{{ site.ciudad }}, {{ site.provincia }}</span>
-          <button class="fav-btn" :class="{active: isFavorite}" @click="toggleFavorite">
-            <span v-if="isFavorite">★ Favorito</span>
-            <span v-else>☆ Marcar favorito</span>
-          </button>
+    <!-- Hero Section -->
+    <div class="hero-section">
+      <button class="btn-back" @click="$router.back()">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+          <path d="M19 12H5M5 12L12 19M5 12L12 5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        Volver
+      </button>
+      
+      <div class="hero-content">
+        <div class="hero-text">
+          <h1 class="site-title">{{ site.name || 'Sitio Histórico' }}</h1>
+          <div class="location-badge">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+              <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z" stroke="currentColor" stroke-width="2"/>
+              <circle cx="12" cy="10" r="3" stroke="currentColor" stroke-width="2"/>
+            </svg>
+            {{ site.ciudad }}, {{ site.provincia }}
+          </div>
+          <p class="site-description" v-if="site.description">{{ site.description }}</p>
+          <p class="site-description muted" v-else>No hay descripción disponible.</p>
         </div>
+        
+        <button class="btn-favorite" :class="{active: isFavorite}" @click="toggleFavorite">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+            <path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z" 
+                  :fill="isFavorite ? 'currentColor' : 'none'" 
+                  stroke="currentColor" 
+                  stroke-width="2"/>
+          </svg>
+          {{ isFavorite ? 'Guardado' : 'Guardar' }}
+        </button>
       </div>
     </div>
 
-    <div class="layout">
-      <aside class="gallery">
-        <div class="main-image" v-if="images.length">
-          <img :src="images[activeImage]" alt="Imagen principal" />
+    <!-- Gallery -->
+    <div class="gallery-section" v-if="images.length">
+      <div class="main-image">
+        <img :src="images[activeImage]" alt="Imagen del sitio" />
+      </div>
+      <div class="thumbs" v-if="images.length > 1">
+        <button 
+          v-for="(img, idx) in images" 
+          :key="idx" 
+          class="thumb" 
+          :class="{active: idx === activeImage}"
+          @click="activeImage = idx">
+          <img :src="img" alt="Miniatura" />
+        </button>
+      </div>
+    </div>
+    <div class="gallery-placeholder" v-else>
+      <svg width="64" height="64" viewBox="0 0 24 24" fill="none">
+        <rect x="3" y="3" width="18" height="18" rx="2" stroke="currentColor" stroke-width="2"/>
+        <circle cx="8.5" cy="8.5" r="1.5" fill="currentColor"/>
+        <path d="M21 15l-5-5L5 21" stroke="currentColor" stroke-width="2"/>
+      </svg>
+      <p>No hay imágenes disponibles</p>
+    </div>
+
+    <!-- Reviews Section -->
+    <div class="reviews-section">
+      <div class="reviews-header">
+        <h2>Reseñas</h2>
+        <select v-model="reviewsSort" class="sort-select" @change="loadReviews">
+          <option value="fecha_desc">Más recientes</option>
+          <option value="fecha_asc">Más antiguas</option>
+        </select>
+      </div>
+
+      <div v-if="reviews.items && reviews.items.length" class="reviews-list">
+        <div v-for="r in reviews.items" :key="r.id" class="review-card">
+          <div class="review-header">
+            <div class="user-info">
+              <div class="user-avatar">{{ (r.usuario_nombre?.[0] || '?').toUpperCase() }}</div>
+              <div>
+                <div class="user-name">{{ r.usuario_nombre }} {{ r.usuario_apellido }}</div>
+                <div class="review-date">{{ formatDate(r.fecha_creacion) }}</div>
+              </div>
+            </div>
+            <div class="rating-badge">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+              </svg>
+              {{ r.calificacion }}
+            </div>
+          </div>
+          <p class="review-content">{{ r.contenido }}</p>
         </div>
-        <div class="placeholder" v-else>
-          <div class="img-placeholder">No hay imágenes</div>
-        </div>
-        <div class="thumbs">
-          <button v-for="(img, idx) in images" :key="idx" class="thumb" @click="activeImage = idx">
-            <img :src="img" alt="thumb" />
+
+        <div class="pagination" v-if="reviews.totalPages > 1">
+          <button @click="changeReviewsPage(reviews.page - 1)" :disabled="reviews.page === 1" class="page-btn">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+              <path d="M15 18l-6-6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+          </button>
+          <span class="page-info">{{ reviews.page }} / {{ reviews.totalPages }}</span>
+          <button @click="changeReviewsPage(reviews.page + 1)" :disabled="reviews.page === reviews.totalPages" class="page-btn">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+              <path d="M9 18l6-6-6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            </svg>
           </button>
         </div>
-      </aside>
+      </div>
+      <div v-else class="no-reviews">
+        <svg width="48" height="48" viewBox="0 0 24 24" fill="none">
+          <path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z" stroke="currentColor" stroke-width="2"/>
+        </svg>
+        <p>Aún no hay reseñas para este sitio</p>
+      </div>
 
-      <section class="main">
-        <div class="summary">
-          <h2>Descripción</h2>
-          <p v-if="site.description">{{ site.description }}</p>
-          <p v-else class="muted">No hay descripción disponible.</p>
-        </div>
-
-        <div class="map" id="site-map">
-          <!-- Aquí irá el mapa (placeholder) -->
-          <div class="map-placeholder">MAPA - pendiente de integrar</div>
-        </div>
-
-        <div class="reviews">
-          <div class="reviews-header">
-            <h3>Reseñas</h3>
-            <div class="reviews-controls">
-              <select v-model="reviewsSort">
-                <option value="fecha_desc">Fecha: más nueva</option>
-                <option value="fecha_asc">Fecha: más antigua</option>
-              </select>
-            </div>
-          </div>
-
-          <div v-if="reviews.items && reviews.items.length">
-            <ul class="review-list">
-              <li v-for="r in reviews.items" :key="r.id" class="review-item">
-                <div class="review-head">
-                  <strong>{{ r.usuario_nombre }} {{ r.usuario_apellido }}</strong>
-                  <span class="rating">{{ r.calificacion }} / 5</span>
-                </div>
-                <div class="review-body">{{ r.contenido || r.extracto || '...' }}</div>
-                <div class="review-meta">{{ r.fecha || r.fecha_creacion }}</div>
-              </li>
-            </ul>
-
-            <div class="pager">
-              <button @click="changeReviewsPage(reviews.page - 1)" :disabled="reviews.page === 1">Anterior</button>
-              <span>Página {{ reviews.page }} / {{ reviews.totalPages }}</span>
-              <button @click="changeReviewsPage(reviews.page + 1)" :disabled="reviews.page === reviews.totalPages">Siguiente</button>
-            </div>
-          </div>
-          <div v-else class="no-reviews">Aún no hay reseñas.</div>
-
-          <div class="add-review">
-            <h4>Agregar reseña (esqueleto)</h4>
-            <textarea v-model="newReview.text" placeholder="Escribe tu reseña aquí..." rows="4"></textarea>
-            <div class="add-actions">
-              <select v-model.number="newReview.rating">
-                <option :value="5">5</option>
-                <option :value="4">4</option>
-                <option :value="3">3</option>
-                <option :value="2">2</option>
-                <option :value="1">1</option>
-              </select>
-              <button @click="submitReview" class="btn-primary">Enviar reseña</button>
-            </div>
+      <!-- Add Review Form -->
+      <div class="add-review-card">
+        <h3>Escribe tu reseña</h3>
+        <div class="rating-input">
+          <label>Calificación:</label>
+          <div class="star-rating">
+            <button 
+              v-for="star in 5" 
+              :key="star"
+              type="button"
+              class="star-btn"
+              :class="{active: star <= newReview.rating}"
+              @click="newReview.rating = star">
+              <svg width="24" height="24" viewBox="0 0 24 24">
+                <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" 
+                      :fill="star <= newReview.rating ? 'currentColor' : 'none'" 
+                      stroke="currentColor" 
+                      stroke-width="2"/>
+              </svg>
+            </button>
           </div>
         </div>
-      </section>
+        <textarea 
+          v-model="newReview.text" 
+          placeholder="Comparte tu experiencia sobre este sitio histórico..."
+          rows="4"
+          class="review-textarea"></textarea>
+        <button @click="submitReview" class="btn-submit" :disabled="!newReview.text.trim()">
+          Publicar reseña
+        </button>
+      </div>
     </div>
   </div>
 </template>
@@ -95,7 +149,7 @@
 <script setup>
 import { onMounted, reactive, ref } from 'vue'
 import { useRoute } from 'vue-router'
-import { getSitioPorId, agregar_favorito, quitar_favorito, isFavorito, getReviewsDeSitio } from '@/api/sitios/sitios'
+import { getSitioPorId, agregarFavorito, quitarFavorito, getResenasSitio, crearResena, getFavoritos } from '@/api/sitios/sitios'
 
 const route = useRoute()
 const site = reactive({})
@@ -113,23 +167,21 @@ async function loadSite() {
     const data = await getSitioPorId(id)
     Object.assign(site, data || {})
     images.value = []
-    // intentar poblar imágenes desde distintos campos
     if (data) {
       if (data.image) images.value.push(data.image)
       if (data.images && Array.isArray(data.images)) images.value.push(...data.images)
     }
     
-    // Solo verificar favorito si hay usuario autenticado
     const token = localStorage.getItem('access_token')
     if (token && site.id) {
       try {
-        isFavorite.value = await isFavorito(site.id)
+        const favoritos = await getFavoritos()
+        isFavorite.value = favoritos.some(f => f.id === site.id)
       } catch (favErr) {
         console.warn('Could not load favorite status:', favErr)
         isFavorite.value = false
       }
     }
-
   } catch (err) {
     console.error('Error loading site', err)
   }
@@ -138,10 +190,10 @@ async function loadSite() {
 async function toggleFavorite() {
   try {
     if (isFavorite.value) {
-      await quitar_favorito(site.id)
+      await quitarFavorito(site.id)
       isFavorite.value = false
     } else {
-      await agregar_favorito(site.id)
+      await agregarFavorito(site.id)
       isFavorite.value = true
     }
   } catch (err) {
@@ -156,22 +208,21 @@ function changeReviewsPage(page) {
   loadReviews()
 }
 
-
 async function loadReviews() {
-  const page = reviews.page
-  const per_page = 5
-  
-  // Asegurar que site.id existe antes de llamar
   if (!site.id) {
     console.warn("No site ID available yet")
     return
   }
 
   try {
-    const data = await getReviewsDeSitio(site.id, page, per_page)
+    const data = await getResenasSitio(site.id, {
+      page: reviews.page,
+      limit: 5,
+      sort: reviewsSort.value
+    })
 
-    reviews.items = data.items || []
-    reviews.total = data.total || 0
+    reviews.items = Array.isArray(data) ? data : (data.items || [])
+    reviews.total = data.total || reviews.items.length
     reviews.totalPages = data.total_paginas || 1
   } catch (err) {
     console.error("Error cargando reseñas:", err)
@@ -181,10 +232,37 @@ async function loadReviews() {
   }
 }
 
-
 async function submitReview() {
-  // placeholder: integrar envío de reseña
-  alert('Enviar reseña no implementado — esqueleto guardado localmente')
+  if (!newReview.text.trim()) {
+    alert('Por favor escribe una reseña')
+    return
+  }
+
+  try {
+    await crearResena(site.id, {
+      calificacion: newReview.rating,
+      contenido: newReview.text
+    })
+    
+    newReview.text = ''
+    newReview.rating = 5
+    reviews.page = 1
+    await loadReviews()
+    alert('¡Reseña publicada exitosamente!')
+  } catch (err) {
+    console.error('Error al enviar reseña:', err)
+    alert('No se pudo publicar la reseña. ' + (err.message || 'Intenta nuevamente.'))
+  }
+}
+
+function formatDate(isoString) {
+  if (!isoString) return ''
+  const date = new Date(isoString)
+  return date.toLocaleDateString('es-AR', { 
+    year: 'numeric', 
+    month: 'long', 
+    day: 'numeric' 
+  })
 }
 
 onMounted(async () => {
@@ -194,32 +272,463 @@ onMounted(async () => {
 </script>
 
 <style scoped>
-.site-detail-root { max-width:1100px; margin: 0 auto; padding: 18px }
-.top { display:flex; align-items:flex-start; gap:16px }
-.btn-link { background:transparent; border:none; color:#0b5fff; cursor:pointer }
-.title-area { flex:1 }
-.site-title { margin:0; font-size:1.6rem }
-.meta { display:flex; gap:12px; align-items:center; margin-top:6px }
-.fav-btn { background:#fff; border:1px solid #ddd; padding:6px 10px; border-radius:6px; cursor:pointer }
-.fav-btn.active { background: #ffefc6; border-color:#ffcf4d }
-.layout { display:grid; grid-template-columns: 340px 1fr; gap:18px; margin-top:18px }
-.gallery { background:#fff; padding:12px; border:1px solid #eee; border-radius:8px }
-.main-image img { width:100%; height:220px; object-fit:cover; border-radius:6px }
-.thumbs { display:flex; gap:8px; margin-top:8px; overflow:auto }
-.thumb img { width:64px; height:48px; object-fit:cover; border-radius:4px }
-.thumb { background:transparent; border:none; padding:0; cursor:pointer }
-.map { margin-top:16px }
-.map-placeholder { height:240px; background:#f3f4f6; border:1px dashed #d1d5db; display:flex; align-items:center; justify-content:center; color:#6b7280 }
-.reviews { margin-top:18px; }
-.review-list { list-style:none; padding:0; margin:0 }
-.review-item { padding:12px; border:1px solid #eee; border-radius:6px; margin-bottom:8px; background:#fff }
-.review-head { display:flex; justify-content:space-between; align-items:center }
-.add-review textarea { width:100%; margin-top:8px }
-.add-actions { display:flex; gap:8px; align-items:center; margin-top:8px }
-.btn-primary { background:#0b5fff; color:#fff; border:none; padding:8px 12px; border-radius:6px }
-.muted { color:#6b7280 }
+.site-detail-root {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 24px;
+  background: #f9fafb;
+}
 
-@media (max-width: 900px) {
-  .layout { grid-template-columns: 1fr }
+/* Hero Section */
+.hero-section {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  border-radius: 16px;
+  padding: 32px;
+  color: white;
+  margin-bottom: 24px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+.btn-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(255, 255, 255, 0.2);
+  border: none;
+  color: white;
+  padding: 8px 16px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 500;
+  transition: all 0.2s;
+  margin-bottom: 20px;
+}
+
+.btn-back:hover {
+  background: rgba(255, 255, 255, 0.3);
+}
+
+.hero-content {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 24px;
+}
+
+.hero-text {
+  flex: 1;
+}
+
+.site-title {
+  margin: 0 0 12px 0;
+  font-size: 2.5rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.location-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(255, 255, 255, 0.2);
+  padding: 6px 12px;
+  border-radius: 20px;
+  font-size: 14px;
+  margin-bottom: 16px;
+}
+
+.site-description {
+  font-size: 16px;
+  line-height: 1.6;
+  margin: 0;
+  opacity: 0.95;
+}
+
+.muted {
+  opacity: 0.7;
+  font-style: italic;
+}
+
+.btn-favorite {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: white;
+  color: #667eea;
+  border: none;
+  padding: 12px 24px;
+  border-radius: 12px;
+  cursor: pointer;
+  font-size: 15px;
+  font-weight: 600;
+  transition: all 0.2s;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.btn-favorite:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+.btn-favorite.active {
+  background: #ffd54f;
+  color: #c67c00;
+}
+
+/* Gallery */
+.gallery-section {
+  background: white;
+  border-radius: 16px;
+  padding: 20px;
+  margin-bottom: 24px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+}
+
+.main-image {
+  width: 100%;
+  height: 400px;
+  border-radius: 12px;
+  overflow: hidden;
+  margin-bottom: 16px;
+}
+
+.main-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.thumbs {
+  display: flex;
+  gap: 12px;
+  overflow-x: auto;
+  padding: 4px 0;
+}
+
+.thumb {
+  flex-shrink: 0;
+  width: 80px;
+  height: 60px;
+  border: 3px solid transparent;
+  border-radius: 8px;
+  overflow: hidden;
+  cursor: pointer;
+  transition: all 0.2s;
+  padding: 0;
+  background: transparent;
+}
+
+.thumb:hover {
+  transform: scale(1.05);
+  border-color: #667eea;
+}
+
+.thumb.active {
+  border-color: #667eea;
+  box-shadow: 0 0 0 2px rgba(102, 126, 234, 0.2);
+}
+
+.thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.gallery-placeholder {
+  background: white;
+  border: 2px dashed #e5e7eb;
+  border-radius: 16px;
+  padding: 60px 20px;
+  text-align: center;
+  color: #9ca3af;
+  margin-bottom: 24px;
+}
+
+.gallery-placeholder svg {
+  margin-bottom: 12px;
+  opacity: 0.5;
+}
+
+/* Reviews Section */
+.reviews-section {
+  background: white;
+  border-radius: 16px;
+  padding: 32px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+}
+
+.reviews-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 24px;
+  padding-bottom: 16px;
+  border-bottom: 2px solid #f3f4f6;
+}
+
+.reviews-header h2 {
+  margin: 0;
+  font-size: 1.75rem;
+  color: #1f2937;
+}
+
+.sort-select {
+  padding: 8px 16px;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  background: white;
+  cursor: pointer;
+  font-size: 14px;
+}
+
+.reviews-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.review-card {
+  background: #f9fafb;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  padding: 20px;
+  transition: all 0.2s;
+}
+
+.review-card:hover {
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+  border-color: #d1d5db;
+}
+
+.review-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.user-info {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.user-avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 16px;
+}
+
+.user-name {
+  font-weight: 600;
+  color: #1f2937;
+  font-size: 15px;
+}
+
+.review-date {
+  font-size: 13px;
+  color: #6b7280;
+}
+
+.rating-badge {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  background: #ffd54f;
+  color: #c67c00;
+  padding: 6px 12px;
+  border-radius: 20px;
+  font-weight: 600;
+  font-size: 14px;
+}
+
+.review-content {
+  color: #374151;
+  line-height: 1.6;
+  margin: 0;
+  font-size: 15px;
+}
+
+.no-reviews {
+  text-align: center;
+  padding: 60px 20px;
+  color: #9ca3af;
+}
+
+.no-reviews svg {
+  margin-bottom: 12px;
+  opacity: 0.5;
+}
+
+.no-reviews p {
+  margin: 0;
+  font-size: 16px;
+}
+
+/* Pagination */
+.pagination {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 16px;
+  padding: 16px 0;
+}
+
+.page-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  background: white;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.page-btn:hover:not(:disabled) {
+  background: #f9fafb;
+  border-color: #667eea;
+  color: #667eea;
+}
+
+.page-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.page-info {
+  font-size: 14px;
+  color: #6b7280;
+  font-weight: 500;
+}
+
+/* Add Review */
+.add-review-card {
+  margin-top: 32px;
+  padding-top: 32px;
+  border-top: 2px solid #f3f4f6;
+}
+
+.add-review-card h3 {
+  margin: 0 0 20px 0;
+  font-size: 1.25rem;
+  color: #1f2937;
+}
+
+.rating-input {
+  margin-bottom: 16px;
+}
+
+.rating-input label {
+  display: block;
+  margin-bottom: 8px;
+  font-weight: 500;
+  color: #374151;
+}
+
+.star-rating {
+  display: flex;
+  gap: 4px;
+}
+
+.star-btn {
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  padding: 0;
+  color: #d1d5db;
+  transition: all 0.2s;
+}
+
+.star-btn.active {
+  color: #ffd54f;
+}
+
+.star-btn:hover {
+  transform: scale(1.1);
+}
+
+.review-textarea {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  font-family: inherit;
+  font-size: 15px;
+  line-height: 1.5;
+  resize: vertical;
+  margin-bottom: 16px;
+}
+
+.review-textarea:focus {
+  outline: none;
+  border-color: #667eea;
+  box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+}
+
+.btn-submit {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  border: none;
+  padding: 12px 32px;
+  border-radius: 8px;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.btn-submit:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+}
+
+.btn-submit:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .site-detail-root {
+    padding: 16px;
+  }
+
+  .hero-section {
+    padding: 24px 20px;
+  }
+
+  .hero-content {
+    flex-direction: column;
+  }
+
+  .site-title {
+    font-size: 1.75rem;
+  }
+
+  .main-image {
+    height: 250px;
+  }
+
+  .reviews-section {
+    padding: 20px;
+  }
+
+  .reviews-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
 }
 </style>
