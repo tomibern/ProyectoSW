@@ -4,12 +4,7 @@
     <header class="main-header bg-white shadow-md">
         <h1 @click="goToHome" class="text-2xl font-bold text-blue-700 logo-title">Portal de Sitios</h1>
         <nav class="header-nav space-x-6 text-gray-600 flex items-center">
-          <RouterLink
-            to="/about"
-            class="hover:text-blue-700 transition-colors"
-            active-class="font-semibold text-blue-700"
-            >Acerca de</RouterLink
-          >
+          
           <RouterLink
             to="/map"
             class="hover:text-blue-700 transition-colors"

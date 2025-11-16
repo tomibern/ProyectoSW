@@ -1,24 +1,11 @@
 <template>
   <div class="home-container">
-    <!-- USER HEADER - Solo mostrar si hay token -->
-    <header class="user-header" v-if="isAuthenticated">
-      <div class="user-info">
-        <span class="welcome">Bienvenido, <strong>{{ 'Usuario' }}</strong></span>
-        <span class="user-email">{{ userEmail }}</span>
-      </div>
-      <button @click="handleLogout" class="btn-logout">Cerrar sesión</button>
-    </header>
-
-    <!-- HERO -->
-    <section class="hero">
-      <h1 class="hero-title">Descubrí los mejores lugares</h1>
-      <input type="text" placeholder="Buscar sitios..." class="search-input" />
-    </section>
-
     <section v-for="section in sections" :key="section.title" class="section">
       <div class="section-header">
         <h2>{{ section.title }}</h2>
-        <button class="btn-ver-todos">Ver todos</button>
+        <button class="btn-ver-todos" @click="verTodos(section.title, section.fullList)">
+          Ver todos
+        </button>
       </div>
 
       <div class="card-row">
@@ -27,6 +14,7 @@
           <div class="card-content">
             <h3>{{ card.name }}</h3>
             <p>{{ card.ciudad }}, {{ card.provincia }}</p>
+            <button class="btn-ver-todos">Detalle</button>
           </div>
         </div>
       </div>
@@ -43,7 +31,7 @@ import { onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { useAuth } from '@/composables/useAuth'
 import "@/assets/home.css";
-import { getSitios } from "@/api/sitios/sitios";
+import { getSitios, getMasRecientes, getFavoritos} from "@/api/sitios/sitios";
 
 export default {
   name: "HomeView",
@@ -71,41 +59,52 @@ export default {
       router.push('/login')
     }
 
+    const verTodos = (title, items) => {
+      sessionStorage.setItem("lista_actual", JSON.stringify(items));
+      router.push({
+        name: "show-all",
+        query: { title }
+      });
+    };
+
+
     return {
       userEmail,
       handleLogout,
       goToLogin,
       isAuthenticated,
+      verTodos
     }
   },
-  data() {
+ data() {
     return {
       sections: [
-        { title: "Mejor puntuados", items: [] },
-        { title: "Recientemente agregados", items: [] },
-        { title: "Favoritos", items: [] }
+        { title: "Mejor puntuados", items: [], fullList: [] },
+        { title: "Recientemente agregados", items: [], fullList: [] },
+        { title: "Favoritos", items: [], fullList: [] }
       ]
     };
   },
 
   async mounted() {
     const sitios = await getSitios();
-    this.sections[0].items = sitios.map(s => ({
+    const mapSitio = (s) => ({
       id: s.id,
       name: s.name,
       ciudad: s.ciudad,
       provincia: s.provincia,
-      image: s.image || "https://picsum.photos/300/200"
-    }));
+      image: s.image
+    });
 
-    // Usar los mismos sitios para la sección de recientes (temporalmente)
-    this.sections[1].items = sitios.slice(0, 3).map(s => ({
-      id: s.id,
-      name: s.name,
-      ciudad: s.ciudad,
-      provincia: s.provincia,
-      image: s.image || "https://picsum.photos/300/200"
-    }));
+    //Solicito los sitios recientemente agre
+    const recientes = await getMasRecientes();
+    this.sections[1].fullList = recientes.map(mapSitio);
+    this.sections[1].items = this.sections[1].fullList.slice(0, 10);
+
+    //Solicito los sitios recientemente agre
+    const favoritos = await getFavoritos();
+    this.sections[2].fullList = favoritos.map(mapSitio);
+    this.sections[2].items = this.sections[2].fullList.slice(0, 10);
   }
 };
 </script>

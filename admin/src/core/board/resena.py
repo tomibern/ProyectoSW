@@ -112,11 +112,11 @@ class Resena(Base):
         Filtros disponibles:
         - estado: PENDIENTE, APROBADA, RECHAZADA
         - sitio_id: ID del sitio
+        - usuario_id: ID del usuario
         - calificacion_min: calificación mínima (1-5)
         - calificacion_max: calificación máxima (1-5)
         - fecha_desde: fecha desde (datetime)
         - fecha_hasta: fecha hasta (datetime)
-        - usuario_email: email del usuario (búsqueda parcial)
         """
         query = db.session.query(Resena)
         
@@ -126,6 +126,9 @@ class Resena(Base):
         
         if filtros.get('sitio_id'):
             query = query.filter(Resena.sitio_id == filtros['sitio_id'])
+        
+        if filtros.get('usuario_id'):
+            query = query.filter(Resena.usuario_id == filtros['usuario_id'])
         
         if filtros.get('calificacion_min'):
             query = query.filter(Resena.calificacion >= int(filtros['calificacion_min']))
@@ -141,9 +144,6 @@ class Resena(Base):
             from datetime import timedelta
             fecha_hasta_fin = filtros['fecha_hasta'] + timedelta(days=1)
             query = query.filter(Resena.fecha_creacion < fecha_hasta_fin)
-        
-        if filtros.get('usuario_email'):
-            query = query.filter(Resena.usuario_email.ilike(f"%{filtros['usuario_email']}%"))
         
         # Aplicar ordenamiento
         if orden == 'fecha_creacion':

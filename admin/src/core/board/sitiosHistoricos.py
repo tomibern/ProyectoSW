@@ -6,6 +6,7 @@ from geoalchemy2.types import Geography
 from geoalchemy2.shape import to_shape
 from ..database import Base, db
 from typing import List
+from src.core.board.imagenes_sitio import imagenes_sitio
 
 
 from .sitio_tag import sitio_tag
@@ -34,14 +35,15 @@ class SitiosHistoricos(Base):
     fechaDeRegistro: Mapped[datetime]= mapped_column(DateTime, default=datetime.now, nullable=False)
     isVisible: Mapped[bool]= mapped_column(nullable=False)
     borrado: Mapped[bool]= mapped_column(nullable=False, default=False)
+    portada_id: Mapped[int] = mapped_column(ForeignKey("imagenes_sitio.id"), nullable=True)
     
     tags: Mapped[List["Tag"]] = relationship(
         "Tag",
         secondary=sitio_tag, 
         back_populates="sitios"
     )
-    
-    # Relaciones con favoritos y reseñas
+
+        # Relaciones con favoritos y reseñas
     favoritos: Mapped[List["Favorito"]] = relationship(
         "Favorito",
         back_populates="sitio",
@@ -69,6 +71,7 @@ class SitiosHistoricos(Base):
             return punto.x  # longitud
         return None
     
+
     def to_dict(self):
         return {
             "id": self.id,
@@ -83,8 +86,17 @@ class SitiosHistoricos(Base):
             "categoria": self.categoria,
             "fechaDeRegistro": self.fechaDeRegistro.isoformat() if self.fechaDeRegistro else None,
             "isVisible": self.isVisible,
-            "borrado": self.borrado
+            "borrado": self.borrado,
+            "image": self.obtener_url_portada()
         }
+    
+    def obtener_url_portada(self):
+        """Devuelve la URL de la imagen de portada si existe"""
+        if self.portada_id:
+            imagen = db.session.get(imagenes_sitio, self.portada_id)
+            if imagen:
+                return imagen.url_imagen
+        return None
 
     # Model convenience methods to avoid using db.session in controllers/blueprints
     @classmethod

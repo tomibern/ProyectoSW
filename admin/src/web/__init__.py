@@ -15,6 +15,7 @@ from src.core.session import init_session
 from src.web.handlers.auth import has_permission
 from src.web import helpers
 from .api.sitios.sitios import sitios_api as sitios_api_bp
+from .api.sitios.resenas import resenas_api as resenas_api_bp
 
 from src.web.controllers.adminController import bp as admin_bp
 from src.core.session import init_session
@@ -94,7 +95,8 @@ def create_app(env='development', static_folder="../../static"):
 
     #API
     app.register_blueprint(auth_api_bp, url_prefix='/api/auth')
-    app.register_blueprint(sitios_api_bp)
+    app.register_blueprint(sitios_api_bp, url_prefix='/api/sites')
+    app.register_blueprint(resenas_api_bp, url_prefix='/api')
     app.register_blueprint(profile_api_bp, url_prefix='/api')
     app.register_blueprint(google_auth_bp, name='auth_google_api')
 

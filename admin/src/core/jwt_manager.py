@@ -10,8 +10,8 @@ class JWTManager:
     def __init__(self, app=None):
         self.secret_key = None
         self.algorithm = "HS256"
-        self.access_token_expires = timedelta(hours=1)  # 1 hora
-        self.refresh_token_expires = timedelta(days=30)  # 30 días
+        self.access_token_expires = timedelta(hours=6)  
+        self.refresh_token_expires = timedelta(days=30) 
         
         if app is not None:
             self.init_app(app)

@@ -7,7 +7,8 @@ bp = Blueprint('auth_api', __name__, url_prefix='/api/auth')
 
 
 @bp.route('/verify', methods=['POST'])
-def verify_token():
+@jwt_required
+def verify_token(current_user_id):
     """
     Verificar si un token JWT es válido
     
@@ -18,27 +19,10 @@ def verify_token():
         200: Token válido con user_id
         401: Token inválido o expirado
     """
-    try:
-        # Obtener token del header Authorization
-        auth_header = request.headers.get('Authorization')
-        if not auth_header or not auth_header.startswith('Bearer '):
-            return jsonify({'error': 'No token provided'}), 401
-        
-        token = auth_header.split(' ')[1]
-        
-        # Verificar token
-        user_id = jwt_manager.verify_access_token(token)
-        
-        return jsonify({
-            'valid': True,
-            'user_id': user_id
-        }), 200
-        
-    except ValueError as e:
-        return jsonify({
-            'valid': False,
-            'error': str(e)
-        }), 401
+    return jsonify({
+        'valid_token': True,
+        'user_id': current_user_id
+    }), 200
 
 
 @bp.route('/refresh', methods=['POST'])

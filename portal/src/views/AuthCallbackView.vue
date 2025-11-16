@@ -31,8 +31,10 @@
 <script setup>
 import { ref, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
+import { useAuth } from '@/composables/useAuth'
 
 const router = useRouter()
+const { setTokens } = useAuth()
 const loading = ref(true)
 const error = ref('')
 
@@ -63,12 +65,10 @@ const processOAuthCallback = () => {
       throw new Error('No se recibieron los tokens de autenticación')
     }
     
-    // Guardar tokens en localStorage
-    localStorage.setItem('access_token', accessToken)
-    localStorage.setItem('refresh_token', refreshToken)
+    // Guardar tokens usando el composable (sincroniza con localStorage automáticamente)
+    setTokens(accessToken, refreshToken)
     
-    console.log('Tokens guardados en localStorage')
-    console.log('Access token en localStorage:', localStorage.getItem('access_token'))
+    console.log('Tokens guardados')
     
     // Obtener información del usuario
     fetchUserInfo(accessToken)
@@ -106,13 +106,6 @@ const fetchUserInfo = async (token) => {
     
     const userData = await response.json()
     console.log('User data:', userData)
-    
-    // Guardar información del usuario
-    localStorage.setItem('user_id', userData.id)
-    localStorage.setItem('user_email', userData.email)
-    localStorage.setItem('user_alias', userData.alias)
-    
-    console.log('User data guardada en localStorage')
     
     loading.value = false
     
