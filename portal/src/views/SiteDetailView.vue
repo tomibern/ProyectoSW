@@ -149,7 +149,7 @@
 <script setup>
 import { onMounted, reactive, ref } from 'vue'
 import { useRoute } from 'vue-router'
-import { getSitioPorId, agregarFavorito, quitarFavorito, getResenasSitio, crearResena, getFavoritos } from '@/api/sitios/sitios'
+import { getSitioPorId, agregar_favorito, quitarFavorito, getResenasSitio, crearResena, getFavoritos } from '@/api/sitios/sitios'
 
 const route = useRoute()
 const site = reactive({})
@@ -193,7 +193,7 @@ async function toggleFavorite() {
       await quitarFavorito(site.id)
       isFavorite.value = false
     } else {
-      await agregarFavorito(site.id)
+      await agregar_favorito(site.id)
       isFavorite.value = true
     }
   } catch (err) {
