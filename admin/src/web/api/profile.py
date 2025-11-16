@@ -40,7 +40,8 @@ def mis_resenas(current_user_id: int):
     orden = request.args.get('orden') or request.args.get('sort') or 'fecha_creacion'
     direccion = request.args.get('direccion') or request.args.get('order') or 'desc'
 
-    filtros = {"usuario_email": usuario.email}
+    # Filtrar por usuario_id directamente
+    filtros = {"usuario_id": current_user_id}
     resenas, total, total_paginas = Resena.buscar_con_filtros(
         filtros,
         orden=orden,
