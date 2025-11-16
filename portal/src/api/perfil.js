@@ -26,8 +26,6 @@ export async function getPerfil() {
 export async function getReviews ({ page = 1, limit = 25, orden = 'fecha_creacion', direccion = 'desc' } = {}) {
   const token = getAccessToken();
   
-  console.log('getReviews - Token:', token ? `${token.substring(0, 20)}...` : 'NULL');
-  
   if (!token) {
     throw new Error('No access token found');
   }
