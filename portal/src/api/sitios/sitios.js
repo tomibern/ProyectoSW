@@ -51,6 +51,26 @@ export async function getReviewsDeSitio(id, pagina = 1, por_pagina = 5) {
   return response.data
 }
 
+export async function crearResena(sitioId, data) {
+  const token = localStorage.getItem('access_token')
+  
+  if (!token) {
+    throw new Error('No access token found')
+  }
+  
+  const response = await axios.post(
+    `${API_URL}/sites/${sitioId}/reviews`,
+    data,
+    {
+      headers: {
+        'Authorization': `Bearer ${token}`,
+        'Content-Type': 'application/json'
+      }
+    }
+  )
+  return response.data
+}
+
 // Export default for consumers that import the module as a default.
 export default {
   getSitios,
@@ -59,5 +79,6 @@ export default {
   agregar_favorito,
   quitar_favorito,
   isFavorito,
-  getReviewsDeSitio
+  getReviewsDeSitio,
+  crearResena
 }

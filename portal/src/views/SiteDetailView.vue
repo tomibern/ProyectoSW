@@ -149,7 +149,7 @@
 <script setup>
 import { onMounted, reactive, ref } from 'vue'
 import { useRoute } from 'vue-router'
-import { getSitioPorId, agregar_favorito, quitarFavorito, getResenasSitio, crearResena, getFavoritos } from '@/api/sitios/sitios'
+import { getSitioPorId, agregar_favorito, quitar_favorito, getReviewsDeSitio, crearResena, isFavorito } from '@/api/sitios/sitios'
 
 const route = useRoute()
 const site = reactive({})
@@ -175,8 +175,8 @@ async function loadSite() {
     const token = localStorage.getItem('access_token')
     if (token && site.id) {
       try {
-        const favoritos = await getFavoritos()
-        isFavorite.value = favoritos.some(f => f.id === site.id)
+        const favoriteStatus = await isFavorito(site.id)
+        isFavorite.value = favoriteStatus
       } catch (favErr) {
         console.warn('Could not load favorite status:', favErr)
         isFavorite.value = false
@@ -190,7 +190,7 @@ async function loadSite() {
 async function toggleFavorite() {
   try {
     if (isFavorite.value) {
-      await quitarFavorito(site.id)
+      await quitar_favorito(site.id)
       isFavorite.value = false
     } else {
       await agregar_favorito(site.id)
@@ -215,7 +215,7 @@ async function loadReviews() {
   }
 
   try {
-    const data = await getResenasSitio(site.id, {
+    const data = await getReviewsDeSitio(site.id, {
       page: reviews.page,
       limit: 5,
       sort: reviewsSort.value
