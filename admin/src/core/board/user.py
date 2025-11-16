@@ -227,3 +227,10 @@ class User(Base):
     """"    Indica si el usuario es administrador del sistema."""
     def is_system_admin(self) -> bool:
         return self.system_admin
+    
+    def is_favourite(self, sitio_id: int) -> bool:
+        from .favorito import Favorito
+        return db.session.query(Favorito).filter_by(
+            user_id=self.id,
+            sitio_id=sitio_id
+        ).first() is not None
