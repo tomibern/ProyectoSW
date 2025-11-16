@@ -1,5 +1,6 @@
-import { ref, computed } from 'vue'
+import { computed } from 'vue'
 import { useRouter } from 'vue-router'
+import { useToken } from './useToken'
 
 // Determinar la URL base según el entorno
 const getApiUrl = () => {
@@ -11,44 +12,20 @@ const getApiUrl = () => {
 
 const API_URL = getApiUrl()
 
-// Estado global de autenticación
-const accessToken = ref(localStorage.getItem('access_token'))
-const refreshToken = ref(localStorage.getItem('refresh_token'))
-const userId = ref(localStorage.getItem('user_id'))
-const userEmail = ref(localStorage.getItem('user_email'))
-
 export function useAuth() {
   const router = useRouter()
+  const { accessToken, refreshToken, setTokens, clearTokens, getAccessToken, getRefreshToken } = useToken()
 
   const isAuthenticated = computed(() => !!accessToken.value)
 
-  const setTokens = (access, refresh) => {
-    accessToken.value = access
-    refreshToken.value = refresh
-    localStorage.setItem('access_token', access)
-    localStorage.setItem('refresh_token', refresh)
-  }
-
-  const setUserData = (data) => {
-    userId.value = data.id
-    userEmail.value = data.email
-    localStorage.setItem('user_id', data.id)
-    localStorage.setItem('user_email', data.email)
-    localStorage.setItem('user_alias', data.alias)
-  }
-
   const logout = () => {
-    accessToken.value = null
-    refreshToken.value = null
-    userId.value = null
-    userEmail.value = null
-    localStorage.clear()
+    clearTokens()
     router.push('/login')
   }
 
   const refreshAccessToken = async () => {
     try {
-      const currentRefreshToken = localStorage.getItem('refresh_token')
+      const currentRefreshToken = getRefreshToken()
       
       if (!currentRefreshToken) {
         throw new Error('No refresh token available')
@@ -69,8 +46,7 @@ export function useAuth() {
       }
 
       const data = await response.json()
-      accessToken.value = data.access_token
-      localStorage.setItem('access_token', data.access_token)
+      setTokens(data.access_token, currentRefreshToken)
 
       return data.access_token
     } catch (error) {
@@ -81,8 +57,7 @@ export function useAuth() {
   }
 
   const fetchWithAuth = async (url, options = {}) => {
-    // Siempre obtener el token más reciente de localStorage
-    const currentToken = localStorage.getItem('access_token')
+    const currentToken = getAccessToken()
     
     if (!currentToken) {
       throw new Error('No access token available')
@@ -129,7 +104,6 @@ export function useAuth() {
       }
 
       const data = await response.json()
-      setUserData(data)
       return data
     } catch (error) {
       console.error('Error getting user:', error)
@@ -141,12 +115,9 @@ export function useAuth() {
     // Estado
     isAuthenticated,
     accessToken,
-    userId,
-    userEmail,
     
     // Métodos
     setTokens,
-    setUserData,
     logout,
     refreshAccessToken,
     fetchWithAuth,

@@ -1,8 +1,11 @@
 import axios from 'axios';
 import { API_URL } from '../api/config';
+import { useToken } from '@/composables/useToken';
+
+const { getAccessToken } = useToken();
 
 export async function getPerfil() {
-  const token = localStorage.getItem('access_token');
+  const token = getAccessToken();
   
   if (!token) {
     throw new Error('No access token found');
@@ -21,7 +24,7 @@ export async function getPerfil() {
  * @param {Object} options - { page = 1, limit = 25, orden = 'fecha_creacion', direccion = 'desc' }
  */
 export async function getReviews ({ page = 1, limit = 25, orden = 'fecha_creacion', direccion = 'desc' } = {}) {
-  const token = localStorage.getItem('access_token');
+  const token = getAccessToken();
   
   console.log('getReviews - Token:', token ? `${token.substring(0, 20)}...` : 'NULL');
   
@@ -50,7 +53,7 @@ export async function getReviews ({ page = 1, limit = 25, orden = 'fecha_creacio
 }
 
 export async function getFavorites ({ page = 1, limit = 25, orden = 'fecha_creacion', direccion = 'desc' } = {}) {
-  const token = localStorage.getItem('access_token');
+  const token = getAccessToken();
   
   if (!token) {
     throw new Error('No access token found');
