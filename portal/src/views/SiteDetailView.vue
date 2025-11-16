@@ -19,7 +19,7 @@
             </svg>
             {{ site.ciudad }}, {{ site.provincia }}
           </div>
-          <p class="site-description" v-if="site.description">{{ site.description }}</p>
+          <p class="site-description" v-if="site.descripcionCompleta">{{ site.descripcionCompleta }}</p>
           <p class="site-description muted" v-else>No hay descripción disponible.</p>
         </div>
         
