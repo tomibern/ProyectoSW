@@ -1,12 +1,5 @@
 <template>
   <div class="home-container">
-    <!-- USER HEADER - Solo mostrar si hay token -->
-    <header class="user-header" v-if="isAuthenticated">
-      <div class="user-info">
-        <span class="welcome">Bienvenido, <strong>{{ userEmail }}</strong></span>
-      </div>
-      <button @click="handleLogout" class="btn-logout">Cerrar sesión</button>
-    </header>
 
     <!-- HERO -->
     <section class="hero">
