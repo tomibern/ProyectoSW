@@ -72,9 +72,7 @@ export async function crearResena(sitioId, data) {
 }
 
 export async function getImagenesDeSitio(id) {
-  const token = localStorage.getItem('access_token')
-  const headers = token ? { Authorization: `Bearer ${token}` } : {}
-  const response = await axios.get(`${API_URL}/sites/${id}/images`, { headers });
+  const response = await axios.get(`${API_URL}/sites/${id}/images`);
   return response.data;
 }
 
