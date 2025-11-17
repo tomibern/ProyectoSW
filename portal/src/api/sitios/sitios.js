@@ -84,6 +84,23 @@ export async function getImagenesDeSitio(id) {
   return response.data;
 }
 
+export async function getFavoritos() {
+  const token = localStorage.getItem('access_token');
+  
+  if (!token) {
+    throw new Error('No access token found');
+  }
+  
+  const response = await axios.get(`${API_URL}/sites/favorites`, 
+    {
+      headers: {
+        'Authorization': `Bearer ${token}`,
+        'Content-Type': 'application/json'
+      },
+    });
+  return response.data;
+}
+
 // Export default for consumers that import the module as a default.
 export default {
   getSitios,
@@ -94,5 +111,6 @@ export default {
   quitar_favorito,
   isFavorito,
   getReviewsDeSitio,
-  crearResena
+  crearResena,
+  getFavoritos
 }

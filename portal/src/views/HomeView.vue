@@ -42,7 +42,7 @@ import { onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { useAuth } from '@/composables/useAuth'
 import "@/assets/home.css";
-import { getTopRated, getMasRecientes } from "@/api/sitios/sitios";
+import { getTopRated, getMasRecientes, getFavoritos } from "@/api/sitios/sitios";
 
 export default {
   name: "HomeView",
