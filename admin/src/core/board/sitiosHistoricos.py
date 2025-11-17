@@ -96,8 +96,7 @@ class SitiosHistoricos(Base):
             "fechaDeRegistro": self.fechaDeRegistro.isoformat() if self.fechaDeRegistro else None,
             "isVisible": self.isVisible,
             "borrado": self.borrado,
-            "image": self.obtener_url_portada(),
-            "images": [img.to_dict() for img in self.imagenes]
+            "image": self.obtener_url_portada()
         }
     
     def get_images(self):
@@ -220,7 +219,8 @@ class SitiosHistoricos(Base):
         total_paginas = (total + por_pagina - 1) // por_pagina
         return sitios, total, total_paginas
     
-    def masRecientes(limit: int = 5):
-        return db.session.query(SitiosHistoricos).filter_by(borrado=False).order_by(SitiosHistoricos.fechaDeRegistro.desc()).limit(limit).all()
+    @classmethod
+    def masRecientes(cls, limit: int = 5):
+        return db.session.query(cls).filter_by(borrado=False).order_by(cls.fechaDeRegistro.desc()).limit(limit).all()
     
 

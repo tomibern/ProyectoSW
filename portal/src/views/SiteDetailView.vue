@@ -166,10 +166,28 @@ async function loadSite() {
   try {
     const data = await getSitioPorId(id)
     Object.assign(site, data || {})
-    images.value = await getImagenesDeSitio(id) || []
-    if (data) {
-      if (data.image) images.value.push(data.image)
-      if (data.images && Array.isArray(data.images)) images.value.push(...data.images)
+          
+    // Inicializar array de URLs de imágenes
+    images.value = []
+    
+    // Agregar portada primero si existe
+    if (data?.image) {
+      images.value.push(data.image)
+    }
+    
+    // Obtener imágenes adicionales del endpoint
+    try {
+      const imagenesData = await getImagenesDeSitio(id)
+      if (Array.isArray(imagenesData)) {
+        // Extraer solo las URLs de cada objeto imagen
+        imagenesData.forEach(img => {
+          if (img.url_imagen && img.url_imagen !== data?.image) {
+            images.value.push(img.url_imagen)
+          }
+        })
+      }
+    } catch (imgErr) {
+      console.warn('No se pudieron cargar las imágenes:', imgErr)
     }
     
     const token = localStorage.getItem('access_token')

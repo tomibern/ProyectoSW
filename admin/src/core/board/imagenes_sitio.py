@@ -23,7 +23,12 @@ class imagenes_sitio(Base):
 
     def to_dict(self):
         return {
+            "id": self.id,
+            "sitio_id": self.sitio_id,
+            "titulo": self.titulo,
             "url_imagen": self.url_imagen,
+            "descripcion": self.descripcion,
+            "fecha_subida": self.fecha_subida.isoformat() if self.fecha_subida else None
         }
 
    

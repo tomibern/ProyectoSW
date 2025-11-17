@@ -81,8 +81,7 @@ def es_favorito(current_user_id, sitio_id):
     return jsonify({"is_favorite": is_fav}), 200
 
 @sitios_api.route("/<int:sitio_id>/images", methods=["GET"])
-@jwt_required
-def obtener_imagenes_sitio(current_user_id, sitio_id):
+def obtener_imagenes_sitio(sitio_id):
     sitio = Sitio.get_by_id(sitio_id)
     if not sitio:
         return jsonify({"error": "Sitio no encontrado"}), 404
