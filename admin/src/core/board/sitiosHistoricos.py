@@ -108,6 +108,10 @@ class SitiosHistoricos(Base):
     def get_by_id(cls, sitio_id: int):
         """Return a sitio by its ID or None if not found."""
         return db.session.get(cls, sitio_id)
+    
+    def get_images(self):
+        """Return all images associated with this sitio."""
+        return db.session.query(imagenes_sitio).join(imagenes_sitio.sitios).filter(SitiosHistoricos.id == self.id).all()
 
     @classmethod
     def create_from_dict(cls, data: dict):
