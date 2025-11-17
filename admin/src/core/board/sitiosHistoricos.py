@@ -55,6 +55,15 @@ class SitiosHistoricos(Base):
         cascade="all, delete-orphan"
     )
 
+    imagenes: Mapped[List["imagenes_sitio"]] = relationship(
+        "imagenes_sitio",
+        foreign_keys="[imagenes_sitio.sitio_id]",
+        back_populates="sitio",
+        cascade="all, delete-orphan"
+    )
+
+    
+
     @property
     def lat(self) -> float:
         """Devuelve la latitud del punto"""
@@ -87,9 +96,14 @@ class SitiosHistoricos(Base):
             "fechaDeRegistro": self.fechaDeRegistro.isoformat() if self.fechaDeRegistro else None,
             "isVisible": self.isVisible,
             "borrado": self.borrado,
-            "image": self.obtener_url_portada()
+            "image": self.obtener_url_portada(),
+            "images": [img.to_dict() for img in self.imagenes]
         }
     
+    def get_images(self):
+        """Devuelve todas las imágenes del sitio"""
+        return self.imagenes
+
     def obtener_url_portada(self):
         """Devuelve la URL de la imagen de portada si existe"""
         if self.portada_id:
@@ -109,10 +123,6 @@ class SitiosHistoricos(Base):
         """Return a sitio by its ID or None if not found."""
         return db.session.get(cls, sitio_id)
     
-    def get_images(self):
-        """Return all images associated with this sitio."""
-        return db.session.query(imagenes_sitio).join(imagenes_sitio.sitios).filter(SitiosHistoricos.id == self.id).all()
-
     @classmethod
     def create_from_dict(cls, data: dict):
         """Create a SitiosHistoricos instance from a dict and commit it.

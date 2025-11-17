@@ -149,7 +149,7 @@
 <script setup>
 import { onMounted, reactive, ref } from 'vue'
 import { useRoute } from 'vue-router'
-import { getSitioPorId, agregar_favorito, quitar_favorito, getReviewsDeSitio, crearResena, isFavorito } from '@/api/sitios/sitios'
+import { getSitioPorId, agregar_favorito, quitar_favorito, getReviewsDeSitio, crearResena, isFavorito, getImagenesDeSitio } from '@/api/sitios/sitios'
 
 const route = useRoute()
 const site = reactive({})
@@ -166,7 +166,7 @@ async function loadSite() {
   try {
     const data = await getSitioPorId(id)
     Object.assign(site, data || {})
-    images.value = []
+    images.value = await getImagenesDeSitio(id) || []
     if (data) {
       if (data.image) images.value.push(data.image)
       if (data.images && Array.isArray(data.images)) images.value.push(...data.images)

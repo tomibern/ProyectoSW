@@ -14,4 +14,16 @@ class imagenes_sitio(Base):
     descripcion: Mapped[str] = mapped_column(nullable=True)
     fecha_subida: Mapped[DateTime] = mapped_column(DateTime, default=datetime.now(), nullable=False)
 
+    sitio: Mapped["SitiosHistoricos"] = relationship(
+        "SitiosHistoricos",
+        foreign_keys=[sitio_id],
+        back_populates="imagenes"
+    )
+
+
+    def to_dict(self):
+        return {
+            "url_imagen": self.url_imagen,
+        }
+
    

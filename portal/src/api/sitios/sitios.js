@@ -71,6 +71,13 @@ export async function crearResena(sitioId, data) {
   return response.data
 }
 
+export async function getImagenesDeSitio(id) {
+  const token = localStorage.getItem('access_token')
+  const headers = token ? { Authorization: `Bearer ${token}` } : {}
+  const response = await axios.get(`${API_URL}/sites/${id}/images`, { headers });
+  return response.data;
+}
+
 // Export default for consumers that import the module as a default.
 export default {
   getSitios,
