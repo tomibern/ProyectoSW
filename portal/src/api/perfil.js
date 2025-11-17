@@ -1,6 +1,7 @@
 import axios from 'axios';
 import { API_URL } from '../api/config';
 import { useToken } from '@/composables/useToken';
+import { data } from 'autoprefixer';
 
 const { getAccessToken } = useToken();
 
@@ -43,6 +44,7 @@ export async function getReviews ({ page = 1, limit = 25, orden = 'fecha_creacio
         direccion: direccion
       }
     });
+    console.log('Reviews API response:', data);
     return response.data;
   } catch (error) {
     console.error('getReviews error:', error.response?.status, error.response?.data);
