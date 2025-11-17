@@ -18,7 +18,7 @@ def reset_db():
     print("Resetting database...")
     
     # Importar todos los modelos para asegurar que estén registrados
-    from .board import User, Role, Tag, SitiosHistoricos, Permission, Flag, Resena, EstadoResena
+    from .board import User, Role, Tag, SitiosHistoricos, Permission, Flag, Resena, EstadoResena,local_user,ouath_user
     from .board.siteModifications.siteModifications import SiteModifications
     
     # Eliminar tablas con CASCADE

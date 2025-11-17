@@ -7,8 +7,15 @@
 {%endblock%}
 
 {%block content%}
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      {% for category, message in messages %}
+        <div class="alert alert-{{ category }} mt-2">{{ message }}</div>
+      {% endfor %}
+    {% endif %}
+  {% endwith %}
   <div>
-    <a href="{{ url_for('sitios-historicos.detalle_sitio',id=sitio.id)}}" class="btn btn-secondary volver-btn">Volver al detalle</a>
+        <a href="{{ url_for('sitios-historicos.listado_imagenes', id=sitio.id) }}" class="btn btn-outline-primary">Volver a Imagenes</a>
   </div>
   <h2>Agregar Imagen al sitio: {{ sitio.name }}</h2>
   <!-- Formulario -->
@@ -34,6 +41,19 @@
             id="imagen" 
             class="form-control" 
             accept="image/*"
+            required
+          >
+        </div>
+
+        <p>Título de la imagen</p>
+        <div class="mb-3">
+          <label for="titulo" class="form-label fw-semibold"></label>
+          <input 
+            type="text" 
+            name="titulo" 
+            id="titulo" 
+            class="form-control" 
+            placeholder="Título de la imagen" 
             required
           >
         </div>
