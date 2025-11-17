@@ -17,6 +17,14 @@ export async function getMasRecientes(){
   const response = await axios.get(`${API_URL}/sites/recent`);
   return response.data;
 }
+
+export async function getTopRated(limit = 5) {
+  const response = await axios.get(`${API_URL}/sites/top`, {
+    params: { limit }
+  });
+  return response.data;
+}
+
 export async function agregar_favorito(id) {
   const token = localStorage.getItem('access_token')
   const headers = token ? { Authorization: `Bearer ${token}` } : {}
@@ -81,6 +89,7 @@ export default {
   getSitios,
   getSitioPorId,
   getMasRecientes,
+  getTopRated,
   agregar_favorito,
   quitar_favorito,
   isFavorito,

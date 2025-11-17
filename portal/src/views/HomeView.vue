@@ -19,6 +19,13 @@
           <div class="card-content">
             <h3>{{ card.name }}</h3>
             <p>{{ card.ciudad }}, {{ card.provincia }}</p>
+            <div v-if="card.promedio" class="rating-info">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="#fbbf24">
+                <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+              </svg>
+              <span class="rating-value">{{ card.promedio.toFixed(1) }}</span>
+              <span class="rating-count">({{ card.cantidadResenas }})</span>
+            </div>
           </div>
         </div>
       </div>
@@ -35,7 +42,7 @@ import { onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { useAuth } from '@/composables/useAuth'
 import "@/assets/home.css";
-import { getSitios } from "@/api/sitios/sitios";
+import { getTopRated, getMasRecientes } from "@/api/sitios/sitios";
 
 export default {
   name: "HomeView",
@@ -75,23 +82,31 @@ export default {
   },
 
   async mounted() {
-    const sitios = await getSitios();
-    this.sections[0].items = sitios.map(s => ({
-      id: s.id,
-      name: s.name,
-      ciudad: s.ciudad,
-      provincia: s.provincia,
-      image: s.image || "https://picsum.photos/300/200"
-    }));
+    try {
+      // Cargar top 5 mejores puntuados
+      const topSites = await getTopRated(5);
+      this.sections[0].items = topSites.map(s => ({
+        id: s.id,
+        name: s.name,
+        ciudad: s.ciudad,
+        provincia: s.provincia,
+        image: s.image || "https://picsum.photos/300/200",
+        promedio: s.promedio_calificacion,
+        cantidadResenas: s.cantidad_resenas
+      }));
 
-    // Usar los mismos sitios para la sección de recientes (temporalmente)
-    this.sections[1].items = sitios.slice(0, 3).map(s => ({
-      id: s.id,
-      name: s.name,
-      ciudad: s.ciudad,
-      provincia: s.provincia,
-      image: s.image || "https://picsum.photos/300/200"
-    }));
+      // Cargar recientemente agregados
+      const recentSites = await getMasRecientes();
+      this.sections[1].items = recentSites.map(s => ({
+        id: s.id,
+        name: s.name,
+        ciudad: s.ciudad,
+        provincia: s.provincia,
+        image: s.image || "https://picsum.photos/300/200"
+      }));
+    } catch (err) {
+      console.error('Error cargando sitios:', err);
+    }
   }
 };
 </script>
@@ -189,5 +204,24 @@ export default {
   .user-email {
     font-size: 14px;
   }
+}
+
+/* Rating Info */
+.rating-info {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 8px;
+  font-size: 14px;
+}
+
+.rating-value {
+  font-weight: 600;
+  color: #333;
+}
+
+.rating-count {
+  color: #666;
+  font-size: 13px;
 }
 </style>
