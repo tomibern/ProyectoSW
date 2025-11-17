@@ -82,7 +82,6 @@ export default {
   },
 
   async mounted() {
-    const sitios = await getSitios();
     const mapSitio = (s) => ({
       id: s.id,
       name: s.name,
