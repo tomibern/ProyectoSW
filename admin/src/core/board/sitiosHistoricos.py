@@ -220,7 +220,45 @@ class SitiosHistoricos(Base):
         total_paginas = (total + por_pagina - 1) // por_pagina
         return sitios, total, total_paginas
     
-    def masRecientes(limit: int = 5):
-        return db.session.query(SitiosHistoricos).filter_by(borrado=False).order_by(SitiosHistoricos.fechaDeRegistro.desc()).limit(limit).all()
+    @classmethod
+    def masRecientes(cls, limit: int = 5):
+        return db.session.query(cls).filter_by(borrado=False).order_by(cls.fechaDeRegistro.desc()).limit(limit).all()
     
+    @classmethod
+    def top_puntuados(cls, limit: int = 10):
+        """
+        Devuelve los sitios mejor calificados según el promedio de calificaciones de sus reseñas aprobadas.
+        Retorna una lista de tuplas (sitio, promedio_calificacion, cantidad_resenas).
+        """
+        from sqlalchemy import func
+        from src.core.board.resena import Resena, EstadoResena
+        
+        # Subconsulta para calcular promedio de calificaciones por sitio
+        subquery = (
+            db.session.query(
+                Resena.sitio_id,
+                func.avg(Resena.calificacion).label('promedio'),
+                func.count(Resena.id).label('total_resenas')
+            )
+            .filter(Resena.estado == EstadoResena.APROBADA.value)
+            .group_by(Resena.sitio_id)
+            .subquery()
+        )
+        
+        # Join con sitios y ordenar por promedio descendente
+        resultados = (
+            db.session.query(
+                cls,
+                subquery.c.promedio,
+                subquery.c.total_resenas
+            )
+            .join(subquery, cls.id == subquery.c.sitio_id)
+            .filter(cls.borrado == False)
+            .order_by(subquery.c.promedio.desc())
+            .limit(limit)
+            .all()
+        )
+        
+        return resultados
+
 

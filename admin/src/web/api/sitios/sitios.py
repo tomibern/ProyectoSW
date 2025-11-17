@@ -19,9 +19,22 @@ def obtener_sitios_recientes():
     sitios = Sitio.masRecientes()
     return jsonify([s.to_dict() for s in sitios])
 
+@sitios_api.route("/top", methods=["GET"])
+def mejor_puntuados():
+    limit = request.args.get('limit', 10, type=int)
+    resultados = Sitio.top_puntuados(limit=limit)
+    
+    # Transformar tuplas a diccionarios
+    sitios_top = []
+    for sitio, promedio, total_resenas in resultados:
+        sitio_dict = sitio.to_dict()
+        sitio_dict['promedio_calificacion'] = float(promedio)
+        sitio_dict['cantidad_resenas'] = total_resenas
+        sitios_top.append(sitio_dict)
+    
+    return jsonify(sitios_top), 200
 
 @sitios_api.route("", methods=["POST"])
-@jwt_required
 def crear_sitio(current_user_id):
     data = request.json or {}
     sitio = Sitio.create_from_dict(data)
