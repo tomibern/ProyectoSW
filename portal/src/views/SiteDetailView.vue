@@ -30,7 +30,7 @@
                   stroke="currentColor" 
                   stroke-width="2"/>
           </svg>
-          {{ isFavorite ? 'Guardado' : 'Guardar' }}
+          {{ isFavorite ? 'Favorito' : 'Agregar a Favoritos' }}
         </button>
       </div>
     </div>
