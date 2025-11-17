@@ -82,31 +82,29 @@ export default {
   },
 
   async mounted() {
-    try {
-      // Cargar top 5 mejores puntuados
-      const topSites = await getTopRated(5);
-      this.sections[0].items = topSites.map(s => ({
-        id: s.id,
-        name: s.name,
-        ciudad: s.ciudad,
-        provincia: s.provincia,
-        image: s.image || "https://picsum.photos/300/200",
-        promedio: s.promedio_calificacion,
-        cantidadResenas: s.cantidad_resenas
-      }));
+    const sitios = await getSitios();
+    const mapSitio = (s) => ({
+      id: s.id,
+      name: s.name,
+      ciudad: s.ciudad,
+      provincia: s.provincia,
+      image: s.image
+    });
 
-      // Cargar recientemente agregados
-      const recentSites = await getMasRecientes();
-      this.sections[1].items = recentSites.map(s => ({
-        id: s.id,
-        name: s.name,
-        ciudad: s.ciudad,
-        provincia: s.provincia,
-        image: s.image || "https://picsum.photos/300/200"
-      }));
-    } catch (err) {
-      console.error('Error cargando sitios:', err);
-    }
+    //Solicito los sitios mejor puntuados
+    const mejores = await getTopRated(10);
+    this.sections[0].fullList = mejores.map(mapSitio);
+    this.sections[0].items = this.sections[0].fullList.slice(0, 5);
+
+    //Solicito los sitios recientemente agre
+    const recientes = await getMasRecientes();
+    this.sections[1].fullList = recientes.map(mapSitio);
+    this.sections[1].items = this.sections[1].fullList.slice(0, 5);
+
+    //Solicito los sitios recientemente agre
+    const favoritos = await getFavoritos();
+    this.sections[2].fullList = favoritos.map(mapSitio);
+    this.sections[2].items = this.sections[2].fullList.slice(0, 5);
   }
 };
 </script>
