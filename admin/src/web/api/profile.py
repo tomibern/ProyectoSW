@@ -58,7 +58,8 @@ def mis_resenas(current_user_id: int):
         "sitio_id": r.sitio_id,
         "calificacion": r.calificacion,
         "fecha": r.fecha_creacion.isoformat(),
-        "extracto": (r.contenido[:200] + '...') if len(r.contenido) > 200 else r.contenido
+        "extracto": (r.contenido[:200] + '...') if len(r.contenido) > 200 else r.contenido,
+        "nombre_sitio": r.sitio.name  
     } for r in resenas]
 
     return jsonify({"data": items, "total": total, "total_paginas": total_paginas})

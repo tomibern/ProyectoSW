@@ -42,6 +42,11 @@ class Resena(Base):
     def __repr__(self):
         return f"<Resena(id={self.id}, sitio_id={self.sitio_id}, calificacion={self.calificacion}, estado='{self.estado}')>"
     
+    @property
+    def sitio_name(self) -> str:
+        return self.sitio.name if self.sitio else None
+
+
     @staticmethod
     def get_all():
         """Obtiene todas las reseñas"""
