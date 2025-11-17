@@ -36,20 +36,17 @@
                 {% if resena.estado == EstadoResena.PENDIENTE.value %}
                 <form method="POST" 
                       action="{{ url_for('resenas.aprobar_resena', resena_id=resena.id, from='detail') }}" 
+                      onsubmit="return confirm('¿Estás seguro de que deseas aprobar esta reseña?');"
                       style="display: inline;">
                     <button type="submit" class="btn btn-success">
                         <span class="icon">✓</span> Aprobar
                     </button>
                 </form>
                 
-                <a href="#modal-rechazo" class="btn btn-warning">
+                <a href="#modal-rechazo" class="btn btn-danger">
                     <span class="icon">✗</span> Rechazar
                 </a>
                 {% endif %}
-                
-                <a href="#modal-eliminar" class="btn btn-danger">
-                    <span class="icon">🗑</span> Eliminar
-                </a>
             </div>
         </div>
 
@@ -171,7 +168,7 @@
     <div class="modal-content">
         <a href="#" class="modal-close">×</a>
         <h3>Rechazar Reseña #{{ resena.id }}</h3>
-        <form method="POST" action="{{ url_for('resenas.rechazar_resena', resena_id=resena.id, from='detail') }}">
+        <form method="POST" action="{{ url_for('resenas.rechazar_resena', resena_id=resena.id, from='detail') }}" id="form-rechazo" onsubmit="return confirmarRechazo()">
             <div class="form-group">
                 <label for="motivo">Motivo del rechazo (obligatorio, máx. 200 caracteres):</label>
                 <textarea name="motivo" 
@@ -180,32 +177,35 @@
                           maxlength="200" 
                           required 
                           placeholder="Explica el motivo del rechazo..."
-                          class="form-input"></textarea>
+                          class="form-input"
+                          oninput="validarMotivo()"></textarea>
                 <small class="char-info">Máximo 200 caracteres</small>
             </div>
             <div class="modal-actions">
                 <a href="#" class="btn btn-secondary">Cancelar</a>
-                <button type="submit" class="btn btn-danger">Rechazar reseña</button>
+                <button type="submit" id="btn-rechazar" class="btn btn-danger" disabled>Rechazar reseña</button>
             </div>
         </form>
     </div>
 </div>
 
-<!-- Modal para confirmar eliminación -->
-<div id="modal-eliminar" class="modal-overlay">
-    <div class="modal-content">
-        <a href="#" class="modal-close">×</a>
-        <h3>Confirmar eliminación</h3>
-        <p>¿Estás seguro de que deseas eliminar la reseña #{{ resena.id }}?</p>
-        <p class="warning-text">Esta acción es permanente y no se puede deshacer.</p>
-        <form method="POST" action="{{ url_for('resenas.eliminar_resena', resena_id=resena.id) }}">
-            <div class="modal-actions">
-                <a href="#" class="btn btn-secondary">Cancelar</a>
-                <button type="submit" class="btn btn-danger">Eliminar reseña</button>
-            </div>
-        </form>
-    </div>
-</div>
+<script>
+function validarMotivo() {
+    const motivo = document.getElementById('motivo');
+    const btnRechazar = document.getElementById('btn-rechazar');
+    const textoLimpio = motivo.value.trim();
+    
+    if (textoLimpio.length > 0) {
+        btnRechazar.disabled = false;
+    } else {
+        btnRechazar.disabled = true;
+    }
+}
 
-{% endblock %}
+function confirmarRechazo() {
+    const motivo = document.getElementById('motivo').value.trim();
+    return confirm(`¿Estás seguro de que deseas rechazar esta reseña?\n\nMotivo: ${motivo}`);
+}
+</script>
+
 {% endblock %}

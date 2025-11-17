@@ -46,6 +46,19 @@ class Resena(Base):
     def sitio_name(self) -> str:
         return self.sitio.name if self.sitio else None
 
+    @property
+    def usuario_email(self) -> str:
+        """Retorna el email del usuario que creó la reseña"""
+        return self.usuario.email if self.usuario else ""
+    
+    @property
+    def usuario_alias(self) -> str:
+        """Retorna el nombre del usuario que creó la reseña"""
+        if self.usuario:
+            nombre_completo = f"{self.usuario.name} {self.usuario.lastname}".strip()
+            return nombre_completo if nombre_completo else self.usuario.email
+        return ""
+
 
     @staticmethod
     def get_all():

@@ -154,7 +154,6 @@
                     <th>Sitio</th>
                     <th>Usuario</th>
                     <th>Calificación</th>
-                    <th>Contenido</th>
                     <th>Estado</th>
                     <th>Fecha</th>
                     <th>Acciones</th>
@@ -184,11 +183,6 @@
                         </div>
                         <span class="rating-number">({{ resena.calificacion }}/5)</span>
                     </td>
-                    <td class="resena-contenido">
-                        <div class="contenido-preview">
-                            {{ resena.contenido[:100] }}{% if resena.contenido|length > 100 %}...{% endif %}
-                        </div>
-                    </td>
                     <td class="resena-estado">
                         {% if resena.estado == EstadoResena.PENDIENTE.value %}
                         <span class="estado-chip estado-pendiente">Pendiente</span>
@@ -203,34 +197,10 @@
                         <small>{{ resena.fecha_creacion.strftime('%H:%M') }}</small>
                     </td>
                     <td class="resena-acciones">
-                        <div class="acciones-group">
-                            <a href="{{ url_for('resenas.detalle_resena', resena_id=resena.id) }}" 
-                               class="btn-action btn-ver" title="Ver detalles">
-                                <span class="icon">👁</span>
-                            </a>
-                            
-                            {% if resena.estado == EstadoResena.PENDIENTE.value %}
-                            <form method="POST" 
-                                  action="{{ url_for('resenas.aprobar_resena', resena_id=resena.id) }}" 
-                                  style="display: inline;">
-                                <button type="submit" class="btn-action btn-aprobar" title="Aprobar">
-                                    <span class="icon">✓</span>
-                                </button>
-                            </form>
-                            
-                            <a href="#modal-rechazo-{{ resena.id }}" 
-                               class="btn-action btn-rechazar" 
-                               title="Rechazar">
-                                <span class="icon">✗</span>
-                            </a>
-                            {% endif %}
-                            
-                            <a href="#modal-eliminar-{{ resena.id }}" 
-                               class="btn-action btn-eliminar" 
-                               title="Eliminar">
-                                <span class="icon">🗑</span>
-                            </a>
-                        </div>
+                        <a href="{{ url_for('resenas.detalle_resena', resena_id=resena.id) }}" 
+                           class="btn btn-primary btn-sm">
+                            Ver detalle
+                        </a>
                     </td>
                 </tr>
                 {% endfor %}
@@ -282,22 +252,6 @@
             <div class="modal-actions">
                 <a href="#" class="btn btn-secondary">Cancelar</a>
                 <button type="submit" class="btn btn-danger">Rechazar reseña</button>
-            </div>
-        </form>
-    </div>
-</div>
-
-<!-- Modal para confirmar eliminación -->
-<div id="modal-eliminar-{{ resena.id }}" class="modal-overlay">
-    <div class="modal-content">
-        <a href="#" class="modal-close">×</a>
-        <h3>Confirmar eliminación</h3>
-        <p>¿Estás seguro de que deseas eliminar la reseña #{{ resena.id }}?</p>
-        <p class="warning-text">Esta acción es permanente y no se puede deshacer.</p>
-        <form method="POST" action="{{ url_for('resenas.eliminar_resena', resena_id=resena.id) }}">
-            <div class="modal-actions">
-                <a href="#" class="btn btn-secondary">Cancelar</a>
-                <button type="submit" class="btn btn-danger">Eliminar reseña</button>
             </div>
         </form>
     </div>

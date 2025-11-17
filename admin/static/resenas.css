@@ -185,6 +185,17 @@
   transform: translateY(-1px);
 }
 
+.btn-sm {
+  padding: var(--resena-spacing-xs) var(--resena-spacing-md);
+  font-size: 0.85rem;
+}
+
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
 /* Tabla de reseñas */
 .table-container {
   background: white;
