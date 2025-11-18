@@ -56,6 +56,10 @@ const router = createRouter({
       name: 'sitios-listado',
       component: SitiosView,
     },
+    {path: '/mapa',
+      name: 'mapa',
+      component: MapView,
+    },
     {
       path: '/login',
       name: 'login',
