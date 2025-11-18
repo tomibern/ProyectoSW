@@ -3,7 +3,20 @@
     <!-- Hero Header -->
     <header class="profile-header">
       <div class="avatar-wrapper">
-        <img :src="avatarSrc" :alt="profileName" class="avatar" @error="onAvatarError" />
+        <img 
+          v-if="avatarSrc" 
+          :src="avatarSrc" 
+          :alt="profileName" 
+          class="avatar" 
+          @error="onAvatarError" 
+        />
+        <div v-else class="avatar-placeholder">
+          <svg width="48" height="48" viewBox="0 0 24 24" fill="none">
+            <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="2"/>
+            <circle cx="12" cy="10" r="3" fill="currentColor"/>
+            <path d="M6.168 18.849A4 4 0 0110 16h4a4 4 0 013.834 2.855" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </div>
       </div>
       <div class="profile-info">
         <h1 class="name">{{ profileName }}</h1>
@@ -216,25 +229,48 @@ export default {
       try {
         this.loading = true;
         const data = await getPerfil();
+        console.log('Profile data received:', data); // Debug log
         // backend returns { id, name, lastname, email, avatar }
         this.profile = data || {};
-        // validate avatar is a http(s) URL before using it; otherwise use placeholder
-        const avatarVal = this.profile && this.profile.avatar;
-        if (typeof avatarVal === 'string' && /^https?:\/\//.test(avatarVal)) {
-          this.avatarSrc = avatarVal;
+        
+        // Manejo más flexible del avatar
+        const avatarVal = this.profile?.avatar || this.profile?.picture;
+        console.log('Avatar value:', avatarVal); // Debug log
+        
+        if (avatarVal && typeof avatarVal === 'string' && avatarVal.trim() !== '') {
+          // Aceptar URLs http/https O paths relativos
+          if (/^https?:\/\//.test(avatarVal) || avatarVal.startsWith('/') || avatarVal.startsWith('@/')) {
+            this.avatarSrc = avatarVal;
+            console.log('Using avatar:', this.avatarSrc); // Debug log
+          } else {
+            // Si no es URL válida, usar placeholder
+            console.log('Invalid avatar URL, using placeholder'); // Debug log
+            this.avatarSrc = placeholderAvatar;
+          }
         } else {
+          // No hay avatar, usar placeholder
+          console.log('No avatar provided, using placeholder'); // Debug log
           this.avatarSrc = placeholderAvatar;
         }
       } catch (err) {
         // Log error; route is expected to be protected so unauthenticated responses shouldn't reach the UI
         console.error('Error loading profile:', err);
         this.profile = {};
+        this.avatarSrc = placeholderAvatar;
       } finally {
         this.loading = false;
       }
     },
-    onAvatarError() {
+    onAvatarError(event) {
+      console.warn('Avatar failed to load, using placeholder');
+      console.log('Failed avatar URL:', event.target?.src);
       this.avatarSrc = placeholderAvatar;
+      
+      // Si incluso el placeholder falla, usar null para mostrar el SVG
+      if (event.target?.src === placeholderAvatar) {
+        console.error('Placeholder avatar also failed');
+        this.avatarSrc = null;
+      }
     },
     switchTab(tab) {
       this.activeTab = tab;
@@ -356,6 +392,19 @@ export default {
   object-fit: cover;
   border: 4px solid rgba(255, 255, 255, 0.3);
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+}
+
+.avatar-placeholder {
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.2);
+  border: 4px solid rgba(255, 255, 255, 0.3);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
 }
 
 .profile-info {
