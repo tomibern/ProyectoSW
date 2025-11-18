@@ -100,18 +100,21 @@ export default {
 
     //Solicito los sitios mejor puntuados
     const mejores = await getTopRated(10);
-    this.sections[0].fullList = mejores.map(mapSitio);
-    this.sections[0].items = this.sections[0].fullList.slice(0, 5);
+    const mejoresMapeados = mejores.map(mapSitio);
+    this.sections[0].fullList = mejoresMapeados.slice(0, 10);
+    this.sections[0].items = mejoresMapeados.slice(0, 5);
 
-    //Solicito los sitios recientemente agre
+    //Solicito los sitios recientemente agregados
     const recientes = await getMasRecientes();
-    this.sections[1].fullList = recientes.map(mapSitio);
-    this.sections[1].items = this.sections[1].fullList.slice(0, 5);
+    const recientesMapeados = recientes.map(mapSitio);
+    this.sections[1].fullList = recientesMapeados.slice(0, 10);
+    this.sections[1].items = recientesMapeados.slice(0, 5);
 
-    //Solicito los sitios recientemente agre
+    //Solicito los sitios favoritos
     const favoritos = await getFavoritos();
-    this.sections[2].fullList = favoritos.map(mapSitio);
-    this.sections[2].items = this.sections[2].fullList.slice(0, 5);
+    const favoritosMapeados = favoritos.map(mapSitio);
+    this.sections[2].fullList = favoritosMapeados.slice(0, 10);
+    this.sections[2].items = favoritosMapeados.slice(0, 5);
   }
 };
 </script>
