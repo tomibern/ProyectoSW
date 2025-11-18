@@ -26,7 +26,7 @@ class ProductionConfig(Config):
     MINIO_SECURE = True
     MINIO_BUCKET = "grupo42" 
     SQLALCHEMY_ENGINES = {
-        "default": environ.get("DATABASE_URL")
+        "default": "postgresql://grupo42:VbFMwZl43cYEFUA8AU3E@127.0.0.1:5432/grupo42"
     }
 
 
