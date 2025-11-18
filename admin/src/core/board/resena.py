@@ -3,6 +3,7 @@ from sqlalchemy import String, DateTime, Integer, Text, ForeignKey, Enum
 from datetime import datetime
 from ..database import Base, db
 from typing import Optional
+from src.core.board.user import User
 import enum
 
 class EstadoResena(enum.Enum):
@@ -15,8 +16,7 @@ class Resena(Base):
     
     id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
     sitio_id: Mapped[int] = mapped_column(ForeignKey("sitiosHistoricos.id"), nullable=False)
-    usuario_email: Mapped[str] = mapped_column(String(255), nullable=False)
-    usuario_alias: Mapped[str] = mapped_column(String(100), nullable=False)
+    usuario_id: Mapped[int] = mapped_column(ForeignKey("users.id"), nullable=False)
     calificacion: Mapped[int] = mapped_column(Integer, nullable=False)  # 1-5
     contenido: Mapped[str] = mapped_column(Text, nullable=False)
     estado: Mapped[str] = mapped_column(String(20), default=EstadoResena.PENDIENTE.value, nullable=False)
@@ -26,12 +26,40 @@ class Resena(Base):
     moderador_id: Mapped[Optional[int]] = mapped_column(ForeignKey("users.id"), nullable=True)
     
     # Relaciones
-    sitio: Mapped["SitiosHistoricos"] = relationship("SitiosHistoricos", backref="resenas")
-    moderador: Mapped[Optional["User"]] = relationship("User", backref="resenas_moderadas")
-    
+    sitio: Mapped["SitiosHistoricos"] = relationship("SitiosHistoricos", back_populates="resenas")
+    usuario: Mapped["OauthUser"] = relationship(
+        "OauthUser",
+        foreign_keys=[usuario_id],
+        primaryjoin="Resena.usuario_id==OauthUser.id",
+        back_populates="resenas"
+    )
+    moderador: Mapped[Optional["User"]] = relationship(
+        "User",
+        foreign_keys=[moderador_id],
+        back_populates="resenas_moderadas"
+    )
+
     def __repr__(self):
         return f"<Resena(id={self.id}, sitio_id={self.sitio_id}, calificacion={self.calificacion}, estado='{self.estado}')>"
     
+    @property
+    def sitio_name(self) -> str:
+        return self.sitio.name if self.sitio else None
+
+    @property
+    def usuario_email(self) -> str:
+        """Retorna el email del usuario que creó la reseña"""
+        return self.usuario.email if self.usuario else ""
+    
+    @property
+    def usuario_alias(self) -> str:
+        """Retorna el nombre del usuario que creó la reseña"""
+        if self.usuario:
+            nombre_completo = f"{self.usuario.name} {self.usuario.lastname}".strip()
+            return nombre_completo if nombre_completo else self.usuario.email
+        return ""
+
+
     @staticmethod
     def get_all():
         """Obtiene todas las reseñas"""
@@ -102,11 +130,11 @@ class Resena(Base):
         Filtros disponibles:
         - estado: PENDIENTE, APROBADA, RECHAZADA
         - sitio_id: ID del sitio
+        - usuario_id: ID del usuario
         - calificacion_min: calificación mínima (1-5)
         - calificacion_max: calificación máxima (1-5)
         - fecha_desde: fecha desde (datetime)
         - fecha_hasta: fecha hasta (datetime)
-        - usuario_email: email del usuario (búsqueda parcial)
         """
         query = db.session.query(Resena)
         
@@ -116,6 +144,9 @@ class Resena(Base):
         
         if filtros.get('sitio_id'):
             query = query.filter(Resena.sitio_id == filtros['sitio_id'])
+        
+        if filtros.get('usuario_id'):
+            query = query.filter(Resena.usuario_id == filtros['usuario_id'])
         
         if filtros.get('calificacion_min'):
             query = query.filter(Resena.calificacion >= int(filtros['calificacion_min']))
@@ -131,9 +162,6 @@ class Resena(Base):
             from datetime import timedelta
             fecha_hasta_fin = filtros['fecha_hasta'] + timedelta(days=1)
             query = query.filter(Resena.fecha_creacion < fecha_hasta_fin)
-        
-        if filtros.get('usuario_email'):
-            query = query.filter(Resena.usuario_email.ilike(f"%{filtros['usuario_email']}%"))
         
         # Aplicar ordenamiento
         if orden == 'fecha_creacion':

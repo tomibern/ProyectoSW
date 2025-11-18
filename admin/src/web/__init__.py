@@ -4,6 +4,7 @@ from .handlers import auth
 from .config import config
 from ..core import database
 from ..core.google_client import google_client
+from ..core.jwt_manager import jwt_manager
 from .controllers.user import bp as user_bp
 from .controllers.auth import bp as auth_bp
 from .controllers.tag import bp as tag_bp
@@ -13,13 +14,18 @@ from .controllers.resenas import bp as resenas_bp
 from src.core.session import init_session
 from src.web.handlers.auth import has_permission
 from src.web import helpers
+from .api.sitios.sitios import sitios_api as sitios_api_bp
+from .api.sitios.resenas import resenas_api as resenas_api_bp
 
 from src.web.controllers.adminController import bp as admin_bp
 from src.core.session import init_session
 from .handlers.maintenance import maintenance_required
 from flask_cors import CORS
 
-from .api.sitios.sitios import sitios_api
+from .api.auth.authController import bp as auth_api_bp
+from .api.profile import profile_api as profile_api_bp
+
+from .storage import storage    
 
 def create_app(env='development', static_folder="../../static"):
     app = Flask(__name__, static_folder=static_folder)
@@ -28,10 +34,19 @@ def create_app(env='development', static_folder="../../static"):
     #///// Initialize database /////
     database.init_app(app)
     google_client.init_app(app)
+    # Inicializar JWT manager
+    jwt_manager.init_app(app)
+
     init_session(app)
 
 
-    CORS(app)
+    CORS(app, 
+         supports_credentials=True,
+         resources={r"/api/*": {
+             "origins": ["http://localhost:5173", "http://localhost:3000"],
+             "methods": ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
+             "allow_headers": ["Content-Type", "Authorization"]
+         }})
 
     @app.route('/')
     @maintenance_required
@@ -82,11 +97,14 @@ def create_app(env='development', static_folder="../../static"):
     app.register_blueprint(auth_bp)
     app.register_blueprint(tag_bp)
     app.register_blueprint(resenas_bp)
-    app.register_blueprint(google_auth_bp)
     app.register_blueprint(admin_bp)
 
     #API
-    app.register_blueprint(sitios_api, url_prefix='/api')
+    app.register_blueprint(auth_api_bp, url_prefix='/api/auth')
+    app.register_blueprint(sitios_api_bp, url_prefix='/api/sites')
+    app.register_blueprint(resenas_api_bp, url_prefix='/api')
+    app.register_blueprint(profile_api_bp, url_prefix='/api')
+    app.register_blueprint(google_auth_bp, name='auth_google_api')
 
     #///// manejo de errores /////
     app.register_error_handler(404, error.not_found)

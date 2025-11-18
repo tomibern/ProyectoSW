@@ -181,22 +181,3 @@ def rechazar_resena(resena_id):
         return redirect(url_for(ROUTE_DETALLE, resena_id=resena_id))
     return redirect(url_for(ROUTE_LISTAR))
 
-
-
-@bp.route('/<int:resena_id>/eliminar', methods=['POST'])
-@login_required
-@check(PermissionEnum.REVIEW_DELETE)
-def eliminar_resena(resena_id):
-    """
-    Elimina una reseña permanentemente
-    """
-    try:
-        Resena.eliminar(resena_id)
-        flash('Reseña eliminada exitosamente', 'success')
-        
-    except ValueError as e:
-        flash(str(e), 'error')
-    except Exception as e:
-        flash(f'Error al eliminar reseña: {str(e)}', 'error')
-    
-    return redirect(url_for(ROUTE_LISTAR))

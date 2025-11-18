@@ -27,6 +27,105 @@
   --resena-border-radius-sm: 4px;
 }
 
+/* Mensajes Flash */
+.flash-messages {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-width: 400px;
+}
+
+.flash-message {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px;
+  border-radius: 8px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  background: white;
+  animation: slideIn 0.3s ease;
+}
+
+@keyframes slideIn {
+  from {
+    transform: translateX(400px);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+.flash-icon {
+  font-size: 24px;
+  font-weight: bold;
+  flex-shrink: 0;
+}
+
+.flash-text {
+  flex-grow: 1;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.flash-close {
+  background: none;
+  border: none;
+  font-size: 24px;
+  line-height: 1;
+  cursor: pointer;
+  color: #666;
+  padding: 0;
+  width: 24px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: color 0.2s;
+  flex-shrink: 0;
+}
+
+.flash-close:hover {
+  color: #333;
+}
+
+.flash-success {
+  border-left: 4px solid #28a745;
+}
+
+.flash-success .flash-icon {
+  color: #28a745;
+}
+
+.flash-error {
+  border-left: 4px solid #dc3545;
+}
+
+.flash-error .flash-icon {
+  color: #dc3545;
+}
+
+.flash-warning {
+  border-left: 4px solid #ffc107;
+}
+
+.flash-warning .flash-icon {
+  color: #ffc107;
+}
+
+.flash-info {
+  border-left: 4px solid #17a2b8;
+}
+
+.flash-info .flash-icon {
+  color: #17a2b8;
+}
+
 /* Contenedor principal */
 .resenas-container {
   max-width: 1400px;
@@ -183,6 +282,17 @@
 .btn-danger:hover {
   background: #c82333;
   transform: translateY(-1px);
+}
+
+.btn-sm {
+  padding: var(--resena-spacing-xs) var(--resena-spacing-md);
+  font-size: 0.85rem;
+}
+
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  pointer-events: none;
 }
 
 /* Tabla de reseñas */

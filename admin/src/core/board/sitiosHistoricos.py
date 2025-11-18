@@ -6,6 +6,7 @@ from geoalchemy2.types import Geography
 from geoalchemy2.shape import to_shape
 from ..database import Base, db
 from typing import List
+from src.core.board.imagenes_sitio import imagenes_sitio
 
 
 from .sitio_tag import sitio_tag
@@ -34,12 +35,34 @@ class SitiosHistoricos(Base):
     fechaDeRegistro: Mapped[datetime]= mapped_column(DateTime, default=datetime.now, nullable=False)
     isVisible: Mapped[bool]= mapped_column(nullable=False)
     borrado: Mapped[bool]= mapped_column(nullable=False, default=False)
+    portada_id: Mapped[int] = mapped_column(ForeignKey("imagenes_sitio.id"), nullable=True)
     
     tags: Mapped[List["Tag"]] = relationship(
         "Tag",
         secondary=sitio_tag, 
         back_populates="sitios"
     )
+
+        # Relaciones con favoritos y reseñas
+    favoritos: Mapped[List["Favorito"]] = relationship(
+        "Favorito",
+        back_populates="sitio",
+        cascade="all, delete-orphan"
+    )
+    resenas: Mapped[List["Resena"]] = relationship(
+        "Resena",
+        back_populates="sitio",
+        cascade="all, delete-orphan"
+    )
+
+    imagenes: Mapped[List["imagenes_sitio"]] = relationship(
+        "imagenes_sitio",
+        foreign_keys="[imagenes_sitio.sitio_id]",
+        back_populates="sitio",
+        cascade="all, delete-orphan"
+    )
+
+    
 
     @property
     def lat(self) -> float:
@@ -57,6 +80,7 @@ class SitiosHistoricos(Base):
             return punto.x  # longitud
         return None
     
+
     def to_dict(self):
         return {
             "id": self.id,
@@ -71,8 +95,21 @@ class SitiosHistoricos(Base):
             "categoria": self.categoria,
             "fechaDeRegistro": self.fechaDeRegistro.isoformat() if self.fechaDeRegistro else None,
             "isVisible": self.isVisible,
-            "borrado": self.borrado
+            "borrado": self.borrado,
+            "image": self.obtener_url_portada()
         }
+    
+    def get_images(self):
+        """Devuelve todas las imágenes del sitio"""
+        return self.imagenes
+
+    def obtener_url_portada(self):
+        """Devuelve la URL de la imagen de portada si existe"""
+        if self.portada_id:
+            imagen = db.session.get(imagenes_sitio, self.portada_id)
+            if imagen:
+                return imagen.url_imagen
+        return None
 
     # Model convenience methods to avoid using db.session in controllers/blueprints
     @classmethod
@@ -84,7 +121,7 @@ class SitiosHistoricos(Base):
     def get_by_id(cls, sitio_id: int):
         """Return a sitio by its ID or None if not found."""
         return db.session.get(cls, sitio_id)
-
+    
     @classmethod
     def create_from_dict(cls, data: dict):
         """Create a SitiosHistoricos instance from a dict and commit it.
@@ -182,7 +219,45 @@ class SitiosHistoricos(Base):
         total_paginas = (total + por_pagina - 1) // por_pagina
         return sitios, total, total_paginas
     
-    def masRecientes(limit: int = 5):
-        return db.session.query(SitiosHistoricos).filter_by(borrado=False).order_by(SitiosHistoricos.fechaDeRegistro.desc()).limit(limit).all()
+    @classmethod
+    def masRecientes(cls, limit: int = 5):
+        return db.session.query(cls).filter_by(borrado=False).order_by(cls.fechaDeRegistro.desc()).limit(limit).all()
     
+    @classmethod
+    def top_puntuados(cls, limit: int = 10):
+        """
+        Devuelve los sitios mejor calificados según el promedio de calificaciones de sus reseñas aprobadas.
+        Retorna una lista de tuplas (sitio, promedio_calificacion, cantidad_resenas).
+        """
+        from sqlalchemy import func
+        from src.core.board.resena import Resena, EstadoResena
+        
+        # Subconsulta para calcular promedio de calificaciones por sitio
+        subquery = (
+            db.session.query(
+                Resena.sitio_id,
+                func.avg(Resena.calificacion).label('promedio'),
+                func.count(Resena.id).label('total_resenas')
+            )
+            .filter(Resena.estado == EstadoResena.APROBADA.value)
+            .group_by(Resena.sitio_id)
+            .subquery()
+        )
+        
+        # Join con sitios y ordenar por promedio descendente
+        resultados = (
+            db.session.query(
+                cls,
+                subquery.c.promedio,
+                subquery.c.total_resenas
+            )
+            .join(subquery, cls.id == subquery.c.sitio_id)
+            .filter(cls.borrado == False)
+            .order_by(subquery.c.promedio.desc())
+            .limit(limit)
+            .all()
+        )
+        
+        return resultados
+
 

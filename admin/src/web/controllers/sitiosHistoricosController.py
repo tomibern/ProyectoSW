@@ -9,6 +9,12 @@ import pandas as pd
 from datetime import datetime
 from src.core.board.permissions import PermissionEnum
 from src.web.handlers.auth  import login_required, check
+from src.web.extensions.minio_client import get_minio_client
+from src.core.board.imagenes_sitio import imagenes_sitio as ImagenSitio
+from flask import current_app
+import uuid
+from src.core.database import db
+import os
 
 bp = Blueprint('sitios-historicos', __name__, url_prefix='/sitiosHistoricos')
 
@@ -227,3 +233,130 @@ def eliminar_sitio(id):
     except Exception as e:
         flash(f"Error al eliminar el sitio: {str(e)}", "danger")
     return redirect(url_for('sitios-historicos.listar_sitios'))
+
+
+ALLOWED_EXTENSIONS = {"jpg", "jpeg", "png", "webp"}
+MAX_FILE_SIZE_MB = 5
+MAX_IMAGES_PER_SITE = 10
+
+def allowed_file(filename):
+    ext = filename.rsplit(".", 1)[-1].lower()
+    return ext in ALLOWED_EXTENSIONS
+
+
+@bp.route('/agregar_imagen/<int:id>', methods=['GET', 'POST'])
+@login_required
+@check(PermissionEnum.SITE_UPDATE)
+def agregar_imagen(id):
+    sitio = SitiosHistoricosService.obtener_por_id(id)
+    if not sitio:
+        flash("Sitio no encontrado", "danger")
+        return redirect(url_for('sitios-historicos.listar_sitios'))
+
+    if request.method == 'GET':
+        return render_template('sitiosHistoricos/agregar_imagen.html', sitio=sitio)
+
+    # POST
+    file = request.files.get("imagen")
+    titulo = request.form.get("titulo", "").strip()
+    descripcion = request.form.get("descripcion", "").strip()
+
+    # Validaciones básicas
+    if not file or not titulo or not descripcion:
+        flash("Todos los campos son obligatorios", "danger")
+        return redirect(request.url)
+
+    if not allowed_file(file.filename):
+        flash("Formato no permitido. Solo JPG, PNG o WEBP", "danger")
+        return redirect(request.url)
+
+    file.seek(0, os.SEEK_END)
+    size_mb = file.tell() / (1024 * 1024)
+    file.seek(0)
+    if size_mb > MAX_FILE_SIZE_MB:
+        flash("El archivo supera los 5 MB", "danger")
+        return redirect(request.url)
+
+   # Validar límite de imágenes
+    imagenes_actuales = db.session.query(ImagenSitio).filter_by(sitio_id=id).count()
+    if imagenes_actuales >= MAX_IMAGES_PER_SITE:
+        flash(f"Ya alcanzaste el límite de {MAX_IMAGES_PER_SITE} imágenes para este sitio")
+
+        return redirect(request.url)
+
+    # Subida a MinIO
+    minio_client = get_minio_client()
+    bucket = current_app.config["MINIO_BUCKET"]
+
+    # Nombre único para evitar conflictos
+    folder = current_app.config.get("MINIO_UPLOAD_FOLDER", "public")
+    nombre_archivo = f"{folder}/{uuid.uuid4()}_{file.filename}"
+
+    # Subir a MinIO
+    minio_client.put_object(
+        bucket_name=bucket,
+        object_name=nombre_archivo,
+        data=file.stream,
+        length=-1,
+        part_size=10 * 1024 * 1024,
+        content_type=file.content_type
+    )
+
+    # Construir la URL pública 
+    url_imagen = f"http://{current_app.config['MINIO_SERVER']}/{bucket}/{nombre_archivo}"
+
+    nueva_imagen = ImagenSitio(
+        sitio_id=id,
+        titulo=titulo,
+        url_imagen=url_imagen,
+        descripcion=descripcion
+    )
+    db.session.add(nueva_imagen)
+    db.session.commit()
+
+    return redirect(url_for("sitios-historicos.detalle_sitio", id=id))
+
+@bp.route('/listado_imagenes/<int:id>', methods=['GET'])
+@login_required
+@check(PermissionEnum.SITE_READ)
+def listado_imagenes(id):
+    imagenes = db.session.query(ImagenSitio).filter_by(sitio_id=id).all()
+    sitio = SitiosHistoricosService.obtener_por_id(id)
+    portada_id = sitio.portada_id if sitio else None
+    return render_template('sitiosHistoricos/listado_imagenes.html', imagenes=imagenes, sitio=sitio, portada_id=portada_id)
+
+@bp.route('/elegir_portada/<int:id_sitio>/<int:id_imagen>', methods=['POST'])
+@login_required
+@check(PermissionEnum.SITE_UPDATE)
+def elegir_portada(id_sitio, id_imagen):
+    sitio = SitiosHistoricosService.obtener_por_id(id_sitio)
+    if not sitio:
+        flash("Sitio no encontrado")
+        return redirect(url_for('sitios-historicos.listar_sitios'))
+
+    # Validar que la imagen pertenece al sitio
+    imagen = db.session.query(ImagenSitio).filter_by(id=id_imagen, sitio_id=id_sitio).first()
+    if not imagen:
+        flash("Imagen no válida para este sitio")
+        return redirect(url_for('sitios-historicos.listado_imagenes', id=id_sitio))
+
+    sitio.portada_id = imagen.id
+    db.session.commit()
+    flash("Portada actualizada correctamente")
+    return redirect(url_for('sitios-historicos.listado_imagenes', id=id_sitio))
+
+@bp.route('/eliminar_imagen/<int:id_sitio>/<int:id_imagen>', methods=['POST'])
+@login_required
+@check(PermissionEnum.SITE_UPDATE)
+def eliminar_imagen(id_sitio, id_imagen):
+    imagen = db.session.query(ImagenSitio).filter_by(id=id_imagen, sitio_id=id_sitio).first()
+    if not imagen:
+        flash("Imagen no encontrada")
+        return redirect(url_for('sitios-historicos.listado_imagenes', id=id_sitio))
+
+    db.session.delete(imagen)
+    db.session.commit()
+    flash("Imagen eliminada correctamente")
+    return redirect(url_for('sitios-historicos.listado_imagenes', id=id_sitio))
+
+

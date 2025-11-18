@@ -7,7 +7,6 @@ from .role import RoleEnum
 from datetime import datetime
 from ..utils import hash_password, verify_password
 from .sitiosHistoricos import SitiosHistoricos
-from ..utils import hash_password
 
 class UserRegistration():
     email: str
@@ -29,8 +28,20 @@ class User(Base):
     role: Mapped[Role] = relationship(Role)
     block :Mapped[bool] = mapped_column(default=False, nullable=False)
     avatar: Mapped[str] = mapped_column(String(255), nullable=True)
-
-    favoritos_usuario: Mapped[list["Favorito"]] = relationship("Favorito", back_populates="usuario")
+    
+    # Relaciones
+    oauth_user: Mapped[Optional["OauthUser"]] = relationship(
+        "OauthUser",
+        foreign_keys="OauthUser.id",
+        back_populates="usuario",
+        uselist=False
+    )
+    resenas_moderadas: Mapped[list["Resena"]] = relationship(
+        "Resena",
+        foreign_keys="Resena.moderador_id",
+        back_populates="moderador"
+    )
+    
 
 
     def __repr__(self):
@@ -217,3 +228,11 @@ class User(Base):
     """"    Indica si el usuario es administrador del sistema."""
     def is_system_admin(self) -> bool:
         return self.system_admin
+    
+    def is_favorite(self, sitio_id: int) -> bool:
+        """Verifica si el sitio es favorito del usuario."""
+        from .favorito import Favorito
+        return db.session.query(Favorito).filter_by(
+            user_id=self.id,
+            sitio_id=sitio_id
+        ).first() is not None

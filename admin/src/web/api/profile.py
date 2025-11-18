@@ -1,8 +1,8 @@
-from flask import Blueprint, jsonify, request
+from flask import Blueprint, jsonify, request, session
 from src.core.board.user import User
-from flask import session
 from src.core.board.resena import Resena
 from src.core.board.sitiosHistoricos import SitiosHistoricos as Sitio
+from src.web.handlers.jwt_helpers import jwt_required
 
 profile_api = Blueprint('profile_api', __name__)
 
@@ -19,43 +19,36 @@ def get_current_user():
     return User.find_by_id(user_id)
 
 
-@profile_api.route('/profile', methods=['GET'])
-def perfil():
-    """Cabecera de perfil: muestra información básica del usuario (nombre, email, avatar).
-
-    Devuelve 401 si no hay usuario autenticado (temporalmente se usa el primer usuario de la BD).
-    """
-    usuario = get_current_user()
-    if not usuario:
-        return jsonify({"error": "No autenticado"}), 401
-
-    data = {
-        "id": usuario.id,
-        "name": usuario.name,
-        "lastname": getattr(usuario, 'lastname', None),
-        "email": usuario.email,
-        "avatar": getattr(usuario, 'avatar', None),
-    }
-    return jsonify(data)
-
-
 @profile_api.route('/profile/reviews', methods=['GET'])
-def mis_reseñas():
+@jwt_required
+def mis_resenas(current_user_id: int):
     """Listado paginado de reseñas del usuario.
 
-    Query params: pagina, por_pagina (default 25), orden (fecha_creacion), direccion (asc/desc)
+    Query params (acepta aliases):
+      - pagina / page (default 1)
+      - por_pagina / limit (default 25)
+      - orden / sort (campo) (default 'fecha_creacion')
+      - direccion / order (asc/desc) (default 'desc')
     """
-    usuario = get_current_user()
+    # obtener usuario a partir del user_id provisto por el decorador jwt_required
+    usuario = User.find_by_id(current_user_id)
     if not usuario:
         return jsonify({"error": "No autenticado"}), 401
 
-    pagina = int(request.args.get('pagina', 1))
-    por_pagina = int(request.args.get('por_pagina', 25))
-    orden = request.args.get('orden', 'fecha_creacion')
-    direccion = request.args.get('direccion', 'desc')
+    pagina = int(request.args.get('pagina') or request.args.get('page') or 1)
+    por_pagina = int(request.args.get('por_pagina') or request.args.get('limit') or 25)
+    orden = request.args.get('orden') or request.args.get('sort') or 'fecha_creacion'
+    direccion = request.args.get('direccion') or request.args.get('order') or 'desc'
 
-    filtros = {"usuario_email": usuario.email}
-    resenas, total, total_paginas = Resena.buscar_con_filtros(filtros, orden=orden, direccion=direccion, pagina=pagina, por_pagina=por_pagina)
+    # Filtrar por usuario_id directamente
+    filtros = {"usuario_id": current_user_id}
+    resenas, total, total_paginas = Resena.buscar_con_filtros(
+        filtros,
+        orden=orden,
+        direccion=direccion,
+        pagina=pagina,
+        por_pagina=por_pagina,
+    )
 
     if not resenas:
         return jsonify({"message": "Aún no escribiste reseñas.", "data": [], "total": 0, "total_paginas": 0}), 200
@@ -65,26 +58,27 @@ def mis_reseñas():
         "sitio_id": r.sitio_id,
         "calificacion": r.calificacion,
         "fecha": r.fecha_creacion.isoformat(),
-        "extracto": (r.contenido[:200] + '...') if len(r.contenido) > 200 else r.contenido
+        "extracto": (r.contenido[:200] + '...') if len(r.contenido) > 200 else r.contenido,
+        "nombre_sitio": r.sitio.name  
     } for r in resenas]
 
     return jsonify({"data": items, "total": total, "total_paginas": total_paginas})
 
 
 @profile_api.route('/profile/favorites', methods=['GET'])
-def mis_favoritos():
+@jwt_required
+def mis_favoritos(current_user_id: int):
     """Listado paginado de sitios favoritos del usuario.
-
-    Query params: pagina, por_pagina (default 25), orden (fecha_creacion/campo sitio), direccion (asc/desc)
+    Query params (acepta aliases): pagina/page, por_pagina/limit, orden, direccion/order
     """
-    usuario = get_current_user()
+    usuario = User.find_by_id(current_user_id)
     if not usuario:
         return jsonify({"error": "No autenticado"}), 401
 
-    pagina = int(request.args.get('pagina', 1))
-    por_pagina = int(request.args.get('por_pagina', 25))
-    orden = request.args.get('orden', 'fecha_creacion')
-    direccion = request.args.get('direccion', 'desc')
+    pagina = int(request.args.get('pagina') or request.args.get('page') or 1)
+    por_pagina = int(request.args.get('por_pagina') or request.args.get('limit') or 25)
+    orden = request.args.get('orden') or request.args.get('order') or 'fecha_creacion'
+    direccion = request.args.get('direccion') or request.args.get('order') or 'desc'
 
     sitios, total, total_paginas = Sitio.favorites_for_user(usuario.id, pagina=pagina, por_pagina=por_pagina, orden=orden, direccion=direccion)
 

@@ -25,6 +25,7 @@ google-api-python-client = "^2.187.0"
 google-auth = "2.41.0"
 google-auth-oauthlib = "^1.2.3"
 google-auth-httplib2 = "^0.2.1"
+pyjwt = "^2.10.1"
 
 [tool.poetry.group.test.dependencies]
 pytest = "^8.4.2"
