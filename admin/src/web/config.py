@@ -17,7 +17,7 @@ class Config:
 class ProductionConfig(Config):   
     GOOGLE_REDIRECT_URI = environ.get("GOOGLE_REDIRECT_URI")
     JWT_SECRET_KEY = environ.get("JWT_SECRET_KEY")
-    FRONT_END_URL = environ.get("FRONTEND_URL")
+    FRONTEND_URL = environ.get("FRONTEND_URL")
 
     MINIO_SERVER = environ.get("MINIO_SERVER")
     MINIO_UPLOAD_FOLDER = "public"
