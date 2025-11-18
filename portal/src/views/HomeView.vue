@@ -95,7 +95,9 @@ export default {
       name: s.name,
       ciudad: s.ciudad,
       provincia: s.provincia,
-      image: s.image
+      image: s.image,
+      promedio: s.promedio_calificacion,
+      cantidadResenas: s.cantidad_resenas
     });
 
     //Solicito los sitios mejor puntuados
