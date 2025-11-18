@@ -361,9 +361,9 @@ export default {
 <style scoped>
 /* Root Container */
 .profile-root {
-  max-width: 1200px;
+  max-width: 1400px;
   margin: 0 auto;
-  padding: 24px;
+  padding: 32px;
   background: #f9fafb;
   min-height: calc(100vh - 160px);
 }
@@ -506,20 +506,44 @@ export default {
 /* Items Grid */
 .items-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  grid-template-columns: repeat(3, 1fr);
   gap: 20px;
   margin-bottom: 24px;
+}
+
+@media (max-width: 1200px) {
+  .items-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 768px) {
+  .items-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (min-width: 1600px) {
+  .items-grid {
+    grid-template-columns: repeat(4, 1fr);
+  }
+  
+  .profile-root {
+    max-width: 1600px;
+    padding: 40px;
+  }
 }
 
 .item-card {
   background: white;
   border: 1px solid #e5e7eb;
   border-radius: 12px;
-  padding: 20px;
+  padding: 24px;
   transition: all 0.2s;
   display: flex;
   flex-direction: column;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+  min-height: 200px;
 }
 
 .item-card:hover {
@@ -726,6 +750,11 @@ export default {
     text-align: center;
   }
 
+  .avatar, .avatar-placeholder {
+    width: 80px;
+    height: 80px;
+  }
+
   .name {
     font-size: 1.5rem;
   }
@@ -738,24 +767,32 @@ export default {
     flex-direction: column;
   }
 
-  .items-grid {
-    grid-template-columns: 1fr;
+  .tab-btn {
+    padding: 12px 16px;
+    font-size: 14px;
   }
 }
 
 @media (max-width: 480px) {
-  .avatar {
-    width: 80px;
-    height: 80px;
+  .avatar, .avatar-placeholder {
+    width: 64px;
+    height: 64px;
   }
 
   .name {
     font-size: 1.25rem;
   }
 
-  .tab-btn {
-    padding: 12px 16px;
-    font-size: 14px;
+  .profile-header {
+    padding: 20px 16px;
+  }
+
+  .items-grid {
+    gap: 16px;
+  }
+
+  .item-card {
+    padding: 16px;
   }
 }
 </style>
