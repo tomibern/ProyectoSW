@@ -100,3 +100,63 @@ def obtener_imagenes_sitio(sitio_id):
         return jsonify({"error": "Sitio no encontrado"}), 404
     imagenes = sitio.get_images()
     return jsonify([img.to_dict() for img in imagenes]), 200
+
+# endpoint para búsqueda y filtros
+@sitios_api.route('/search', methods=['GET'])
+def buscar_sitios():
+    """Búsqueda y filtrado de sitios con paginación"""
+    # Obtener parámetros de búsqueda y filtros
+    q = request.args.get('q', type=str)
+    ciudad = request.args.get('ciudad', type=str)
+    provincia = request.args.get('provincia', type=str)
+    tags = request.args.getlist('tags[]')  # Para múltiples tags
+    estado = request.args.get('estado', type=str)
+    ordenar_por = request.args.get('ordenar_por', 'fechaDeRegistro', type=str)
+    direccion = request.args.get('direccion', 'desc', type=str)
+    page = request.args.get('page', 1, type=int)
+    per_page = request.args.get('per_page', 25, type=int)
+    solo_favoritos = request.args.get('solo_favoritos', 'false', type=str).lower() == 'true'
+    
+    # Obtener user_id si está autenticado
+    user_id = get_current_user_id()
+    
+    # Buscar y filtrar
+    sitios, total, total_paginas = Sitio.search_and_filter(
+        q=q,
+        ciudad=ciudad,
+        provincia=provincia,
+        tags=[int(t) for t in tags if t.isdigit()] if tags else None,
+        estado=estado,
+        ordenar_por=ordenar_por,
+        direccion=direccion,
+        page=page,
+        per_page=per_page,
+        user_id=user_id,
+        solo_favoritos=solo_favoritos
+    )
+    
+    return jsonify({
+        'sitios': [s.to_dict() for s in sitios],
+        'total': total,
+        'page': page,
+        'per_page': per_page,
+        'total_paginas': total_paginas
+    })
+
+# Nuevo endpoint para obtener opciones de filtros
+@sitios_api.route('/filtros', methods=['GET'])
+def obtener_opciones_filtros():
+    """Devuelve las opciones disponibles para los filtros"""
+    from src.core.board.tag import Tag
+    
+    ciudades = Sitio.get_unique_ciudades()
+    provincias = Sitio.get_unique_provincias()
+    estados = Sitio.get_unique_estados()
+    tags = Tag.get_all()
+    
+    return jsonify({
+        'ciudades': ciudades,
+        'provincias': provincias,
+        'estados': estados,
+        'tags': [{'id': t.id, 'nombre': t.nombre} for t in tags]
+    })

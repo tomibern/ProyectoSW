@@ -5,6 +5,7 @@ import LoginView from '../views/LoginView.vue'
 import AuthCallbackView from '../views/AuthCallbackView.vue'
 import SiteDetailView from '@/views/SiteDetailView.vue'
 import ProfileView from '@/views/ProfileView.vue'
+import SitiosView from '@/views/SitiosView.vue'
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -15,9 +16,9 @@ const router = createRouter({
       component: HomeView,
     },
     {
-      path: '/map',
-      name: 'map',
-      component: MapView,
+      path: '/sitios',
+      name: 'sitios-listado',
+      component: SitiosView,
     },
     {
       path: '/login',
@@ -28,11 +29,6 @@ const router = createRouter({
       path: '/auth/callback',
       name: 'auth-callback',
       component: AuthCallbackView,
-    },
-    {
-      path: '/about',
-      name: 'about',
-      component: () => import('../views/AboutView.vue'),
     },
     {
       path: '/sitios/:id',
