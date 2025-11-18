@@ -96,6 +96,12 @@ export async function getFiltros() {
   return response.data
 }
 
+// función para búsqueda por cercanía geográfica
+export async function searchNearby(params = {}) {
+  const response = await axios.get(`${API_URL}/sites/nearby`, { params })
+  return response.data
+}
+
 // Export default for consumers that import the module as a default.
 
 export async function getFavoritos() {

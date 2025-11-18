@@ -117,13 +117,31 @@
 
       <!-- Contenido principal -->
       <main class="content">
+        <!-- Toggle vista lista/mapa -->
+        <div class="view-toggle">
+          <button 
+            @click="viewMode = 'list'" 
+            :class="{ active: viewMode === 'list' }"
+            class="btn-view"
+          >
+            Lista
+          </button>
+          <button 
+            @click="viewMode = 'map'" 
+            :class="{ active: viewMode === 'map' }"
+            class="btn-view"
+          >
+            Mapa
+          </button>
+        </div>
+
         <!-- Resultados -->
         <div class="results-info">
           <p>{{ resultados.total }} sitios encontrados</p>
         </div>
 
         <!-- Grid de tarjetas -->
-        <div class="cards-grid" v-if="resultados.sitios.length > 0">
+        <div class="cards-grid" v-if="viewMode === 'list' && resultados.sitios.length > 0">
           <div 
             v-for="sitio in resultados.sitios" 
             :key="sitio.id" 
@@ -151,12 +169,22 @@
         </div>
 
         <!-- Mensaje cuando no hay resultados -->
-        <div v-else class="no-results">
+        <div v-else-if="viewMode === 'list'" class="no-results">
           <p>No se encontraron sitios con los filtros seleccionados.</p>
         </div>
 
+        <!-- Vista de mapa -->
+        <div v-if="viewMode === 'map'" class="map-view">
+          <SitiosMap 
+            :sitios="resultados.sitios"
+            :searchCenter="searchCenter"
+            @search-nearby="handleMapSearch"
+            @site-click="goToSitio"
+          />
+        </div>
+
         <!-- Paginación -->
-        <div class="pagination" v-if="resultados.total_paginas > 1">
+        <div class="pagination" v-if="viewMode === 'list' && resultados.total_paginas > 1">
           <button 
             @click="cambiarPagina(resultados.page - 1)" 
             :disabled="resultados.page === 1"
@@ -185,8 +213,9 @@
 <script setup>
 import { ref, reactive, onMounted, computed, watch } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
-import { searchSitios, getFiltros } from '@/api/sitios/sitios'
+import { searchSitios, getFiltros, searchNearby } from '@/api/sitios/sitios'
 import { useAuth } from '@/composables/useAuth'
+import SitiosMap from '@/components/SitiosMap.vue'
 
 const router = useRouter()
 const route = useRoute()
@@ -195,6 +224,9 @@ const { isAuthenticated } = useAuth()
 // Estado
 const filtersOpen = ref(false)
 const isDesktop = ref(window.innerWidth >= 1024)
+const viewMode = ref('list')
+const searchCenter = ref(null)
+const isMapSearch = ref(false) 
 
 const filters = reactive({
   q: '',
@@ -309,6 +341,35 @@ const goToSitio = (id) => {
   router.push({ name: 'sitios', params: { id } })
 }
 
+// Manejar búsqueda por mapa
+const handleMapSearch = async ({ lat, lng, radius }) => {
+  isMapSearch.value = true
+  searchCenter.value = { lat, lng }
+  
+  try {
+    const params = {
+      lat,
+      lng,
+      radius,
+      ciudad: filters.ciudad || undefined,
+      provincia: filters.provincia || undefined,
+      'tags[]': filters.tags.length > 0 ? filters.tags : undefined,
+      estado: filters.estado || undefined,
+      ordenar_por: 'distancia',
+      page: filters.page,
+      per_page: filters.per_page
+    }
+
+    const data = await searchNearby(params)
+    Object.assign(resultados, data)
+    
+    // Actualizar URL con búsqueda geográfica
+    updateURLWithMap(lat, lng, radius)
+  } catch (err) {
+    console.error('Error buscando sitios cercanos:', err)
+  }
+}
+
 // Sincronizar con URL
 const updateURL = () => {
   const query = {}
@@ -325,6 +386,18 @@ const updateURL = () => {
   router.replace({ query })
 }
 
+// Actualizar URL con búsqueda de mapa
+const updateURLWithMap = (lat, lng, radius) => {
+  const query = {
+    ...route.query,
+    lat,
+    lng,
+    radius,
+    view: 'map'
+  }
+  router.replace({ query })
+}
+
 // Leer filtros desde URL
 const loadFromURL = () => {
   const query = route.query
@@ -337,6 +410,25 @@ const loadFromURL = () => {
   if (query.orden) filters.ordenar_por = query.orden
   if (query.dir) filters.direccion = query.dir
   if (query.page) filters.page = parseInt(query.page)
+  
+  // Cargar vista de mapa si está en la URL
+  if (query.view === 'map') {
+    viewMode.value = 'map'
+  }
+  
+  // Cargar búsqueda por mapa si hay coordenadas
+  if (query.lat && query.lng) {
+    const lat = parseFloat(query.lat)
+    const lng = parseFloat(query.lng)
+    const radius = query.radius ? parseFloat(query.radius) : 5
+    
+    searchCenter.value = { lat, lng }
+    isMapSearch.value = true
+    
+    // Ejecutar búsqueda por mapa
+    handleMapSearch({ lat, lng, radius })
+    return // No ejecutar búsqueda normal
+  }
 }
 
 // Lifecycle
@@ -467,6 +559,40 @@ onMounted(async () => {
 /* Contenido */
 .content {
   padding: 16px;
+}
+
+/* Toggle vista lista/mapa */
+.view-toggle {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.btn-view {
+  padding: 10px 20px;
+  border: 2px solid hsla(160, 100%, 37%, 0.3);
+  background: var(--color-background);
+  color: var(--color-text);
+  cursor: pointer;
+  border-radius: 8px;
+  font-weight: 500;
+  font-size: 14px;
+  transition: all 0.3s ease;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+}
+
+.btn-view:hover {
+  background: hsla(160, 100%, 37%, 0.1);
+  border-color: hsla(160, 100%, 37%, 0.6);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+}
+
+.btn-view.active {
+  background: hsla(160, 100%, 37%, 1);
+  color: white;
+  border-color: hsla(160, 100%, 37%, 1);
+  box-shadow: 0 4px 12px hsla(160, 100%, 37%, 0.3);
 }
 
 .results-info {

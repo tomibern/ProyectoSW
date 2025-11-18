@@ -67,16 +67,16 @@ class SitiosHistoricos(Base):
     @property
     def lat(self) -> float:
         """Devuelve la latitud del punto"""
-        if self.location:
-            punto = to_shape(self.location)
+        if self.ubicacionGeo:
+            punto = to_shape(self.ubicacionGeo)
             return punto.y  # latitud
         return None
 
     @property
     def lon(self) -> float:
         """Devuelve la longitud del punto"""
-        if self.location:
-            punto = to_shape(self.location)
+        if self.ubicacionGeo:
+            punto = to_shape(self.ubicacionGeo)
             return punto.x  # longitud
         return None
     
@@ -90,6 +90,8 @@ class SitiosHistoricos(Base):
             "ciudad": self.ciudad,
             "provincia": self.provincia,
             "ubicacionGeo": str(self.ubicacionGeo) if self.ubicacionGeo else None,
+            "lat": self.lat,
+            "lon": self.lon,
             "estadoConservacion": self.estadoConservacion,
             "añoInaguracion": self.añoInaguracion,
             "categoria": self.categoria,
@@ -372,5 +374,93 @@ class SitiosHistoricos(Base):
         )
         
         return resultados
+
+    @classmethod
+    def search_nearby(cls,
+                     lat: float,
+                     lng: float,
+                     radius_km: float = 5.0,
+                     ciudad: str = None,
+                     provincia: str = None,
+                     tags: list = None,
+                     estado: str = None,
+                     ordenar_por: str = "distancia",
+                     direccion: str = "asc",
+                     page: int = 1,
+                     per_page: int = 25):
+        """
+        Búsqueda de sitios cercanos a un punto geográfico.
+        
+        Args:
+            lat: Latitud del punto de búsqueda
+            lng: Longitud del punto de búsqueda
+            radius_km: Radio de búsqueda en kilómetros
+            ciudad, provincia, tags, estado: Filtros adicionales
+            ordenar_por: Campo para ordenar (distancia, fechaDeRegistro, name)
+            direccion: asc o desc
+            page: Número de página
+            per_page: Resultados por página
+            
+        Returns:
+            (sitios, total, total_paginas)
+        """
+        from geoalchemy2 import functions as geofunc
+        from src.core.board.tag import Tag
+        
+        # Crear punto de búsqueda (WKT format)
+        search_point = f'POINT({lng} {lat})'
+        
+        # Radio en metros
+        radius_m = radius_km * 1000
+        
+        # Base query con filtro de proximidad
+        # ST_DWithin usa metros para geography type
+        query = db.session.query(cls).filter(
+            cls.borrado == False,
+            cls.isVisible == True,
+            geofunc.ST_DWithin(
+                cls.ubicacionGeo,
+                search_point,
+                radius_m
+            )
+        )
+        
+        # Filtros adicionales
+        if ciudad:
+            query = query.filter(cls.ciudad.ilike(f"%{ciudad}%"))
+        
+        if provincia:
+            query = query.filter(cls.provincia.ilike(f"%{provincia}%"))
+        
+        if estado:
+            query = query.filter(cls.estadoConservacion == estado)
+        
+        if tags and len(tags) > 0:
+            query = query.join(cls.tags).filter(Tag.id.in_(tags))
+            query = query.group_by(cls.id)
+        
+        # Ordenamiento
+        if ordenar_por == "distancia":
+            # Ordenar por distancia al punto de búsqueda
+            query = query.order_by(
+                geofunc.ST_Distance(cls.ubicacionGeo, search_point).asc()
+            )
+        elif ordenar_por == "name":
+            orden_col = cls.name
+            query = query.order_by(orden_col.asc() if direccion == "asc" else orden_col.desc())
+        else:
+            orden_col = cls.fechaDeRegistro
+            query = query.order_by(orden_col.asc() if direccion == "asc" else orden_col.desc())
+        
+        # Contar total
+        total = query.count()
+        
+        # Paginación
+        offset = (max(1, page) - 1) * per_page
+        sitios = query.limit(per_page).offset(offset).all()
+        
+        total_paginas = (total + per_page - 1) // per_page if per_page > 0 else 0
+        
+        return sitios, total, total_paginas
 
 
