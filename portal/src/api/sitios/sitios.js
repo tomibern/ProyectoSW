@@ -132,5 +132,6 @@ export default {
   isFavorito,
   getReviewsDeSitio,
   crearResena,
-  getFavoritos
+  getFavoritos,
+  getImagenesDeSitio
 }

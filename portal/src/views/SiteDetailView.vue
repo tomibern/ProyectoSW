@@ -60,6 +60,23 @@
       <p>No hay imágenes disponibles</p>
     </div>
 
+    <!-- Map Section -->
+    <div class="map-section" v-if="coordinates.lat && coordinates.lng">
+      <h2 class="section-title">Ubicación</h2>
+      <SiteMap 
+        :lat="coordinates.lat" 
+        :lng="coordinates.lng" 
+        :siteName="site.name || 'Sitio Histórico'"
+      />
+    </div>
+    <div class="map-placeholder" v-else>
+      <svg width="48" height="48" viewBox="0 0 24 24" fill="none">
+        <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z" stroke="currentColor" stroke-width="2"/>
+        <circle cx="12" cy="10" r="3" stroke="currentColor" stroke-width="2"/>
+      </svg>
+      <p>No hay coordenadas disponibles para este sitio</p>
+    </div>
+
     <!-- Reviews Section -->
     <div class="reviews-section">
       <div class="reviews-header">
@@ -150,12 +167,14 @@
 import { onMounted, reactive, ref } from 'vue'
 import { useRoute } from 'vue-router'
 import { getSitioPorId, agregar_favorito, quitar_favorito, getReviewsDeSitio, crearResena, isFavorito, getImagenesDeSitio } from '@/api/sitios/sitios'
+import SiteMap from '@/components/SiteMap.vue'
 
 const route = useRoute()
 const site = reactive({})
 const images = ref([])
 const activeImage = ref(0)
 const isFavorite = ref(false)
+const coordinates = reactive({ lat: null, lng: null })
 
 const reviews = reactive({ items: [], page: 1, totalPages: 1, total: 0 })
 const reviewsSort = ref('fecha_desc')
@@ -166,6 +185,11 @@ async function loadSite() {
   try {
     const data = await getSitioPorId(id)
     Object.assign(site, data || {})
+    
+    // Cargar coordenadas directamente del sitio
+    coordinates.lat = data?.lat || null
+    coordinates.lng = data?.lon || null
+    console.log('Coordenadas del sitio:', coordinates)
           
     // Inicializar array de URLs de imágenes
     images.value = []
@@ -466,6 +490,42 @@ onMounted(async () => {
 .gallery-placeholder svg {
   margin-bottom: 12px;
   opacity: 0.5;
+}
+
+/* Map Section */
+.map-section {
+  background: white;
+  border-radius: 16px;
+  padding: 24px;
+  margin-bottom: 24px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+}
+
+.section-title {
+  margin: 0 0 20px 0;
+  font-size: 1.5rem;
+  color: #1f2937;
+  font-weight: 700;
+}
+
+.map-placeholder {
+  background: white;
+  border: 2px dashed #e5e7eb;
+  border-radius: 16px;
+  padding: 60px 20px;
+  text-align: center;
+  color: #9ca3af;
+  margin-bottom: 24px;
+}
+
+.map-placeholder svg {
+  margin-bottom: 12px;
+  opacity: 0.5;
+}
+
+.map-placeholder p {
+  margin: 0;
+  font-size: 15px;
 }
 
 /* Reviews Section */
