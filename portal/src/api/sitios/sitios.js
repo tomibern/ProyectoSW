@@ -84,6 +84,26 @@ export async function getImagenesDeSitio(id) {
   return response.data;
 }
 
+// función para búsqueda y filtros
+export async function searchSitios(params = {}) {
+  const response = await axios.get(`${API_URL}/sites/search`, { params })
+  return response.data
+}
+
+// función para obtener opciones de filtros
+export async function getFiltros() {
+  const response = await axios.get(`${API_URL}/sites/filtros`)
+  return response.data
+}
+
+// función para búsqueda por cercanía geográfica
+export async function searchNearby(params = {}) {
+  const response = await axios.get(`${API_URL}/sites/nearby`, { params })
+  return response.data
+}
+
+// Export default for consumers that import the module as a default.
+
 export async function getFavoritos() {
   const token = localStorage.getItem('access_token');
   

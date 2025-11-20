@@ -131,11 +131,14 @@ class Resena(Base):
         - estado: PENDIENTE, APROBADA, RECHAZADA
         - sitio_id: ID del sitio
         - usuario_id: ID del usuario
+        - usuario_email: Email del usuario (búsqueda parcial)
         - calificacion_min: calificación mínima (1-5)
         - calificacion_max: calificación máxima (1-5)
         - fecha_desde: fecha desde (datetime)
         - fecha_hasta: fecha hasta (datetime)
         """
+        from src.core.board.ouath_user import OauthUser
+        
         query = db.session.query(Resena)
         
         # Aplicar filtros
@@ -147,6 +150,11 @@ class Resena(Base):
         
         if filtros.get('usuario_id'):
             query = query.filter(Resena.usuario_id == filtros['usuario_id'])
+        
+        if filtros.get('usuario_email'):
+            # Join con OauthUser para filtrar por email
+            query = query.join(OauthUser, Resena.usuario_id == OauthUser.id)
+            query = query.filter(OauthUser.email.ilike(f"%{filtros['usuario_email']}%"))
         
         if filtros.get('calificacion_min'):
             query = query.filter(Resena.calificacion >= int(filtros['calificacion_min']))

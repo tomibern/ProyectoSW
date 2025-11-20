@@ -1,16 +1,14 @@
 <template>
   <div class="home-container">
 
-    <!-- HERO -->
-    <section class="hero">
-      <h1 class="hero-title">Descubrí los mejores lugares</h1>
-      <input type="text" placeholder="Buscar sitios..." class="search-input" />
-    </section>
 
     <section v-for="section in sections" :key="section.title" class="section">
       <div class="section-header">
         <h2>{{ section.title }}</h2>
-        <button class="btn-ver-todos">Ver todos</button>
+        <button class="btn-ver-todos" @click="verTodos(section.title, section.fullList)">
+          Ver todos
+        </button>
+
       </div>
 
       <div class="card-row">
@@ -63,20 +61,30 @@ export default {
       router.push('/login')
     }
 
+    const verTodos = (title, items) => {
+      sessionStorage.setItem("lista_actual", JSON.stringify(items));
+      router.push({
+        name: "show-all",
+        query: { title }
+      });
+    };
+
+
     return {
       userEmail,
       handleLogout,
       goToLogin,
       isAuthenticated,
-  openSite,
+      openSite,
+      verTodos,
     }
   },
   data() {
     return {
       sections: [
-        { title: "Mejor puntuados", items: [] },
-        { title: "Recientemente agregados", items: [] },
-        { title: "Favoritos", items: [] }
+        { title: "Mejor puntuados", items: [], fullList: [] },
+        { title: "Recientemente agregados", items: [], fullList: [] },
+        { title: "Favoritos", items: [], fullList: [] }
       ]
     };
   },
@@ -87,23 +95,28 @@ export default {
       name: s.name,
       ciudad: s.ciudad,
       provincia: s.provincia,
-      image: s.image
+      image: s.image,
+      promedio: s.promedio_calificacion,
+      cantidadResenas: s.cantidad_resenas
     });
 
     //Solicito los sitios mejor puntuados
     const mejores = await getTopRated(10);
-    this.sections[0].fullList = mejores.map(mapSitio);
-    this.sections[0].items = this.sections[0].fullList.slice(0, 5);
+    const mejoresMapeados = mejores.map(mapSitio);
+    this.sections[0].fullList = mejoresMapeados.slice(0, 10);
+    this.sections[0].items = mejoresMapeados.slice(0, 5);
 
-    //Solicito los sitios recientemente agre
+    //Solicito los sitios recientemente agregados
     const recientes = await getMasRecientes();
-    this.sections[1].fullList = recientes.map(mapSitio);
-    this.sections[1].items = this.sections[1].fullList.slice(0, 5);
+    const recientesMapeados = recientes.map(mapSitio);
+    this.sections[1].fullList = recientesMapeados.slice(0, 10);
+    this.sections[1].items = recientesMapeados.slice(0, 5);
 
-    //Solicito los sitios recientemente agre
+    //Solicito los sitios favoritos
     const favoritos = await getFavoritos();
-    this.sections[2].fullList = favoritos.map(mapSitio);
-    this.sections[2].items = this.sections[2].fullList.slice(0, 5);
+    const favoritosMapeados = favoritos.map(mapSitio);
+    this.sections[2].fullList = favoritosMapeados.slice(0, 10);
+    this.sections[2].items = favoritosMapeados.slice(0, 5);
   }
 };
 </script>

@@ -4,7 +4,7 @@
     <h1>{{ title }}</h1>
 
     <div class="card-row">
-      <div v-for="card in items" :key="card.id" class="card">
+      <div v-for="card in items" :key="card.id" class="card" @click="openSite(card.id)">
         <img :src="card.image" class="card-image" />
         <div class="card-content">
           <h3>{{ card.name }}</h3>
@@ -43,8 +43,12 @@ export default {
     });
 
     const volver = () => router.push("/");
+    
+    const openSite = (id) => {
+      router.push({ name: 'sitios', params: { id } })
+    }
 
-    return { title, items, volver };
+    return { title, items, volver, openSite };
   }
 };
 </script>
@@ -76,6 +80,13 @@ export default {
   overflow: hidden;
   background: #fff;
   box-shadow: 0 3px 8px rgba(0,0,0,0.2);
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 6px 16px rgba(0,0,0,0.25);
 }
 
 .card-image {

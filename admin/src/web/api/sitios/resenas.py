@@ -9,7 +9,7 @@ resenas_api = Blueprint('resenas_api_bp', __name__)
 
 @resenas_api.route("/sites/<int:sitio_id>/reviews", methods=["GET"])
 def listar_resenias(sitio_id):
-    resenas, total, total_paginas = Resena.buscar_con_filtros({"sitio_id": sitio_id})
+    resenas, total, total_paginas = Resena.buscar_con_filtros({"sitio_id": sitio_id, "estado": "APROBADA"})
     return jsonify([{
         "id": r.id,
         "usuario_nombre": r.usuario.usuario.name,

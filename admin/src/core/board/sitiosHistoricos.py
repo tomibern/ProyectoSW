@@ -1,6 +1,6 @@
 
 from sqlalchemy.orm import Mapped, mapped_column, relationship
-from sqlalchemy import DateTime, Enum, Table, Column, ForeignKey
+from sqlalchemy import DateTime, Enum, Table, Column, ForeignKey, or_
 from datetime import datetime
 from geoalchemy2.types import Geography
 from geoalchemy2.shape import to_shape
@@ -67,16 +67,16 @@ class SitiosHistoricos(Base):
     @property
     def lat(self) -> float:
         """Devuelve la latitud del punto"""
-        if self.location:
-            punto = to_shape(self.location)
+        if self.ubicacionGeo:
+            punto = to_shape(self.ubicacionGeo)
             return punto.y  # latitud
         return None
 
     @property
     def lon(self) -> float:
         """Devuelve la longitud del punto"""
-        if self.location:
-            punto = to_shape(self.location)
+        if self.ubicacionGeo:
+            punto = to_shape(self.ubicacionGeo)
             return punto.x  # longitud
         return None
     
@@ -90,6 +90,8 @@ class SitiosHistoricos(Base):
             "ciudad": self.ciudad,
             "provincia": self.provincia,
             "ubicacionGeo": str(self.ubicacionGeo) if self.ubicacionGeo else None,
+            "lat": self.lat,
+            "lon": self.lon,
             "estadoConservacion": self.estadoConservacion,
             "añoInaguracion": self.añoInaguracion,
             "categoria": self.categoria,
@@ -224,6 +226,119 @@ class SitiosHistoricos(Base):
         return db.session.query(cls).filter_by(borrado=False).order_by(cls.fechaDeRegistro.desc()).limit(limit).all()
     
     @classmethod
+    def search_and_filter(cls, 
+                         q: str = None,
+                         ciudad: str = None,
+                         provincia: str = None,
+                         tags: list = None,
+                         estado: str = None,
+                         ordenar_por: str = "fechaDeRegistro",
+                         direccion: str = "desc",
+                         page: int = 1,
+                         per_page: int = 25,
+                         user_id: int = None,
+                         solo_favoritos: bool = False):
+        """
+        Búsqueda y filtrado de sitios con paginación.
+        
+        Args:
+            q: Texto de búsqueda (aplica a nombre y descripcionBreve)
+            ciudad: Filtrar por ciudad
+            provincia: Filtrar por provincia
+            tags: Lista de IDs o nombres de tags
+            estado: Estado de conservación
+            ordenar_por: Campo para ordenar (fechaDeRegistro, name, promedio_calificacion)
+            direccion: asc o desc
+            page: Número de página
+            per_page: Resultados por página
+            user_id: ID del usuario (para favoritos)
+            solo_favoritos: Si True, solo devuelve favoritos del usuario
+            
+        Returns:
+            (sitios, total, total_paginas)
+        """
+        from src.core.board.favorito import Favorito
+        from src.core.board.tag import Tag
+        
+        # Base query
+        query = db.session.query(cls).filter_by(borrado=False, isVisible=True)
+        
+        # Búsqueda por texto
+        if q:
+            search_pattern = f"%{q}%"
+            query = query.filter(
+                or_(
+                    cls.name.ilike(search_pattern),
+                    cls.descripcionBreve.ilike(search_pattern)
+                )
+            )
+        
+        # Filtro por ciudad
+        if ciudad:
+            query = query.filter(cls.ciudad.ilike(f"%{ciudad}%"))
+        
+        # Filtro por provincia
+        if provincia:
+            query = query.filter(cls.provincia.ilike(f"%{provincia}%"))
+        
+        # Filtro por estado de conservación
+        if estado:
+            query = query.filter(cls.estadoConservacion == estado)
+        
+        # Filtro por tags
+        if tags and len(tags) > 0:
+            query = query.join(cls.tags).filter(Tag.id.in_(tags))
+            # Agrupar para evitar duplicados si tiene múltiples tags
+            query = query.group_by(cls.id)
+        
+        # Filtro de favoritos
+        if solo_favoritos and user_id:
+            query = query.join(Favorito, Favorito.sitio_id == cls.id).filter(Favorito.user_id == user_id)
+        
+        # Ordenamiento
+        if ordenar_por == "name":
+            orden_col = cls.name
+        elif ordenar_por == "promedio_calificacion":
+            # TODO: implementar ordenamiento por calificación promedio
+            orden_col = cls.fechaDeRegistro
+        else:
+            orden_col = cls.fechaDeRegistro
+        
+        if direccion == "asc":
+            query = query.order_by(orden_col.asc())
+        else:
+            query = query.order_by(orden_col.desc())
+        
+        # Contar total antes de paginar
+        total = query.count()
+        
+        # Paginación
+        offset = (max(1, page) - 1) * per_page
+        sitios = query.limit(per_page).offset(offset).all()
+        
+        total_paginas = (total + per_page - 1) // per_page if per_page > 0 else 0
+        
+        return sitios, total, total_paginas
+    
+    @classmethod
+    def get_unique_ciudades(cls):
+        """Devuelve lista única de ciudades disponibles"""
+        result = db.session.query(cls.ciudad).filter_by(borrado=False, isVisible=True).distinct().order_by(cls.ciudad).all()
+        return [r[0] for r in result if r[0]]
+    
+    @classmethod
+    def get_unique_provincias(cls):
+        """Devuelve lista única de provincias disponibles"""
+        result = db.session.query(cls.provincia).filter_by(borrado=False, isVisible=True).distinct().order_by(cls.provincia).all()
+        return [r[0] for r in result if r[0]]
+    
+    @classmethod
+    def get_unique_estados(cls):
+        """Devuelve lista única de estados de conservación"""
+        from src.core.board.sitiosHistoricos import EstadoConservacion
+        return [e.value for e in EstadoConservacion]
+    
+    @classmethod
     def top_puntuados(cls, limit: int = 10):
         """
         Devuelve los sitios mejor calificados según el promedio de calificaciones de sus reseñas aprobadas.
@@ -259,5 +374,93 @@ class SitiosHistoricos(Base):
         )
         
         return resultados
+
+    @classmethod
+    def search_nearby(cls,
+                     lat: float,
+                     lng: float,
+                     radius_km: float = 5.0,
+                     ciudad: str = None,
+                     provincia: str = None,
+                     tags: list = None,
+                     estado: str = None,
+                     ordenar_por: str = "distancia",
+                     direccion: str = "asc",
+                     page: int = 1,
+                     per_page: int = 25):
+        """
+        Búsqueda de sitios cercanos a un punto geográfico.
+        
+        Args:
+            lat: Latitud del punto de búsqueda
+            lng: Longitud del punto de búsqueda
+            radius_km: Radio de búsqueda en kilómetros
+            ciudad, provincia, tags, estado: Filtros adicionales
+            ordenar_por: Campo para ordenar (distancia, fechaDeRegistro, name)
+            direccion: asc o desc
+            page: Número de página
+            per_page: Resultados por página
+            
+        Returns:
+            (sitios, total, total_paginas)
+        """
+        from geoalchemy2 import functions as geofunc
+        from src.core.board.tag import Tag
+        
+        # Crear punto de búsqueda (WKT format)
+        search_point = f'POINT({lng} {lat})'
+        
+        # Radio en metros
+        radius_m = radius_km * 1000
+        
+        # Base query con filtro de proximidad
+        # ST_DWithin usa metros para geography type
+        query = db.session.query(cls).filter(
+            cls.borrado == False,
+            cls.isVisible == True,
+            geofunc.ST_DWithin(
+                cls.ubicacionGeo,
+                search_point,
+                radius_m
+            )
+        )
+        
+        # Filtros adicionales
+        if ciudad:
+            query = query.filter(cls.ciudad.ilike(f"%{ciudad}%"))
+        
+        if provincia:
+            query = query.filter(cls.provincia.ilike(f"%{provincia}%"))
+        
+        if estado:
+            query = query.filter(cls.estadoConservacion == estado)
+        
+        if tags and len(tags) > 0:
+            query = query.join(cls.tags).filter(Tag.id.in_(tags))
+            query = query.group_by(cls.id)
+        
+        # Ordenamiento
+        if ordenar_por == "distancia":
+            # Ordenar por distancia al punto de búsqueda
+            query = query.order_by(
+                geofunc.ST_Distance(cls.ubicacionGeo, search_point).asc()
+            )
+        elif ordenar_por == "name":
+            orden_col = cls.name
+            query = query.order_by(orden_col.asc() if direccion == "asc" else orden_col.desc())
+        else:
+            orden_col = cls.fechaDeRegistro
+            query = query.order_by(orden_col.asc() if direccion == "asc" else orden_col.desc())
+        
+        # Contar total
+        total = query.count()
+        
+        # Paginación
+        offset = (max(1, page) - 1) * per_page
+        sitios = query.limit(per_page).offset(offset).all()
+        
+        total_paginas = (total + per_page - 1) // per_page if per_page > 0 else 0
+        
+        return sitios, total, total_paginas
 
 

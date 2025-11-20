@@ -6,13 +6,7 @@
         <nav class="header-nav space-x-6 text-gray-600 flex items-center">
           
           <RouterLink
-            to="/map"
-            class="hover:text-blue-700 transition-colors"
-            active-class="font-semibold text-blue-700"
-            >Mapa</RouterLink
-          >
-          <RouterLink
-            to="/ver-todos"
+            to="/sitios"
             class="hover:text-blue-700 transition-colors"
             active-class="font-semibold text-blue-700"
             >Sitios Históricos</RouterLink
