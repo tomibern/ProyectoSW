@@ -39,11 +39,15 @@ def create_app(env='development', static_folder="../../static"):
 
     init_session(app)
 
-
+    # Configurar CORS con los orígenes permitidos según el entorno
+    allowed_origins = ["http://localhost:5173", "http://localhost:3000"]
+    if env == 'production':
+        allowed_origins.append(app.config['FRONTEND_URL'])
+    
     CORS(app, 
          supports_credentials=True,
          resources={r"/api/*": {
-             "origins": ["http://localhost:5173", "http://localhost:3000"],
+             "origins": allowed_origins,
              "methods": ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
              "allow_headers": ["Content-Type", "Authorization"]
          }})
