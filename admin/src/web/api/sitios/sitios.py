@@ -98,8 +98,10 @@ def obtener_imagenes_sitio(sitio_id):
     sitio = Sitio.get_by_id(sitio_id)
     if not sitio:
         return jsonify({"error": "Sitio no encontrado"}), 404
-    imagenes = sitio.get_images()
-    return jsonify([img.to_dict() for img in imagenes]), 200
+    
+    imagenes = sitio.imagenes if sitio.imagenes else []
+    return jsonify([{"id": img.id, "url_imagen": img.url_imagen} for img in imagenes]), 200
+
 
 # endpoint para búsqueda y filtros
 @sitios_api.route('/search', methods=['GET'])
