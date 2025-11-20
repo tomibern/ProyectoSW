@@ -2,7 +2,7 @@
   <div class="site-detail-root">
     <!-- Hero Section -->
     <div class="hero-section">
-      <button class="btn-back" @click="$router.back()">
+      <button class="btn-back" @click="goBack">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
           <path d="M19 12H5M5 12L12 19M5 12L12 5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
         </svg>
@@ -19,7 +19,19 @@
             </svg>
             {{ site.ciudad }}, {{ site.provincia }}
           </div>
-          <p class="site-description" v-if="site.descripcionCompleta">{{ site.descripcionCompleta }}</p>
+          
+          <!-- Descripción con ver más/menos -->
+          <div v-if="site.descripcionCompleta" class="site-description">
+            <p :class="{ 'truncated': !showFullDescription && isLongDescription }">
+              {{ site.descripcionCompleta }}
+            </p>
+            <button 
+              v-if="isLongDescription" 
+              @click="showFullDescription = !showFullDescription" 
+              class="btn-toggle-description">
+              {{ showFullDescription ? 'Ver menos' : 'Ver más' }}
+            </button>
+          </div>
           <p class="site-description muted" v-else>No hay descripción disponible.</p>
         </div>
         
@@ -164,17 +176,24 @@
 </template>
 
 <script setup>
-import { onMounted, reactive, ref } from 'vue'
-import { useRoute } from 'vue-router'
+import { onMounted, reactive, ref, computed } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
 import { getSitioPorId, agregar_favorito, quitar_favorito, getReviewsDeSitio, crearResena, isFavorito, getImagenesDeSitio } from '@/api/sitios/sitios'
 import SiteMap from '@/components/SiteMap.vue'
 
 const route = useRoute()
+const router = useRouter()
 const site = reactive({})
 const images = ref([])
 const activeImage = ref(0)
 const isFavorite = ref(false)
 const coordinates = reactive({ lat: null, lng: null })
+
+// Variables para descripción expandible
+const showFullDescription = ref(false)
+const isLongDescription = computed(() => {
+  return site.descripcionCompleta && site.descripcionCompleta.length > 300
+})
 
 const reviews = reactive({ items: [], page: 1, totalPages: 1, total: 0 })
 const reviewsSort = ref('fecha_desc')
@@ -229,7 +248,38 @@ async function loadSite() {
   }
 }
 
+// Función para volver preservando la navegación
+function goBack() {
+  // Intenta volver a la página anterior, preservando el historial
+  if (window.history.length > 1) {
+    router.back()
+  } else {
+    // Si no hay historial, ir a la lista de sitios
+    router.push({ name: 'ver-todos' })
+  }
+}
+
+// Verificar si el usuario está autenticado
+function isAuthenticated() {
+  const token = localStorage.getItem('access_token')
+  if (!token) return false
+  
+  try {
+    const payload = JSON.parse(atob(token.split('.')[1]))
+    return payload.exp * 1000 > Date.now()
+  } catch {
+    return false
+  }
+}
+
 async function toggleFavorite() {
+  // Punto 9: Verificar autenticación antes de agregar favorito
+  if (!isAuthenticated()) {
+    alert('Debes iniciar sesión para agregar favoritos')
+    router.push({ name: 'home', query: { redirect: route.fullPath } })
+    return
+  }
+
   try {
     if (isFavorite.value) {
       await quitar_favorito(site.id)
@@ -275,6 +325,13 @@ async function loadReviews() {
 }
 
 async function submitReview() {
+  // Punto 8: Verificar autenticación antes de enviar reseña
+  if (!isAuthenticated()) {
+    alert('Debes iniciar sesión para escribir una reseña')
+    router.push({ name: 'home', query: { redirect: route.fullPath } })
+    return
+  }
+
   if (!newReview.text.trim()) {
     alert('Por favor escribe una reseña')
     return
@@ -381,10 +438,42 @@ onMounted(async () => {
 }
 
 .site-description {
+  margin: 16px 0 0 0;
+}
+
+.site-description p {
   font-size: 16px;
   line-height: 1.6;
-  margin: 0;
+  margin: 0 0 8px 0;
   opacity: 0.95;
+  transition: all 0.3s ease;
+}
+
+.site-description p.truncated {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.btn-toggle-description {
+  background: rgba(255, 255, 255, 0.2);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  color: white;
+  padding: 6px 16px;
+  border-radius: 20px;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s;
+  margin-top: 8px;
+}
+
+.btn-toggle-description:hover {
+  background: rgba(255, 255, 255, 0.3);
+  transform: translateY(-1px);
 }
 
 .muted {
