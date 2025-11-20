@@ -17,7 +17,7 @@ class Config:
 class ProductionConfig(Config):   
     GOOGLE_REDIRECT_URI = "https://admin-grupo42.proyecto2025.linti.unlp.edu.ar/api/auth/google/callback"
     JWT_SECRET_KEY = "clave_muy_secreta"
-    FRONTEND_URL = environ.get("FRONTEND_URL", "https://portal-grupo42.proyecto2025.linti.unlp.edu.ar")
+    FRONTEND_URL = environ.get("FRONTEND_URL", "https://grupo42.proyecto2025.linti.unlp.edu.ar/api/auth/google/callback")
 
     MINIO_SERVER = environ.get("MINIO_SERVER")
     MINIO_UPLOAD_FOLDER = "public"
