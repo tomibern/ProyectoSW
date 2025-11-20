@@ -27,10 +27,7 @@ const error = ref('')
 
 // Determinar la URL base según el entorno
 const getApiUrl = () => {
-  if (import.meta.env.PROD) {
     return 'https://admin-grupo42.proyecto2025.linti.unlp.edu.ar'
-  }
-  return 'http://localhost:5000'
 }
 
 const API_URL = getApiUrl()

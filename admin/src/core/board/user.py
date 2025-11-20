@@ -6,6 +6,7 @@ from typing import Self, Optional
 from .role import RoleEnum
 from datetime import datetime
 from ..utils import hash_password, verify_password
+from .sitiosHistoricos import SitiosHistoricos
 
 class UserRegistration():
     email: str
