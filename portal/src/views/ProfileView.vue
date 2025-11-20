@@ -78,17 +78,35 @@
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
                   <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
                 </svg>
-                {{ r.rating || r.calificacion || 0 }}
+                {{ r.calificacion || r.rating || 0 }}
               </div>
             </div>
             <div class="card-meta">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
-                <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="2"/>
-                <path d="M12 6v6l4 2" stroke="currentColor" stroke-width="2"/>
-              </svg>
-              {{ formatDate(r.created_at || r.fecha_creacion) }}
+              <div class="meta-item">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
+                  <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="2"/>
+                  <path d="M12 6v6l4 2" stroke="currentColor" stroke-width="2"/>
+                </svg>
+                {{ formatDate(r.fecha || r.created_at || r.fecha_creacion) }}
+              </div>
+              <span :class="['estado-badge', getEstadoBadgeClass(r.estado)]">
+                {{ getEstadoTexto(r.estado) }}
+              </span>
             </div>
             <p class="card-excerpt">{{ r.extracto  }}</p>
+            
+            <!-- Motivo de rechazo (solo si está rechazada) -->
+            <div v-if="r.estado && r.estado.toUpperCase() === 'RECHAZADA' && r.motivo_rechazo" class="motivo-rechazo">
+              <div class="motivo-header">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+                  <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="2"/>
+                  <path d="M12 8v4M12 16h.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                </svg>
+                <strong>Motivo del rechazo:</strong>
+              </div>
+              <p class="motivo-texto">{{ r.motivo_rechazo }}</p>
+            </div>
+            
             <button @click="goToSite(r.site?.id || r.sitio_id)" class="btn-view" :disabled="!r.site?.id && !r.sitio_id">
               Ver sitio
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
@@ -190,6 +208,7 @@
 <script>
 import { getPerfil, getReviews, getFavorites } from '@/api/perfil';
 import placeholderAvatar from '@/assets/logo.svg';
+import { data } from 'autoprefixer';
 
 export default {
   name: 'ProfileView',
@@ -300,6 +319,13 @@ export default {
         const items = (res && res.data) ? res.data : [];
         const total = (res && typeof res.total !== 'undefined') ? res.total : (items.length || 0);
         const totalPages = (res && typeof res.total_paginas !== 'undefined') ? res.total_paginas : Math.max(1, Math.ceil(total / 25));
+        
+        // Debug: verificar estados
+        if (items.length > 0) {
+          console.log('Estado de primera reseña:', items[0].estado);
+          console.log('Tipo de estado:', typeof items[0].estado);
+        }
+        
         this.reviews = {
           items: items || [],
           page: page,
@@ -353,6 +379,28 @@ export default {
       }
       console.log('Navigating to site:', siteId);
       this.$router.push({ name: 'sitios', params: { id: siteId } });
+    },
+    getEstadoBadgeClass(estado) {
+      // Retorna la clase CSS según el estado de la reseña
+      console.log('getEstadoBadgeClass recibió:', estado, 'tipo:', typeof estado);
+      const estadoUpper = (estado || '').toUpperCase();
+      console.log('Estado en mayúsculas:', estadoUpper);
+      if (estadoUpper === 'APROBADA' || estadoUpper === 'APROBADO' || estadoUpper === 'PUBLICADO') return 'estado-aprobado';
+      if (estadoUpper === 'PENDIENTE') return 'estado-pendiente';
+      if (estadoUpper === 'RECHAZADA' || estadoUpper === 'RECHAZADO') return 'estado-rechazado';
+      return 'estado-default';
+    },
+    getEstadoTexto(estado) {
+      // Retorna el texto a mostrar según el estado
+      console.log('getEstadoTexto recibió:', estado);
+      const estadoUpper = (estado || '').toUpperCase();
+      if (estadoUpper === 'APROBADA') return 'Aprobada';
+      if (estadoUpper === 'APROBADO') return 'Aprobado';
+      if (estadoUpper === 'PUBLICADO') return 'Publicado';
+      if (estadoUpper === 'PENDIENTE') return 'Pendiente';
+      if (estadoUpper === 'RECHAZADA') return 'Rechazada';
+      if (estadoUpper === 'RECHAZADO') return 'Rechazado';
+      return estado || 'Sin estado';
     }
   }
 };
@@ -594,10 +642,79 @@ export default {
 .card-meta {
   display: flex;
   align-items: center;
-  gap: 6px;
+  justify-content: space-between;
+  gap: 12px;
   color: #6b7280;
   font-size: 13px;
   margin-bottom: 12px;
+  flex-wrap: wrap;
+}
+
+.meta-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.estado-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 12px;
+  border-radius: 12px;
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: capitalize;
+  white-space: nowrap;
+}
+
+.estado-aprobado {
+  background: #d1fae5;
+  color: #065f46;
+}
+
+.estado-pendiente {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.estado-rechazado {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+.estado-default {
+  background: #e5e7eb;
+  color: #4b5563;
+}
+
+.motivo-rechazo {
+  background: #fef2f2;
+  border-left: 3px solid #dc2626;
+  padding: 12px 16px;
+  margin: 12px 0;
+  border-radius: 6px;
+}
+
+.motivo-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #991b1b;
+  font-size: 13px;
+  margin-bottom: 8px;
+}
+
+.motivo-header svg {
+  color: #dc2626;
+  flex-shrink: 0;
+}
+
+.motivo-texto {
+  color: #7f1d1d;
+  font-size: 14px;
+  line-height: 1.5;
+  margin: 0;
+  font-style: italic;
 }
 
 .card-excerpt {
