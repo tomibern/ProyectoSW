@@ -15,7 +15,7 @@ class Config:
 
 
 class ProductionConfig(Config):   
-    GOOGLE_REDIRECT_URI = environ.get("GOOGLE_REDIRECT_URI")
+    GOOGLE_REDIRECT_URI = "https://admin-grupo42.proyecto2025.linti.unlp.edu.ar/api/auth/google/callback"
     JWT_SECRET_KEY = environ.get("JWT_SECRET_KEY")
     FRONTEND_URL = environ.get("FRONTEND_URL")
 
