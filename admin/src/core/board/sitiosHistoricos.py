@@ -98,7 +98,8 @@ class SitiosHistoricos(Base):
             "fechaDeRegistro": self.fechaDeRegistro.isoformat() if self.fechaDeRegistro else None,
             "isVisible": self.isVisible,
             "borrado": self.borrado,
-            "image": self.obtener_url_portada()
+            "image": self.obtener_url_portada(),
+            "tags": [{"id": tag.id, "nombre": tag.nombre} for tag in self.tags]
         }
     
     def get_images(self):
