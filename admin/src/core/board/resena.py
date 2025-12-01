@@ -81,6 +81,14 @@ class Resena(Base):
         return db.session.get(Resena, resena_id)
     
     @staticmethod
+    def verificar_resena_existente(sitio_id: int, usuario_id: int):
+        """Verifica si un usuario ya tiene una reseña en un sitio específico"""
+        return db.session.query(Resena).filter_by(
+            sitio_id=sitio_id,
+            usuario_id=usuario_id
+        ).first()
+    
+    @staticmethod
     def crear(datos: dict):
         """Crea una nueva reseña"""
         resena = Resena(**datos)
