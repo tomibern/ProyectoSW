@@ -58,6 +58,16 @@ class Resena(Base):
             nombre_completo = f"{self.usuario.name} {self.usuario.lastname}".strip()
             return nombre_completo if nombre_completo else self.usuario.email
         return ""
+    
+    @staticmethod
+    def delete_by_id(resena_id: int, user_id: int) -> bool:
+        """Elimina una reseña solo si pertenece al usuario"""
+        resena = db.session.query(Resena).filter_by(id=resena_id, usuario_id=user_id).first()
+        if resena:
+            db.session.delete(resena)
+            db.session.commit()
+            return True
+        return False
 
 
     @staticmethod
