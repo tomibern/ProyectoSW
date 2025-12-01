@@ -82,19 +82,46 @@
               </div>
             </div>
             <div class="card-meta">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
-                <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="2"/>
-                <path d="M12 6v6l4 2" stroke="currentColor" stroke-width="2"/>
-              </svg>
-              {{ formatDate(r.created_at || r.fecha_creacion) }}
+              <div class="meta-item">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
+                  <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="2"/>
+                  <path d="M12 6v6l4 2" stroke="currentColor" stroke-width="2"/>
+                </svg>
+                {{ formatDate(r.fecha || r.created_at || r.fecha_creacion) }}
+              </div>
+              <span :class="['estado-badge', getEstadoBadgeClass(r.estado)]">
+                {{ getEstadoTexto(r.estado) }}
+              </span>
+            </div>
+            
+            <!-- Motivo de rechazo (solo si está rechazada) -->
+            <div v-if="r.estado && r.estado.toUpperCase() === 'RECHAZADA' && r.motivo_rechazo" class="motivo-rechazo">
+              <div class="motivo-header">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+                  <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="2"/>
+                  <path d="M12 8v4M12 16h.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                </svg>
+                <strong>Motivo del rechazo:</strong>
+              </div>
+              <p class="motivo-texto">{{ r.motivo_rechazo }}</p>
             </div>
             <p class="card-excerpt">{{ r.extracto  }}</p>
-            <button @click="goToSite(r.site?.id || r.sitio_id)" class="btn-view" :disabled="!r.site?.id && !r.sitio_id">
-              Ver sitio
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
-                <path d="M5 12h14M12 5l7 7-7 7" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
-              </svg>
-            </button>
+            
+            <div class="card-actions">
+              <button @click="goToSite(r.site?.id || r.sitio_id)" class="btn-view" :disabled="!r.site?.id && !r.sitio_id">
+                Ver sitio
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+                  <path d="M5 12h14M12 5l7 7-7 7" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                </svg>
+              </button>
+              <button @click="confirmDeleteReview(r)" class="btn-delete" title="Eliminar reseña">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+                  <path d="M3 6h18M8 6V4a2 2 0 012-2h4a2 2 0 012 2v2m3 0v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6h14z" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                  <path d="M10 11v6M14 11v6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                </svg>
+                Eliminar
+              </button>
+            </div>
           </div>
         </div>
 
@@ -184,11 +211,42 @@
       <div class="spinner"></div>
       <p>Cargando...</p>
     </div>
+
+    <!-- Modal de confirmación para eliminar reseña -->
+    <div v-if="showDeleteModal" class="modal-overlay" @click="cancelDelete">
+      <div class="modal-content" @click.stop>
+        <div class="modal-header">
+          <h3>¿Eliminar reseña?</h3>
+          <button @click="cancelDelete" class="btn-close-modal">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+              <path d="M18 6L6 18M6 6l12 12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+          </button>
+        </div>
+        <div class="modal-body">
+          <p>Esta acción no se puede deshacer. Tu reseña será eliminada permanentemente.</p>
+          <div v-if="reviewToDelete" class="review-preview">
+            <strong>{{ reviewToDelete.nombre_sitio || reviewToDelete.sitio_nombre }}</strong>
+            <div class="preview-rating">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+              </svg>
+              {{ reviewToDelete.rating || reviewToDelete.calificacion }}
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button @click="cancelDelete" class="btn-cancel">Cancelar</button>
+          <button @click="deleteReview" class="btn-confirm-delete">Eliminar</button>
+        </div>
+      </div>
+    </div>
   </div>
 </template>
 
 <script>
 import { getPerfil, getReviews, getFavorites } from '@/api/perfil';
+import { eliminarResena } from '@/api/sitios/sitios';
 import placeholderAvatar from '@/assets/logo.svg';
 
 export default {
@@ -217,7 +275,10 @@ export default {
   loading: false,
   avatarSrc: placeholderAvatar,
   reviews: { items: [], page: 1, totalPages: 1, total: 0 },
-  favorites: { items: [], page: 1, totalPages: 1, total: 0 }
+  favorites: { items: [], page: 1, totalPages: 1, total: 0 },
+  // Estado para modal de eliminación
+  showDeleteModal: false,
+  reviewToDelete: null
     };
   },
   async mounted() {
@@ -794,5 +855,194 @@ export default {
   .item-card {
     padding: 16px;
   }
+}
+
+/* Acciones de la tarjeta */
+.card-actions {
+  display: flex;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.btn-delete {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 16px;
+  background: transparent;
+  border: 1px solid #ef4444;
+  border-radius: 8px;
+  color: #ef4444;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.btn-delete:hover {
+  background: #fef2f2;
+  transform: translateY(-1px);
+  box-shadow: 0 2px 8px rgba(239, 68, 68, 0.2);
+}
+
+.btn-delete svg {
+  flex-shrink: 0;
+}
+
+/* Modal de confirmación */
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 9999;
+  animation: fadeIn 0.2s ease;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.modal-content {
+  background: white;
+  border-radius: 16px;
+  max-width: 450px;
+  width: 90%;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+  animation: slideUp 0.3s ease;
+}
+
+@keyframes slideUp {
+  from {
+    transform: translateY(30px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 24px 24px 16px;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.modal-header h3 {
+  margin: 0;
+  font-size: 1.25rem;
+  color: #1f2937;
+}
+
+.btn-close-modal {
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  color: #9ca3af;
+  padding: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s;
+  border-radius: 6px;
+}
+
+.btn-close-modal:hover {
+  background: #f3f4f6;
+  color: #4b5563;
+}
+
+.modal-body {
+  padding: 24px;
+}
+
+.modal-body p {
+  margin: 0 0 16px 0;
+  color: #6b7280;
+  line-height: 1.6;
+  font-size: 15px;
+}
+
+.review-preview {
+  background: #f9fafb;
+  padding: 16px;
+  border-radius: 8px;
+  border: 1px solid #e5e7eb;
+}
+
+.review-preview strong {
+  display: block;
+  color: #1f2937;
+  margin-bottom: 8px;
+  font-size: 15px;
+}
+
+.preview-rating {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: #c67c00;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.preview-rating svg {
+  color: #ffd54f;
+}
+
+.modal-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  padding: 16px 24px 24px;
+}
+
+.btn-cancel {
+  padding: 10px 24px;
+  background: white;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 500;
+  color: #374151;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.btn-cancel:hover {
+  background: #f9fafb;
+  border-color: #d1d5db;
+}
+
+.btn-confirm-delete {
+  padding: 10px 24px;
+  background: #ef4444;
+  border: none;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  color: white;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.btn-confirm-delete:hover {
+  background: #dc2626;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(239, 68, 68, 0.4);
 }
 </style>
