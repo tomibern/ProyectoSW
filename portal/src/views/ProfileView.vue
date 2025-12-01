@@ -414,6 +414,53 @@ export default {
       }
       console.log('Navigating to site:', siteId);
       this.$router.push({ name: 'sitios', params: { id: siteId } });
+    },
+    // Funciones para eliminar reseña
+    confirmDeleteReview(review) {
+      this.reviewToDelete = review;
+      this.showDeleteModal = true;
+    },
+    cancelDelete() {
+      this.showDeleteModal = false;
+      this.reviewToDelete = null;
+    },
+    async deleteReview() {
+      if (!this.reviewToDelete) return;
+
+      try {
+        await eliminarResena(this.reviewToDelete.id);
+        
+        // Cerrar modal
+        this.showDeleteModal = false;
+        this.reviewToDelete = null;
+        
+        // Recargar reseñas
+        await this.loadReviews(this.reviews.page);
+        
+        alert('Reseña eliminada exitosamente');
+      } catch (err) {
+        console.error('Error al eliminar reseña:', err);
+        alert('No se pudo eliminar la reseña. ' + (err.response?.data?.error || 'Intenta nuevamente.'));
+      }
+    },
+    getEstadoBadgeClass(estado) {
+      // Retorna la clase CSS según el estado de la reseña
+      const estadoUpper = (estado || '').toUpperCase();
+      if (estadoUpper === 'APROBADA' || estadoUpper === 'APROBADO' || estadoUpper === 'PUBLICADO') return 'estado-aprobado';
+      if (estadoUpper === 'PENDIENTE') return 'estado-pendiente';
+      if (estadoUpper === 'RECHAZADA' || estadoUpper === 'RECHAZADO') return 'estado-rechazado';
+      return 'estado-default';
+    },
+    getEstadoTexto(estado) {
+      // Retorna el texto a mostrar según el estado
+      const estadoUpper = (estado || '').toUpperCase();
+      if (estadoUpper === 'APROBADA') return 'Aprobada';
+      if (estadoUpper === 'APROBADO') return 'Aprobado';
+      if (estadoUpper === 'PUBLICADO') return 'Publicado';
+      if (estadoUpper === 'PENDIENTE') return 'Pendiente';
+      if (estadoUpper === 'RECHAZADA') return 'Rechazada';
+      if (estadoUpper === 'RECHAZADO') return 'Rechazado';
+      return estado || 'Sin estado';
     }
   }
 };
