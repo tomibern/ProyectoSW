@@ -46,7 +46,7 @@ export async function isFavorito(id) {
   return response.data.is_favorite
 }
 
-export async function getReviewsDeSitio(id, pagina = 1, por_pagina = 25) {
+export async function getReviewsDeSitio(id, pagina = 1, por_pagina = 5) {
   const response = await axios.get(
     `${API_URL}/sites/${id}/reviews`,
     {
@@ -56,10 +56,6 @@ export async function getReviewsDeSitio(id, pagina = 1, por_pagina = 25) {
       }
     }
   )
- 
-  if (Array.isArray(response.data)) {
-    return { reviews: response.data, tiene_resena: false }
-  }
   return response.data
 }
 
@@ -77,6 +73,24 @@ export async function crearResena(sitioId, data) {
       headers: {
         'Authorization': `Bearer ${token}`,
         'Content-Type': 'application/json'
+      }
+    }
+  )
+  return response.data
+}
+
+export async function eliminarResena(resenaId) {
+  const token = localStorage.getItem('access_token')
+  
+  if (!token) {
+    throw new Error('No access token found')
+  }
+  
+  const response = await axios.delete(
+    `${API_URL}/reviews/${resenaId}`,
+    {
+      headers: {
+        'Authorization': `Bearer ${token}`
       }
     }
   )
