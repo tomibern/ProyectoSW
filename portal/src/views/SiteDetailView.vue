@@ -141,7 +141,7 @@
       </div>
 
       <!-- Add Review Form -->
-      <div class="add-review-card">
+      <div class="add-review-card" v-if="!userHasReview">
         <h3>Escribe tu reseña</h3>
         <div class="rating-input">
           <label>Calificación:</label>
@@ -171,6 +171,14 @@
           Publicar reseña
         </button>
       </div>
+      
+      <!-- Mensaje cuando el usuario ya tiene una reseña -->
+      <div class="already-reviewed-card" v-else-if="userHasReview">
+        <svg width="48" height="48" viewBox="0 0 24 24" fill="none">
+          <path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" stroke="currentColor" stroke-width="2"/>
+        </svg>
+        <p>Ya has dejado una reseña en este sitio</p>
+      </div>
     </div>
   </div>
 </template>
@@ -198,6 +206,7 @@ const isLongDescription = computed(() => {
 const reviews = reactive({ items: [], page: 1, totalPages: 1, total: 0 })
 const reviewsSort = ref('fecha_desc')
 const newReview = reactive({ rating: 5, text: '' })
+const userHasReview = ref(false)
 
 async function loadSite() {
   const id = route.params.id
@@ -313,7 +322,15 @@ async function loadReviews() {
       sort: reviewsSort.value
     })
 
-    reviews.items = Array.isArray(data) ? data : (data.items || [])
+    // Manejar tanto el formato antiguo como el nuevo
+    if (data.reviews) {
+      reviews.items = data.reviews || []
+      userHasReview.value = data.tiene_resena || false
+    } else {
+      // Formato antiguo (array directo o con items)
+      reviews.items = Array.isArray(data) ? data : (data.items || [])
+      userHasReview.value = false
+    }
     reviews.total = data.total || reviews.items.length
     reviews.totalPages = data.total_paginas || 1
   } catch (err) {
@@ -329,6 +346,11 @@ async function submitReview() {
   if (!isAuthenticated()) {
     alert('Debes iniciar sesión para escribir una reseña')
     router.push({ name: 'home', query: { redirect: route.fullPath } })
+    return
+  }
+
+  if (userHasReview.value) {
+    alert('Ya has dejado una reseña en este sitio')
     return
   }
 
@@ -350,7 +372,8 @@ async function submitReview() {
     alert('¡Reseña publicada exitosamente!')
   } catch (err) {
     console.error('Error al enviar reseña:', err)
-    alert('No se pudo publicar la reseña. ' + (err.message || 'Intenta nuevamente.'))
+    const errorMsg = err.response?.data?.error || err.message || 'Intenta nuevamente.'
+    alert('No se pudo publicar la reseña. ' + errorMsg)
   }
 }
 
@@ -791,6 +814,28 @@ onMounted(async () => {
   margin: 0 0 20px 0;
   font-size: 1.25rem;
   color: #1f2937;
+}
+
+/* Already Reviewed Message */
+.already-reviewed-card {
+  margin-top: 32px;
+  padding: 40px 20px;
+  border-top: 2px solid #f3f4f6;
+  text-align: center;
+  background: #f0fdf4;
+  border-radius: 12px;
+}
+
+.already-reviewed-card svg {
+  color: #10b981;
+  margin-bottom: 16px;
+}
+
+.already-reviewed-card p {
+  margin: 0;
+  font-size: 16px;
+  color: #059669;
+  font-weight: 500;
 }
 
 .rating-input {

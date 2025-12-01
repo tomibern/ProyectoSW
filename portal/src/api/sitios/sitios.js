@@ -46,7 +46,7 @@ export async function isFavorito(id) {
   return response.data.is_favorite
 }
 
-export async function getReviewsDeSitio(id, pagina = 1, por_pagina = 5) {
+export async function getReviewsDeSitio(id, pagina = 1, por_pagina = 25) {
   const response = await axios.get(
     `${API_URL}/sites/${id}/reviews`,
     {
@@ -56,6 +56,10 @@ export async function getReviewsDeSitio(id, pagina = 1, por_pagina = 5) {
       }
     }
   )
+ 
+  if (Array.isArray(response.data)) {
+    return { reviews: response.data, tiene_resena: false }
+  }
   return response.data
 }
 
